@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
+<title>FinPilot — Ultra Finance Manager</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app" id="appRoot">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="logo">₹</div>
+        <div><h1>FinPilot</h1><p>Smart money control</p></div>
+      </div>
+      <div class="hbtns">
+        <button class="icon-btn" id="lockBtn" title="Lock app">🔒</button>
+        <button class="icon-btn" id="darkBtn" title="Toggle theme">🌙</button>
+      </div>
+    </div>
+    <nav id="nav">
+      <button class="tab active" data-page="home">Home</button>
+      <button class="tab" data-page="transactions">Transactions</button>
+      <button class="tab" data-page="budgets">Budgets</button>
+      <button class="tab" data-page="goals">Goals</button>
+      <button class="tab" data-page="tools">Tools</button>
+      <button class="tab" data-page="insights">Insights</button>
+      <button class="tab" data-page="privacy">Privacy</button>
+      <button class="tab" data-page="more">More</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="card balance-card">
+        <div class="lbl">Total Balance</div>
+        <div class="amt" id="balanceAmt">₹0.00</div>
+        <div class="row">
+          <div class="mini">Income<b id="incomeMonth" class="pos">₹0</b></div>
+          <div class="mini">Expense<b id="expenseMonth" class="neg">₹0</b></div>
+          <div class="mini">Savings rate<b id="savingsRate">0%</b></div>
+        </div>
+      </div>
+
+      <div class="card safe-card">
+        <div class="safe-l">
+          <div class="muted">Safe to spend today</div>
+          <div class="safe-v" id="safeToSpend">₹0</div>
+          <div class="muted" id="safeSub">—</div>
+        </div>
+        <div class="safe-ring" id="safeRing">🛡️</div>
+      </div>
+
+      <div class="card">
+        <h3>Financial Health Score</h3>
+        <div class="hero-row">
+          <div class="g"><canvas id="gauge" height="110"></canvas></div>
+          <div class="d">
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span class="grade" id="gradeText">—</span>
+              <span class="muted" id="scoreText">0/100</span>
+            </div>
+            <p class="muted" id="gradeMsg" style="margin-top:4px">Calculating...</p>
+            <div class="breakdown" id="breakdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="kpiToday">₹0</div><div class="l">Spent today</div></div>
+        <div class="kpi"><div class="v" id="kpiAvg">₹0</div><div class="l">Avg / day this month</div></div>
+        <div class="kpi"><div class="v" id="kpiTop">—</div><div class="l">Top category</div></div>
+        <div class="kpi"><div class="v" id="kpiCount">0</div><div class="l">Transactions this month</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Wallets</h3>
+        <div class="wallet-row" id="walletRow"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">Level &amp; Streak</h3>
+          <span class="streak-pill" id="streakPill">🔥 0 days</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px">
+          <span style="font-weight:800" id="levelText">Level 1</span>
+          <span class="muted" id="xpText">0 XP</span>
+        </div>
+        <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
+        <div class="badges" id="badgeRow"></div>
+      </div>
+
+      <div class="card">
+        <h3>Daily Challenge</h3>
+        <div class="challenge" id="challengeBox"></div>
+      </div>
+
+      <div class="card quote-card">
+        <div class="q-mark">“</div>
+        <p id="dailyQuote">Loading quote...</p>
+        <div class="muted" style="margin-top:6px">Daily money quote</div>
+      </div>
+
+      <div class="card">
+        <h3>Spending Trend <span class="muted" style="font-weight:500">(last 30 days)</span></h3>
+        <canvas id="trendChart" height="150"></canvas>
+      </div>
+
+      <div class="card">
+        <h3>Upcoming Bills</h3>
+        <div id="upcomingList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Transactions</h3>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section class="page" id="page-transactions">
+      <div class="card">
+        <div class="searchbox"><span>🔍</span><input id="searchInput" placeholder="Search note, category, tag..." /></div>
+        <div class="chips" id="typeChips">
+          <button class="chip on" data-type="all">All</button>
+          <button class="chip" data-type="expense">Expenses</button>
+          <button class="chip" data-type="income">Income</button>
+        </div>
+        <div class="chips" id="catChips"></div>
+      </div>
+      <div class="card">
+        <h3>All Transactions <span class="muted" id="txCount" style="font-weight:500"></span></h3>
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <!-- BUDGETS -->
+    <section class="page" id="page-budgets">
+      <div class="card">
+        <h3>Monthly Budgets</h3>
+        <p class="muted">Set a limit per category. Alerts show when you cross it.</p>
+        <div class="divider"></div>
+        <div id="budgetList"></div>
+        <div class="row2" style="margin-top:12px">
+          <select id="budgetCat"></select>
+          <input id="budgetAmt" type="number" placeholder="Limit ₹" />
+        </div>
+        <button class="btn" onclick="setBudget()">Set Budget</button>
+      </div>
+      <div class="card">
+        <h3>Budget Health</h3>
+        <div id="budgetHealth"></div>
+      </div>
+      <div class="card">
+        <h3>50 / 30 / 20 Rule</h3>
+        <p class="muted">Needs 50% • Wants 30% • Savings 20% of income.</p>
+        <div id="rule503020"></div>
+      </div>
+    </section>
+
+    <!-- GOALS -->
+    <section class="page" id="page-goals">
+      <div class="card">
+        <h3>Savings Goals</h3>
+        <div id="goalList"></div>
+        <div class="divider"></div>
+        <input id="goalName" placeholder="Goal name (e.g. Laptop)" />
+        <div class="row2" style="margin-top:10px">
+          <input id="goalTarget" type="number" placeholder="Target ₹" />
+          <input id="goalSaved" type="number" placeholder="Already saved ₹" />
+        </div>
+        <button class="btn" onclick="addGoal()">Add Goal</button>
+      </div>
+
+      <div class="card">
+        <h3>🫙 Round-Up Jar</h3>
+        <p class="muted">Round every expense up to the nearest ₹10 and save the spare change.</p>
+        <div class="row2" style="margin-top:10px;align-items:center">
+          <div class="setting-row" style="border:none;padding:0">
+            <div><div class="t">Enable round-up</div><div class="s" id="roundupState">Off</div></div>
+          </div>
+          <label class="switch" style="margin-left:auto"><input type="checkbox" id="roundupToggle"><span class="slider"></span></label>
+        </div>
+        <div class="result-box" id="roundupJar"></div>
+        <button class="btn ghost" onclick="saveRoundup()">Save jar to first goal</button>
+      </div>
+
+      <div class="card">
+        <h3>🔮 Future Self Simulator</h3>
+        <p class="muted">See what regular saving can grow into.</p>
+        <div class="row3" style="margin-top:10px">
+          <input id="fsMonthly" type="number" placeholder="₹ / month" value="5000" />
+          <input id="fsYears" type="number" placeholder="Years" value="10" />
+          <input id="fsRate" type="number" placeholder="Return %" value="12" />
+        </div>
+        <button class="btn ghost" onclick="calcFutureSelf()">Simulate</button>
+        <div id="fsResult"></div>
+      </div>
+
+      <div class="card">
+        <h3>💳 Debt Payoff Planner</h3>
+        <div class="row2" style="margin-top:10px">
+          <input id="debtAmt" type="number" placeholder="Total debt ₹" />
+          <input id="debtRate" type="number" placeholder="Interest % p.a." />
+        </div>
+        <input id="debtPay" type="number" placeholder="Monthly payment ₹" style="margin-top:10px" />
+        <button class="btn ghost" onclick="calcDebt()">Calculate Payoff</button>
+        <div id="debtResult"></div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="page" id="page-tools">
+      <div class="tool-tabs" id="toolTabs"></div>
+      <div id="toolContainer"></div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section class="page" id="page-insights">
+      <div class="card">
+        <h3>🧬 Your Spending Personality</h3>
+        <div id="personality"></div>
+      </div>
+      <div class="card">
+        <h3>😊 Money Mood</h3>
+        <div id="moodInsight"></div>
+      </div>
+      <div class="card">
+        <h3>⚡ Impulse vs Planned</h3>
+        <div id="impulseBox"></div>
+      </div>
+      <div class="card">
+        <h3>📅 Weekday Spending Pattern</h3>
+        <canvas id="weekdayChart" height="150"></canvas>
+      </div>
+      <div class="card">
+        <h3>📈 Month vs Last Month</h3>
+        <div id="momBox"></div>
+      </div>
+      <div class="card">
+        <h3>🚨 Unusual Expenses</h3>
+        <div id="anomalyBox"></div>
+      </div>
+      <div class="card">
+        <h3>Category Split (this month)</h3>
+        <canvas id="donutChart" height="190"></canvas>
+        <div id="donutLegend" class="chips" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Income vs Expense (6 months)</h3>
+        <canvas id="barChart" height="170"></canvas>
+      </div>
+      <div class="card">
+        <h3>Spending Calendar</h3>
+        <div id="calendar"></div>
+        <p class="muted" style="margin-top:8px">Darker = more spent that day.</p>
+      </div>
+      <div class="card">
+        <h3>Month-end Forecast</h3>
+        <div id="forecast"></div>
+      </div>
+      <div class="card">
+        <h3>Smart Insights</h3>
+        <div id="insights"></div>
+      </div>
+      <div class="card">
+        <h3>🎁 Share Your Month</h3>
+        <p class="muted">Generate a shareable summary card image.</p>
+        <button class="btn" onclick="shareMonthCard()">Generate &amp; Download Card</button>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section class="page" id="page-privacy">
+      <div class="card">
+        <h3>🔐 Data protection</h3>
+        <div id="privacyStatus"></div>
+      </div>
+
+      <div class="card">
+        <h3>Auto-lock</h3>
+        <div class="setting-row">
+          <div><div class="t">Lock after</div><div class="s">Inactivity on this screen</div></div>
+          <select id="autoLockSel" style="width:132px">
+            <option value="1">1 minute</option>
+            <option value="2">2 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="0">Off</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div><div class="t">Lock when I leave the app</div><div class="s">After 30 seconds in the background</div></div>
+          <label class="switch"><input type="checkbox" id="lockOnHide"><span class="slider"></span></label>
+        </div>
+        <button class="btn ghost" onclick="lockNow('manual')">Lock now</button>
+      </div>
+
+      <div class="card">
+        <h3>PIN</h3>
+        <div class="setting-row" style="border:none;padding-top:0">
+          <div><div class="t">Change PIN</div><div class="s">4 or 6 digits — re-encrypts the vault</div></div>
+          <button class="btn ghost sm" style="width:auto;padding:8px 14px" onclick="openChangePin()">Change</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Encrypted backup</h3>
+        <p class="muted">The backup is sealed with a password you choose (AES-256-GCM). Without that password the file is useless — to anyone.</p>
+        <button class="btn" onclick="exportEncryptedBackup()">Export encrypted backup</button>
+        <button class="btn ghost" style="margin-top:8px" onclick="triggerImportBackup()">Restore from backup</button>
+        <input type="file" id="backupFile" accept=".fpvault,application/json" style="display:none" />
+        <div class="divider"></div>
+        <button class="btn ghost" onclick="exportCSV()">Export CSV (unencrypted)</button>
+      </div>
+
+      <div class="card">
+        <h3>Storage on this device</h3>
+        <div id="privacyStorage"></div>
+        <p class="muted" id="privacyPhotos" style="margin-top:8px"></p>
+        <button class="btn ghost sm" onclick="removeAllPhotos()">Remove all receipt photos</button>
+      </div>
+
+      <div class="card">
+        <h3>What FinPilot does with your data</h3>
+        <div class="priv-list">
+          <div>Stored on this device only<b>Yes</b></div>
+          <div>Cloud sync or account<b>Optional email login only</b></div>
+          <div>Network requests by default<b>Zero</b></div>
+          <div>Analytics or trackers in the app<b>None</b></div>
+          <div>Receipt photos<b>Optional, resized, no EXIF</b></div>
+        </div>
+        <p class="muted" style="margin-top:10px;line-height:1.55">Honest limits: if the phone is rooted or spyware has full access, no local app can protect the data. The PIN, auto-lock and encryption cover the realistic cases — a lost phone, a curious friend, a leaked backup file.</p>
+        <p class="muted" style="margin-top:8px;line-height:1.55">Email login is optional: it talks only to the auth server FinPilot uses (or one you point it at) and exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn email login off in Account settings.</p>
+        <p class="muted" style="margin-top:8px;line-height:1.55">Android ads: the Play build shows Google AdMob ads. AdMob may collect device identifiers, but your transactions, notes, balances and receipt photos are never sent to it. Prefer no ads? Use the private build or the in-app purchase once it exists.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--danger)">Danger zone</h3>
+        <p class="muted">Deletes the vault, the PIN and every record on this device. There is no undo.</p>
+        <button class="btn danger" onclick="panicWipe()">Erase everything</button>
+      </div>
+    </section>
+
+    <!-- MORE -->
+    <section class="page" id="page-more">
+      <div class="card">
+        <h3>Account</h3>
+        <div class="setting-row" style="border:none;padding-top:0">
+          <div><div class="t" id="accountTitle">Local only</div><div class="s" id="accountSub">No account. Everything stays on this phone.</div></div>
+          <button class="btn ghost sm" style="width:auto;padding:8px 14px" id="accountBtn" onclick="openAuth()">Sign in</button>
+        </div>
+        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional email login. Financial data is never uploaded — only the email/password exchange reaches the auth server.</p>
+      </div>
+      <div class="card">
+        <h3>Wallets</h3>
+        <p class="muted">Set starting balance for each wallet.</p>
+        <div class="divider"></div>
+        <div id="walletEdit"></div>
+      </div>
+      <div class="card">
+        <h3>Appearance</h3>
+        <div class="setting-row">
+          <div><div class="t">Dark mode</div><div class="s">Easier on the eyes at night</div></div>
+          <label class="switch"><input type="checkbox" id="setDark"><span class="slider"></span></label>
+        </div>
+        <div class="setting-row" style="display:block">
+          <div class="t" style="margin-bottom:6px">Accent color</div>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="t">Currency</div><div class="s">Display symbol</div></div>
+          <select id="setCurrency" style="width:120px"><option value="₹">₹ INR</option><option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Privacy &amp; security</h3>
+        <p class="muted">Encryption, auto-lock, PIN, encrypted backup and data wipe live on the Privacy tab.</p>
+        <button class="btn ghost" onclick="go('privacy')">Open Privacy</button>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" id="fabAdd" title="Add transaction">+</button>
+</div>
+
+<!-- ADD TRANSACTION SHEET -->
+<div class="modal" id="addModal">
+  <div class="sheet">
+    <h3>Add Transaction <button class="x" onclick="closeModal()">✕</button></h3>
+    <div class="seg" id="typeSeg">
+      <button class="on" data-type="expense">Expense</button>
+      <button data-type="income">Income</button>
+    </div>
+    <label>Amount</label>
+    <input id="fAmount" type="number" inputmode="decimal" placeholder="0.00" />
+    <label>Category</label>
+    <select id="fCategory"></select>
+    <label>Wallet</label>
+    <select id="fWallet"></select>
+    <label>Note</label>
+    <input id="fNote" placeholder="What was it for? (auto-detects category)" />
+    <div class="chips" id="templates"></div>
+    <div class="row2" style="margin-top:10px">
+      <div><label>Mood</label><select id="fMood"></select></div>
+      <div><label>Planned?</label><select id="fPlanned"><option value="planned">Planned</option><option value="impulse">Impulse</option></select></div>
+    </div>
+    <label>Worth it? (1–5)</label>
+    <select id="fWorth"><option value="0">Not rated</option><option value="1">1 — Regret</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 — Worth it</option></select>
+    <label>Tags (comma separated)</label>
+    <input id="fTags" placeholder="e.g. work, family" />
+    <label>Receipt photo (optional)</label>
+    <input type="file" id="fPhoto" accept="image/*" />
+    <div id="photoPreview"></div>
+    <label>Date</label>
+    <input id="fDate" type="date" />
+    <button class="btn" onclick="saveTransaction()">Save</button>
+  </div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div class="lock" id="lockScreen">
+  <div class="logo2">₹</div>
+  <h2 id="lockTitle">Enter PIN</h2>
+  <p class="muted" id="lockSub">Unlock FinPilot</p>
+  <div class="dots" id="pinDots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="keypad" id="keypad"></div>
+  <p class="lock-err" id="lockErr" style="display:none"></p>
+  <div class="spinner" id="lockSpinner" style="display:none"></div>
+  <button class="btn ghost sm" id="lockDemo" style="max-width:230px;margin-top:12px;display:none">Use demo PIN 1234</button>
+  <button class="btn ghost sm" id="lockLen" style="max-width:230px;margin-top:10px;display:none">Use 6 digits (stronger)</button>
+  <button class="btn ghost sm" id="lockReset" style="max-width:230px;margin-top:10px;display:none">Forgot PIN? Reset app</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/secure.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

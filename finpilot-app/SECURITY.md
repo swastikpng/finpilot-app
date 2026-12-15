@@ -1,0 +1,269 @@
+# FinPilot — Data Safety Notes
+
+This document is the honest version: what is protected, how, and what a local app
+cannot protect against.
+
+---
+
+## 1. Threat model
+
+| # | Scenario | What an attacker would get without protection | Defence in FinPilot |
+|---|----------|-----------------------------------------------|---------------------|
+| 1 | Phone lost, screen unlocked, app open | Full financial history | App opens locked; auto-lock after inactivity; locks when backgrounded; sensitive DOM wiped on lock |
+| 2 | Someone opens `localStorage` in devtools, or a backup is extracted | Every amount, note, goal, receipt photo | Whole data blob is AES-256-GCM ciphertext; key derived from the PIN and never stored |
+| 3 | Tampered backup file or pasted HTML in a note | Script execution, data theft, UI spoofing | All user text escaped before `innerHTML`; imported ids regenerated; categories/wallets/photos whitelisted; numbers clamped |
+| 4 | Backup file shared or leaked | Complete money history in one file | Backups are encrypted with a user password (AES-256-GCM); plaintext CSV is opt-in with a warning |
+| 5 | Ad SDK / analytics profiling | Spending behaviour tied to an identity | No analytics, fonts or CDNs; zero network by default; ads and optional email login are the only network paths (see §4 and §7) |
+| 6 | Stolen PIN guessed by hand | Access | 5 attempts, then exponential cooldown (30s → 5 min), counter survives restarts |
+| 7 | Clipboard / screenshot snooping | Receipts and balances | Receipt photos are resized and re-encoded (no EXIF/GPS); `FLAG_SECURE` recommended in the wrapper |
+| 8 | Auth server compromised (optional email login) | Email address, IP, timestamps, password hash | The server never receives financial data; the refresh token is stored inside the encrypted vault; backups strip it |
+
+## 2. What is implemented (web app)
+
+- **Encryption at rest** — `AES-256-GCM`, random 12-byte IV per save, key is
+  `PBKDF2-SHA256(PIN, 16-byte random salt, 210,000 iterations)`.
+  The key lives in memory only and is wiped on lock.
+- **PIN is never stored.** There is no PIN hash. A wrong PIN simply fails the
+  GCM authentication tag, which is also why there is no "PIN hint" feature.
+  The chosen PIN length (4 or 6) is stored in `finpilot_meta` so the lock screen
+  knows when to submit; the digits themselves are not stored.
+- **Two storage areas:**
+  - `finpilot_vault` — ciphertext (everything financial, plus the optional
+    account's refresh token)
+  - `finpilot_meta` — salt, KDF params, attempt counter (no secret)
+  - `finpilot_prefs` — theme, accent, currency, auto-lock (deliberately
+    non-sensitive so the lock screen can be styled before unlock)
+  - `finpilot_authcfg` — optional Supabase URL + **anon** key (public values,
+    not secrets)
+- **Auto-lock** — 1/2/5/15/30 min inactivity (default 2), plus lock after
+  30 s in the background. On lock: flush pending writes, drop the key, clear
+  the state object, wipe the rendered lists and charts.
+- **Brute-force slow-down** — 5 wrong tries → cooldown; doubles each round.
+  (The counter is in plain storage, so someone with file access can reset it —
+  it stops a person holding the phone, not a forensic tool.)
+- **XSS-safe rendering** — one `esc()` helper used for every note, tag, goal
+  name, subscription name, category and id that reaches `innerHTML`.
+  Imported ids are regenerated as `[a-z0-9]{8}`, so nothing can break out of an
+  inline `onclick`.
+- **Strict import sanitizer** — field whitelist, control-character stripping,
+  length caps, date validation, amount caps (≤ ₹1e9), photo must match
+  `data:image/(png|jpeg|webp);base64`, unknown fields dropped.
+- **Encrypted backups** — `.fpvault` file with its own salt/IV; restoring needs
+  the same password. Old plaintext JSON backups are still importable but show a
+  loud warning first.
+- **CSV formula-injection guard** — cells starting with `= + - @` are prefixed.
+- **Storage guard** — on `QuotaExceededError`, the oldest receipt photos are
+  dropped instead of losing the transaction numbers.
+- **Zero network by default** — no `fetch` runs unless the user configures an
+  auth server and taps Sign in; no `XMLHttpRequest`, `sendBeacon`, `WebSocket`,
+  `eval` or external URLs anywhere else. Ads live in the Android wrapper, not
+  in the web app.
+- **Optional email account (Supabase Auth)** — only `POST /auth/v1/signup`,
+  `/token`, `/recover` and `/logout` are used. The request body is email +
+  password; no financial field exists in the auth module. The refresh token is
+  stored in `state.account` **inside the vault**; the access token is memory
+  only. Exports/imports force `account: null`, so a backup cannot carry a
+  session to another device. The `service_role` key is rejected by the config
+  validator.
+
+### Known limits (say this out loud, don't hide it)
+
+- A **PIN is not a bank vault**. 4 digits = 10,000 combinations, 6 digits =
+  1,000,000. PBKDF2 (210k rounds) makes each guess slow, but someone who has
+  the vault file and a GPU can still brute-force a 4-digit PIN in seconds to
+  minutes and a 6-digit PIN in minutes to hours. Choose **6 digits** for a
+  stronger lock, and remember: a random attacker on the street cannot get the
+  file at all.
+- For backups, use a long password (10+ characters). The app now requires at
+  least 8. A leaked backup is the realistic path to offline guessing.
+- Root access, spyware with accessibility permissions, or a screen recorder can
+  read what is on screen. No purely local app can prevent that.
+- Optional email login reveals to your auth server: the email address, request
+  IP and timing, and a password hash (Supabase/GoTrue). It never reveals money
+  data. If you do not want that metadata anywhere, keep the app local-only.
+- If the PIN is forgotten, the data is unrecoverable **by design**. Export an
+  encrypted backup before changing phones.
+
+## 3. Android wrapper hardening
+
+Use a `WebViewAssetLoader` so the app is served from
+`https://appassets.androidplatform.net` (a secure context) instead of `file://`.
+That enables a strict CSP and keeps `crypto.subtle` working.
+
+```xml
+<!-- AndroidManifest.xml -->
+<application
+    android:allowBackup="false"
+    android:fullBackupContent="false"
+    android:dataExtractionRules="@xml/data_extraction_rules"
+    android:usesCleartextTraffic="false"
+    android:networkSecurityConfig="@xml/network_security_config" ... >
+```
+
+```kotlin
+// MainActivity.kt
+window.setFlags(
+    WindowManager.LayoutParams.FLAG_SECURE,
+    WindowManager.LayoutParams.FLAG_SECURE
+)
+
+webView.settings.apply {
+    javaScriptEnabled = true
+    domStorageEnabled = true          // required for localStorage
+    allowFileAccess = false
+    allowContentAccess = false
+    databaseEnabled = false
+    geolocationEnabled = false
+    setSaveFormData(false)
+    setSavePassword(false)
+    mediaPlaybackRequiresUserGesture = true
+    mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+}
+if (!BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(false)
+
+val loader = WebViewAssetLoader.Builder()
+    .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+    .build()
+webView.webViewClient = object : WebViewClientCompat() {
+    override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) =
+        loader.shouldInterceptRequest(r.url)
+}
+webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+```
+
+CSP (only add this when served from the asset-loader origin — under `file://`
+the `'self'` source does not match and the app would not load):
+
+```html
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none';
+               script-src 'self' 'unsafe-inline';
+               style-src 'self' 'unsafe-inline';
+               img-src 'self' data:;
+               connect-src 'none';
+               base-uri 'none';
+               form-action 'none'">
+```
+
+`'unsafe-inline'` is required because the UI uses inline handlers; the escaping
+layer is what makes that acceptable. `connect-src 'none'` is the backstop: even
+if something got injected, it could not send data out.
+
+For the optional email-account build, widen only that one source:
+
+```html
+connect-src https://*.supabase.co;
+```
+
+`finpilot-android/sync-web.cjs` writes this from `FINPILOT_AUTH_ORIGIN`. Keep
+`'none'` if you do not ship accounts — it is the strongest claim you can make.
+
+## 4. AdMob: the real trade-off
+
+Ads need `INTERNET` and an ad SDK that collects device identifiers. That is a
+direct contradiction with "no data leaves the device", so decide per build:
+
+| Build | INTERNET | Ads | Play Data Safety |
+|-------|----------|-----|------------------|
+| `private` | **No** | No | **No data collected, no data shared** |
+| `ads` | Yes | AdMob, non-personalized by default | Device/other IDs collected & shared for advertising |
+
+If you ship the ads build:
+
+- Run the UMP consent flow; default to **non-personalized ads**:
+  ```kotlin
+  val extras = Bundle().apply { putString("npa", "1") }
+  val request = AdRequest.Builder()
+      .addNetworkExtrasBundle(AdMobAdapter::class.java, extras)
+      .build()
+  ```
+- Never pass balances, notes, categories or any financial value into ad
+  targeting or custom targeting.
+- Publish a privacy policy URL (required by Play for any ad SDK).
+- Consider a one-time "Remove ads" purchase instead of more ad placements —
+  finance users pay to not be tracked.
+
+## 5. Play Store Data Safety (suggested answers)
+
+**private build**
+- Does your app collect or share any user data? **No**
+- Is all data encrypted in transit? *Not applicable — no network*
+- Do you provide a way to request data deletion? **Yes — in-app "Erase everything"**
+- Data handled only on device → does not count as collection.
+
+**ads build**
+- Collected: *Device or other IDs* (advertising), *App interactions* (ad delivery)
+- Shared: same, for advertising
+- Encrypted in transit: yes
+- Purpose: advertising; optional
+- Financial info: **not collected** (stays in the encrypted local vault)
+
+**build with email accounts**
+- Also collected: *Email address* (account management, authentication)
+- Password is sent once to the auth server and stored there as a hash; the app
+  does not store it
+- Financial info: **not collected**
+- Deletion: in-app sign-out + "Erase everything"; email deletion must be done
+  in the Supabase dashboard (or add a delete-account endpoint)
+
+## 6. Short privacy policy (adapt and host)
+
+> FinPilot stores your financial records only on your device. The data is
+> encrypted with a key derived from your PIN; the PIN itself is never stored.
+> FinPilot does not sync your financial data to a server, and the local-only
+> build makes no network requests at all. Backups are created only when you ask
+> for them and are encrypted with a password you choose. You can erase all data
+> at any time from Privacy → Erase everything. Because the data never leaves
+> your device, we cannot recover it for you if the PIN is lost.
+>
+> [Optional account] You may sign in with an email address to identify your
+> account. Only the email/password exchange reaches the auth server; your
+> transactions, notes, balances and photos are never uploaded. The session is
+> stored inside the encrypted vault, and backups do not contain it.
+>
+> [Ads build only] The app shows ads through Google AdMob. AdMob may collect
+> device identifiers to serve ads. You can opt out of personalized advertising
+> in the consent screen or in your device settings. Your transactions, notes and
+> balances are never shared with advertisers.
+
+## 7. Optional email account: setup and boundaries
+
+FinPilot ships with a shared Supabase project (`AUTH_DEFAULTS` in `js/auth.js`),
+so email login works with no setup. Both values are public by design. The user
+can replace them with their own project in **Server settings**, or choose
+**Turn off email login**, which stores `{off:true}` in `finpilot_authcfg` and
+leaves a strictly offline app. `service_role`/secret keys are rejected.
+
+Project-owner checklist:
+
+1. **Authentication → Providers → Email**: turn **Confirm email** off so
+   sign-up returns a session immediately. With it on, the confirmation link
+   redirects to the project's Site URL (a web page), which cannot re-enter the
+   WebView, and the free built-in mailer is rate-limited.
+2. **Authentication → URL Configuration**: set a real Site URL if reset emails
+   stay enabled. Reset links cannot open the app; the reliable path is the
+   in-app **Change password** (`PUT /auth/v1/user` with the access token).
+3. Add custom SMTP (Resend, Brevo, …) before shipping publicly if reset emails
+   must reach arbitrary addresses.
+
+What leaves the device: `POST /auth/v1/signup`,
+`/token?grant_type=password`, `/token?grant_type=refresh_token`, `/recover`,
+`/logout`, and `PUT /auth/v1/user` for a password change — the body contains
+only email, password or refresh token. What never leaves: `state.txns`,
+budgets, goals, wallets, notes, photos, the vault key, the PIN.
+
+As the operator of the default Supabase project, the publisher can see the
+email addresses and request metadata of accounts created against it. Financial
+data is not there to see. Disclose this in the privacy policy.
+
+Hardening already in the client:
+
+- Refresh token is inside the AES-GCM vault; access token is memory-only.
+- Local lock clears the access token; sign-out erases the refresh token from the
+  vault and calls `/logout`.
+- `sanitizeState()` drops `account`, so importing any file signs the account out.
+- `exportEncrypted()` writes `account: null`.
+- `wipeEverything()` also deletes `finpilot_authcfg`.
+- The web app has no cloud-sync code. An account is an identity only; no
+  financial byte is uploaded. A future "encrypted cloud backup" must upload the
+  already-encrypted blob and keep the key client-side.
