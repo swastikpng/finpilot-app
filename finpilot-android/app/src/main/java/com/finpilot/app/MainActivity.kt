@@ -97,7 +97,6 @@ class MainActivity : AppCompatActivity() {
         settings.allowFileAccess = false
         settings.allowContentAccess = false
         settings.databaseEnabled = false
-        settings.geolocationEnabled = false
         settings.setSaveFormData(false)
         settings.setSavePassword(false)
         settings.setSupportMultipleWindows(false)
