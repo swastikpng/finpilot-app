@@ -17,7 +17,6 @@
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:appCategory="finance"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.FinPilot"
         tools:targetApi="35">
