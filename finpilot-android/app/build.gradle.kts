@@ -21,7 +21,7 @@ android {
 
     signingConfigs {
         create("sideload") {
-            storeFile = file("keystore/finpilot-testing.jks")
+            storeFile = rootProject.file("keystore/finpilot-testing.jks")
             storePassword = "finpilot123"
             keyAlias = "finpilot"
             keyPassword = "finpilot123"
