@@ -11,16 +11,29 @@ android {
         applicationId = "com.finpilot.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.3"
     }
 
     buildFeatures {
         buildConfig = true
     }
 
+    signingConfigs {
+        create("sideload") {
+            storeFile = file("keystore/finpilot-testing.jks")
+            storePassword = "finpilot123"
+            keyAlias = "finpilot"
+            keyPassword = "finpilot123"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("sideload")
+        }
         release {
+            signingConfig = signingConfigs.getByName("sideload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
