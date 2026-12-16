@@ -206,6 +206,9 @@ function toggleLockOnHide(){
 function makeDialog(inner){
   const m = document.createElement("div");
   m.className = "modal open dyn";
+  m.setAttribute("role", "dialog");
+  m.setAttribute("aria-modal", "true");
+  m.setAttribute("aria-label", "Dialog");
   m.style.alignItems = "center";
   m.innerHTML = '<div class="sheet" style="max-width:380px;border-radius:18px;padding:20px">' + inner + '</div>';
   document.body.appendChild(m);
@@ -481,5 +484,13 @@ function buildKeypad(){
   const keys = ["1","2","3","4","5","6","7","8","9","⌫","0","✓"];
   $("keypad").innerHTML = keys.map(k=>'<button data-k="' + k + '">' + k + '</button>').join("");
 }
+
+document.addEventListener("keydown", e=>{
+  if (e.key !== "Escape") return;
+  const open = [...document.querySelectorAll(".modal.open")].pop();
+  if (!open) return;
+  open.classList.remove("open");
+  if (open.classList.contains("dyn")) open.remove();
+});
 
 document.addEventListener("DOMContentLoaded", boot);

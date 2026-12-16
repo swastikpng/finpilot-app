@@ -2,14 +2,15 @@ package com.finpilot.app
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebChromeClient.FileChooserParams
@@ -19,14 +20,23 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
+import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 import java.io.OutputStream
 
 /**
@@ -39,14 +49,20 @@ import java.io.OutputStream
  *    origin) via WebViewAssetLoader, never from file://.
  *  - File and content access are disabled; navigation away is blocked.
  *  - Only one JS bridge method exists (save an exported file through SAF).
+ *
+ * v1.1.0: edge-to-edge (Android 15 / API 35), UMP consent, non-personalised
+ * ads, renderer-crash recovery, proper WebView teardown, ad lifecycle.
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var root: View
     private lateinit var adContainer: FrameLayout
     private var adView: AdView? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingExportBytes: ByteArray? = null
+    private var rendererRecovered = false
+    private var adsInitialised = false
 
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
@@ -68,26 +84,44 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         window.setFlags(
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE
         )
-        window.statusBarColor = Color.parseColor("#4f46e5")
 
         setContentView(R.layout.activity_main)
+        root = findViewById(R.id.root)
         webView = findViewById(R.id.webView)
         adContainer = findViewById(R.id.adContainer)
 
+        applyWindowInsets()
         setupWebView()
-        setupAds()
+        setupAdsWithConsent()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (webView.canGoBack()) webView.goBack() else finish()
             }
         })
+    }
+
+    /**
+     * targetSdk 35 enforces edge-to-edge: pad the root by the system bars,
+     * cutout and keyboard so nothing sits under the status/navigation bars.
+     */
+    private fun applyWindowInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            insets
+        }
     }
 
     private fun setupWebView() {
@@ -102,10 +136,13 @@ class MainActivity : AppCompatActivity() {
         settings.setSupportMultipleWindows(false)
         settings.mediaPlaybackRequiresUserGesture = true
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        settings.setGeolocationEnabled(false)
         settings.textZoom = 100
 
-        if (!BuildConfig.DEBUG) {
-            WebView.setWebContentsDebuggingEnabled(false)
+        // Keep debugging off in every build: the vault is reachable from JS.
+        WebView.setWebContentsDebuggingEnabled(false)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         }
 
         webView.addJavascriptInterface(Bridge(), "FinPilotBridge")
@@ -149,27 +186,87 @@ class MainActivity : AppCompatActivity() {
                 // The app is a single local document; never follow external links.
                 return true
             }
+
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail
+            ): Boolean {
+                // The renderer died (usually low memory). Never let the app crash:
+                // rebuild the WebView once, then fall back to closing cleanly.
+                if (!rendererRecovered && !isFinishing) {
+                    rendererRecovered = true
+                    runOnUiThread { recreate() }
+                } else {
+                    runOnUiThread { finish() }
+                }
+                return true
+            }
         }
 
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
-    private fun setupAds() {
-        // Test ad unit. Replace with your own before release.
-        val adUnitId = "ca-app-pub-3940256099942544/6300978111"
+    /* ---------------------------------------------------------------- ads */
+
+    private fun setupAdsWithConsent() {
+        val params = ConsentRequestParameters.Builder()
+            .setTagForUnderAgeOfConsent(false)
+            .build()
+        val consent: ConsentInformation = UserMessagingPlatform.getConsentInformation(this)
+
+        consent.requestConsentInfoUpdate(
+            this,
+            params,
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                    if (consent.canRequestAds()) initAds()
+                }
+            },
+            {
+                // Consent update failed (offline first launch, for example).
+                if (consent.canRequestAds()) initAds()
+            }
+        )
+    }
+
+    private fun initAds() {
+        if (adsInitialised || isFinishing) return
+        adsInitialised = true
         MobileAds.initialize(this) {
             val banner = AdView(this)
             banner.setAdSize(AdSize.BANNER)
-            banner.adUnitId = adUnitId
-            // Non-personalized ads: no behaviour profiling for a finance app.
+            banner.adUnitId = BuildConfig.ADMOB_BANNER_ID
+            banner.adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    adContainer.visibility = View.VISIBLE
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    adContainer.visibility = View.GONE
+                }
+            }
+            // Non-personalised ads: no behaviour profiling for a finance app.
             val extras = Bundle().apply { putString("npa", "1") }
             val request = AdRequest.Builder()
-                .addNetworkExtrasBundle(com.google.ads.mediation.admob.AdMobAdapter::class.java, extras)
+                .addNetworkExtrasBundle(
+                    com.google.ads.mediation.admob.AdMobAdapter::class.java,
+                    extras
+                )
                 .build()
             banner.loadAd(request)
             adContainer.addView(banner)
             adView = banner
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        adView?.resume()
+    }
+
+    override fun onPause() {
+        adView?.pause()
+        super.onPause()
     }
 
     /** The only JS-callable surface. File name is sanitised, payload capped. */
@@ -199,6 +296,13 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         adView?.destroy()
         adView = null
+        try {
+            webView.removeJavascriptInterface("FinPilotBridge")
+            webView.stopLoading()
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView.destroy()
+        } catch (_: Exception) {
+        }
         super.onDestroy()
     }
 }

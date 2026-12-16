@@ -1,0 +1,496 @@
+/* ================= boot, lock screen, privacy ================= */
+
+let lockMode = "unlock";   /* setup | confirm | unlock */
+let firstPin = "";
+let pinBuf = "";
+let pinLen = 4;            /* 4 or 6; the chosen length is stored in meta */
+let busy = false;
+let lastTouch = Date.now();
+let hiddenAt = 0;
+let suppressLockUntil = 0;
+
+/* ---------- lock overlay ---------- */
+function showLockOverlay(){
+  const l = $("lockScreen"); if(l) l.classList.add("open");
+  const a = $("appRoot"); if(a) a.style.display = "none";
+}
+function hideLockOverlay(){
+  const l = $("lockScreen"); if(l) l.classList.remove("open");
+  const a = $("appRoot"); if(a) a.style.display = "";
+}
+function setLockError(msg){
+  const e = $("lockErr"); if(!e) return;
+  e.textContent = msg || "";
+  e.style.display = msg ? "block" : "none";
+}
+function setBusy(b){
+  busy = b;
+  const s = $("lockSpinner"); if(s) s.style.display = b ? "block" : "none";
+  const k = $("keypad"); if(k) k.style.pointerEvents = b ? "none" : "auto";
+  if(k) k.style.opacity = b ? ".5" : "1";
+}
+function updateDots(){
+  const wrap = $("pinDots");
+  if(wrap && wrap.children.length !== pinLen){
+    wrap.innerHTML = Array.from({ length: pinLen }, () => '<div class="dot"></div>').join("");
+  }
+  document.querySelectorAll("#pinDots .dot").forEach((d,i)=>d.classList.toggle("on", i < pinBuf.length));
+}
+
+function startSetup(msg){
+  lockMode = "setup"; firstPin = ""; pinBuf = "";
+  $("lockTitle").textContent = "Create your PIN";
+  $("lockSub").textContent = pinLen === 6
+    ? "6 digits. Longer PIN = harder to brute-force."
+    : "4 or 6 digits. This PIN encrypts your data on this device.";
+  $("lockDemo").style.display = "inline-block";
+  $("lockReset").style.display = "none";
+  const l = $("lockLen"); if(l){ l.style.display = "inline-block"; l.textContent = pinLen === 6 ? "Use 4 digits" : "Use 6 digits (stronger)"; }
+  updateDots(); setLockError(msg || ""); showLockOverlay();
+}
+function togglePinLen(){
+  if(lockMode !== "setup") return;
+  pinLen = pinLen === 4 ? 6 : 4;
+  pinBuf = ""; firstPin = "";
+  startSetup("");
+}
+function startConfirm(){
+  lockMode = "confirm"; pinBuf = "";
+  $("lockTitle").textContent = "Confirm PIN";
+  $("lockSub").textContent = "Enter the same " + pinLen + " digits again";
+  $("lockDemo").style.display = "none";
+  const l = $("lockLen"); if(l) l.style.display = "none";
+  updateDots(); setLockError(""); showLockOverlay();
+}
+function startUnlock(msg){
+  lockMode = "unlock"; pinBuf = "";
+  pinLen = (meta && meta.pinLen === 6) ? 6 : 4;
+  $("lockTitle").textContent = "Enter PIN";
+  $("lockSub").textContent = msg || "Unlock FinPilot";
+  $("lockDemo").style.display = "none";
+  $("lockReset").style.display = "inline-block";
+  const l = $("lockLen"); if(l) l.style.display = "none";
+  updateDots(); setLockError(""); showLockOverlay();
+}
+
+/* ---------- pin entry ---------- */
+function onKey(k){
+  if(busy) return;
+  if(k === "⌫"){ pinBuf = pinBuf.slice(0,-1); updateDots(); return; }
+  if(k === "✓"){ submitPin(); return; }
+  if(pinBuf.length < pinLen){ pinBuf += k; updateDots(); }
+  if(pinBuf.length === pinLen) setTimeout(submitPin, 110);
+}
+
+async function submitPin(){
+  if(busy) return;
+  const pin = pinBuf;
+  if(pin.length !== pinLen) return;
+
+  if(lockMode === "setup"){
+    firstPin = pin; pinBuf = ""; updateDots(); startConfirm();
+    return;
+  }
+
+  if(lockMode === "confirm"){
+    if(pin !== firstPin){
+      firstPin = ""; pinBuf = ""; updateDots();
+      startSetup("PINs did not match. Try again.");
+      return;
+    }
+    setBusy(true);
+    try{
+      await createVault(pin, buildInitialJson());
+      pinBuf = ""; firstPin = ""; updateDots();
+      await enterApp();
+    }catch(e){
+      startSetup("Could not create the vault. Try again.");
+    }finally{ setBusy(false); }
+    return;
+  }
+
+  /* unlock */
+  setBusy(true);
+  const r = await unlockWithPin(pin);
+  setBusy(false);
+  pinBuf = ""; updateDots();
+  if(r.ok){ await enterApp(); return; }
+  if(r.reason === "cooldown") setLockError("Too many attempts. Wait " + r.wait + "s.");
+  else if(r.reason === "novault") setLockError("No vault found. Restart the app.");
+  else if(r.reason === "nocrypto") setLockError("Encryption unavailable in this browser.");
+  else setLockError("Wrong PIN" + (r.left !== undefined ? " — " + r.left + " tries left" : ""));
+}
+
+function buildInitialJson(){
+  for(const k of LEGACY_KEYS){
+    const raw = safeGet(k);
+    if(!raw) continue;
+    try{
+      const o = JSON.parse(raw);
+      if(o && Array.isArray(o.txns)) return JSON.stringify(sanitizeState(o));
+    }catch(e){}
+  }
+  state = seed(); normalizeState();
+  return JSON.stringify(state);
+}
+
+async function useDemoPin(){
+  if(busy) return;
+  pinLen = 4;
+  setBusy(true);
+  try{
+    await createVault("1234", buildInitialJson());
+    await enterApp();
+    toast("Demo PIN: 1234 — change it in Privacy");
+  }catch(e){
+    startSetup("Setup failed. Try again.");
+  }finally{ setBusy(false); }
+}
+
+/* ---------- session ---------- */
+async function enterApp(){
+  normalizeState();
+  state.settings.dark = !!prefs.dark;
+  state.settings.accent = prefs.accent;
+  state.settings.currency = prefs.currency;
+  applyRecurring();
+  applyPrefsTheme();
+  hideLockOverlay();
+  renderAll();
+  renderAccountCard();
+  lastTouch = Date.now();
+  LEGACY_KEYS.forEach(safeDel);
+  if(!hasVault()) toast("Storage unavailable — changes will not be saved");
+  else if(isPlainMode()) toast("Limited mode: data is not encrypted");
+}
+
+async function lockNow(reason){
+  if(!state) return;
+  await flushVault();
+  state = null;
+  cryptoKey = null;
+  authSession = null;
+  pendingPhoto = null;
+  const am = $("addModal"); if(am) am.classList.remove("open");
+  ["fAmount","fNote","fTags","fWorth"].forEach(id=>{ const el = $(id); if(el) el.value = ""; });
+  document.querySelectorAll(".modal.dyn").forEach(m=>m.remove());
+  clearSensitiveDOM();
+  readMeta();
+  const msg = reason === "auto" ? "Locked after inactivity"
+            : reason === "hidden" ? "Locked when you left the app"
+            : "Unlock FinPilot";
+  startUnlock(msg);
+}
+
+function noteActivity(){ lastTouch = Date.now(); }
+
+/* ---------- settings actions ---------- */
+function applyPrefsTheme(){
+  document.documentElement.style.setProperty("--primary", prefs.accent);
+  document.documentElement.style.setProperty("--primary-dark", shade(prefs.accent, -18));
+  document.body.classList.toggle("dark", !!prefs.dark);
+}
+function saveAutoLock(){
+  const v = Number($("autoLockSel").value);
+  prefs.autoLockMin = isFinite(v) ? v : 2;
+  savePrefs(); lastTouch = Date.now();
+  toast(v === 0 ? "Auto-lock off — not recommended" : "Auto-lock after " + v + " min");
+}
+function toggleLockOnHide(){
+  prefs.lockOnHide = !!$("lockOnHide").checked;
+  savePrefs();
+  toast(prefs.lockOnHide ? "Locks when you leave the app" : "Stays unlocked in background");
+}
+
+/* ---------- dialogs ---------- */
+function makeDialog(inner){
+  const m = document.createElement("div");
+  m.className = "modal open dyn";
+  m.setAttribute("role", "dialog");
+  m.setAttribute("aria-modal", "true");
+  m.setAttribute("aria-label", "Dialog");
+  m.style.alignItems = "center";
+  m.innerHTML = '<div class="sheet" style="max-width:380px;border-radius:18px;padding:20px">' + inner + '</div>';
+  document.body.appendChild(m);
+  m.addEventListener("click", e=>{ if(e.target === m) m.remove(); });
+  return m;
+}
+function passwordDialog(title, sub, btn, cb, withConfirm, minLen){
+  const min = minLen || 8;
+  const m = makeDialog(
+    '<h3>' + esc(title) + ' <button class="x" data-close>✕</button></h3>' +
+    '<p class="muted" style="margin-bottom:6px;line-height:1.5">' + sub + '</p>' +
+    '<label>Password</label><input id="dlgPw" type="password" autocomplete="new-password" />' +
+    (withConfirm ? '<label>Confirm password</label><input id="dlgPw2" type="password" autocomplete="new-password" />' : '') +
+    '<div class="row2" style="margin-top:16px">' +
+      '<button class="btn ghost" style="margin:0" data-close>Cancel</button>' +
+      '<button class="btn" style="margin:0" data-ok>' + esc(btn) + '</button>' +
+    '</div>'
+  );
+  m.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>m.remove());
+  m.querySelector("[data-ok]").onclick = ()=>{
+    const pw = m.querySelector("#dlgPw").value;
+    const pw2 = withConfirm ? m.querySelector("#dlgPw2").value : pw;
+    if(pw.length < min){ toast("Use at least " + min + " characters"); return; }
+    if(pw !== pw2){ toast("Passwords do not match"); return; }
+    cb(pw, ()=>m.remove());
+  };
+}
+
+function openChangePin(){
+  const m = makeDialog(
+    '<h3>Change PIN <button class="x" data-close>✕</button></h3>' +
+    '<p class="muted" style="margin-bottom:6px">Changing the PIN re-encrypts everything with the new key.</p>' +
+    '<label>Current PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />' +
+    '<label>New PIN (4 or 6 digits)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" />' +
+    '<label>Confirm new PIN</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" />' +
+    '<div class="row2" style="margin-top:16px">' +
+      '<button class="btn ghost" style="margin:0" data-close>Cancel</button>' +
+      '<button class="btn" style="margin:0" data-ok>Save</button>' +
+    '</div>'
+  );
+  m.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>m.remove());
+  m.querySelector("[data-ok]").onclick = async ()=>{
+    const cur = m.querySelector("#pinCur").value;
+    const np = m.querySelector("#pinNew").value;
+    const np2 = m.querySelector("#pinNew2").value;
+    if(!/^(\d{4}|\d{6})$/.test(np)){ toast("New PIN must be 4 or 6 digits"); return; }
+    if(np !== np2){ toast("New PINs do not match"); return; }
+    const btn = m.querySelector("[data-ok]");
+    btn.textContent = "Working…"; btn.disabled = true;
+    const r = await changeVaultPin(cur, np);
+    btn.disabled = false; btn.textContent = "Save";
+    if(r.ok){
+      pinLen = np.length;
+      m.remove(); toast("PIN changed — data re-encrypted");
+    }
+    else if(r.reason === "storage") toast("Storage full — PIN was not changed");
+    else toast("Current PIN is wrong");
+  };
+}
+
+/* ---------- backup ---------- */
+function exportEncryptedBackup(){
+  if(!cryptoAvailable()){ toast("This browser cannot encrypt backups"); return; }
+  passwordDialog(
+    "Encrypted backup",
+    "Choose a password for the backup file. Restoring needs the same password. Nobody can recover it if you forget it.",
+    "Create backup",
+    (pw, done)=>{
+      exportEncrypted(pw).then(txt=>{
+        download("finpilot-backup-" + todayKey() + ".fpvault", txt, "application/json");
+        done(); toast("Encrypted backup saved");
+      }).catch(()=>toast("Backup failed"));
+    }, true, 8
+  );
+}
+function triggerImportBackup(){ const f = $("backupFile"); if(f) f.click(); }
+
+function handleBackupFile(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    const text = String(r.result || "");
+    let obj = null;
+    try{ obj = JSON.parse(text); }catch(e){ toast("Not a FinPilot backup"); return; }
+
+    if(obj && obj.app === "finpilot-backup"){
+      passwordDialog(
+        "Unlock backup",
+        "Enter the password you used when creating this file.",
+        "Restore",
+        (pw, done)=>{
+          importEncrypted(text, pw).then(imported=>{ done(); applyImported(imported, true); })
+            .catch(()=>toast("Wrong password or damaged file"));
+        }, false, 1
+      );
+      return;
+    }
+    if(obj && Array.isArray(obj.txns)){
+      askConfirm("This file is NOT encrypted (old-style backup). Anyone who gets the file can read your whole money history. Import anyway?", ()=>applyImported(obj, false));
+      return;
+    }
+    toast("Not a FinPilot backup");
+  };
+  r.readAsText(file);
+}
+function applyImported(obj, encrypted){
+  state = sanitizeState(obj);
+  normalizeState();
+  prefs.dark = state.settings.dark;
+  prefs.accent = state.settings.accent;
+  prefs.currency = state.settings.currency;
+  savePrefs(); applyPrefsTheme();
+  save(); renderAll();
+  LEGACY_KEYS.forEach(safeDel);
+  toast(encrypted ? "Encrypted backup restored" : "Backup restored");
+}
+
+function removeAllPhotos(){
+  const n = photoCount();
+  if(!n){ toast("No receipt photos stored"); return; }
+  askConfirm("Remove " + n + " receipt photo(s)? Amounts, notes and budgets stay.", ()=>{
+    state.txns.forEach(t=>{ t.photo = ""; });
+    save(); renderAll(); toast("Receipt photos removed");
+  });
+}
+
+function panicWipe(){
+  askConfirm("This deletes the encrypted vault, the PIN and every transaction on this device. There is no undo.", ()=>{
+    askConfirm("Really erase everything? Export a backup first if you might need it.", ()=>{
+      wipeEverything();
+      location.reload();
+    });
+  });
+}
+function forgotPin(){
+  askConfirm("Your PIN is the only key to the encrypted data — it cannot be recovered. Resetting gives you a fresh install. Continue?", ()=>{
+    askConfirm("Erase all FinPilot data on this device now?", ()=>{
+      wipeEverything();
+      location.reload();
+    });
+  });
+}
+
+/* ---------- privacy page ---------- */
+function renderPrivacyPage(){
+  const plain = isPlainMode() || !cryptoAvailable();
+  const status = $("privacyStatus");
+  if(status){
+    status.innerHTML =
+      '<div class="priv-status ' + (plain ? 'warn' : 'ok') + '">' +
+        '<div class="priv-ico">' + (plain ? '⚠️' : '🔐') + '</div>' +
+        '<div>' +
+          '<div class="priv-t">' + (plain ? 'Not encrypted' : 'Encrypted at rest') + '</div>' +
+          '<div class="priv-s">' + (plain
+            ? 'This browser has no WebCrypto. Data is stored as plain text. Use the Android app or a modern browser.'
+            : 'AES-256-GCM · key from your PIN via PBKDF2-SHA256, 210,000 rounds · key never stored') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="priv-list">' +
+        '<div>PIN on device<b>' + (plain ? 'Yes (screen lock only)' : 'No — only a random salt') + '</b></div>' +
+        '<div>PIN length<b>' + ((meta && meta.pinLen === 6) ? '6 digits' : '4 digits (6 is stronger)') + '</b></div>' +
+        '<div>Data sent to a server<b>Email + password only (optional)</b></div>' +
+        '<div>Analytics or trackers<b>None</b></div>' +
+        '<div>Internet needed<b>Only if you sign in</b></div>' +
+        '<div>Lock after wrong PINs<b>Yes — 5 tries, then cooldown</b></div>' +
+      '</div>';
+  }
+  const sel = $("autoLockSel"); if(sel) sel.value = String(prefs.autoLockMin);
+  const lh = $("lockOnHide"); if(lh) lh.checked = !!prefs.lockOnHide;
+  const pc = $("privacyPhotos"); if(pc) pc.textContent = photoCount() + " receipt photo(s) stored";
+  storageInfo().then(i=>{
+    const el = $("privacyStorage"); if(!el) return;
+    const pct = i.quota ? Math.min(100, Math.round(i.used / i.quota * 100)) : 0;
+    el.innerHTML = '<div class="goal-row" style="margin:0">' +
+      '<div class="goal-top"><span>Encrypted vault</span><span class="muted">' + fmtBytes(i.used) +
+      (i.quota ? ' / ' + fmtBytes(i.quota) : '') + '</span></div>' +
+      '<div class="progress"><i class="' + (pct > 80 ? 'over' : 'ok') + '" style="width:' + Math.max(2, pct) + '%"></i></div>' +
+      '</div>';
+  });
+}
+
+/* ---------- wiring ---------- */
+function wireAll(){
+  $("nav").addEventListener("click", e=>{
+    const b = e.target.closest(".tab"); if(b) go(b.dataset.page);
+  });
+  $("fabAdd").addEventListener("click", openAdd);
+  $("addModal").addEventListener("click", e=>{ if(e.target.id === "addModal") closeModal(); });
+  $("typeSeg").addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(b) setAddType(b.dataset.type);
+  });
+  $("fNote").addEventListener("input", e=>{
+    const g = guessCategory(e.target.value); if(g) $("fCategory").value = g;
+  });
+  $("fPhoto").addEventListener("click", ()=>{ suppressLockUntil = Date.now() + 120000; });
+  $("fPhoto").addEventListener("change", e=>{
+    const f = e.target.files[0]; if(!f) return;
+    compressImage(f, dataUrl=>{
+      pendingPhoto = dataUrl;
+      $("photoPreview").innerHTML = '<img src="' + dataUrl + '" style="width:100%;border-radius:10px;margin-top:8px" alt="receipt" />';
+    });
+  });
+  $("roundupToggle").addEventListener("change", e=>{
+    state.roundup.enabled = e.target.checked; save(); renderRoundup();
+  });
+  $("lockBtn").addEventListener("click", ()=>lockNow("manual"));
+  $("keypad").addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    onKey(b.dataset.k);
+  });
+  $("lockDemo").addEventListener("click", useDemoPin);
+  $("lockLen").addEventListener("click", togglePinLen);
+  $("lockReset").addEventListener("click", forgotPin);
+  $("darkBtn").addEventListener("click", ()=>toggleDark());
+  $("setDark").addEventListener("change", e=>toggleDark(e.target.checked));
+  $("setCurrency").addEventListener("change", e=>{
+    state.settings.currency = e.target.value;
+    prefs.currency = e.target.value;
+    savePrefs(); save(); renderAll();
+  });
+  $("autoLockSel").addEventListener("change", saveAutoLock);
+  $("lockOnHide").addEventListener("change", toggleLockOnHide);
+  $("backupFile").addEventListener("click", ()=>{ suppressLockUntil = Date.now() + 120000; });
+  $("backupFile").addEventListener("change", e=>{
+    const f = e.target.files[0];
+    handleBackupFile(f);
+    e.target.value = "";
+  });
+
+  wireFilters();
+
+  /* auto-lock: activity tracking + a cheap 10s sweep (works even if timers drift) */
+  ["pointerdown","keydown","touchstart","wheel"].forEach(ev=>{
+    document.addEventListener(ev, noteActivity, { passive:true, capture:true });
+  });
+  setInterval(()=>{
+    if(!state) return;
+    const min = Number(prefs.autoLockMin) || 0;
+    if(min > 0 && Date.now() - lastTouch > min * 60000) lockNow("auto");
+  }, 10000);
+
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState === "hidden"){ hiddenAt = Date.now(); return; }
+    const away = hiddenAt ? Date.now() - hiddenAt : 0;
+    hiddenAt = 0;
+    lastTouch = Date.now();
+    if(state && prefs.lockOnHide && away > 30000 && Date.now() > suppressLockUntil) lockNow("hidden");
+  });
+
+  let rz = null;
+  window.addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(renderAll, 150); });
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  loadPrefs();
+  applyPrefsTheme();
+  readMeta();
+  authLoad();
+  buildKeypad();
+  wireAll();
+
+  if(!cryptoAvailable()){
+    startSetup("Heads up: this browser cannot encrypt. You can still continue, but data stays readable on this device.");
+    $("lockDemo").style.display = "inline-block";
+    return;
+  }
+  if(hasVault()) startUnlock("Unlock FinPilot");
+  else startSetup();
+}
+
+function buildKeypad(){
+  const keys = ["1","2","3","4","5","6","7","8","9","⌫","0","✓"];
+  $("keypad").innerHTML = keys.map(k=>'<button data-k="' + k + '">' + k + '</button>').join("");
+}
+
+document.addEventListener("keydown", e=>{
+  if (e.key !== "Escape") return;
+  const open = [...document.querySelectorAll(".modal.open")].pop();
+  if (!open) return;
+  open.classList.remove("open");
+  if (open.classList.contains("dyn")) open.remove();
+});
+
+document.addEventListener("DOMContentLoaded", boot);

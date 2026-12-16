@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.FinPilot" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:statusBarColor">#4f46e5</item>
-        <item name="android:navigationBarColor">#ffffff</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- Android 12+ system splash, then hand over to the WebView theme. -->
+    <style name="Theme.FinPilot.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.FinPilot</item>
     </style>
 </resources>

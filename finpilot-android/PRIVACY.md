@@ -1,6 +1,6 @@
 # FinPilot — Privacy Policy (draft)
 
-_Last updated: 15 December 2026_
+_Last updated: 16 December 2026_
 
 FinPilot is a personal finance app that works without an account and without a
 server. This policy explains exactly what stays on your phone and what does not.
@@ -18,9 +18,11 @@ metadata (EXIF/GPS) are removed in the process.
 
 ## What FinPilot sends
 
-**Nothing by default.** The app does not sync, does not use analytics, and does
-not contact any server unless you choose to create an email account. There are
-no third-party scripts, fonts or trackers inside the app.
+**Your financial data never leaves the device.** The app does not sync, does not
+use analytics, and does not contact any server unless you choose to create an
+email account. There are no third-party scripts, fonts or trackers in the web
+app. The Android ads build separately loads ads from Google (see *Ads* below);
+that request contains no financial data.
 
 ## Optional email account
 
@@ -47,15 +49,39 @@ files are handed to Android's save dialog, and you decide where they go.
 
 ## Ads (Play build only)
 
-The Play build shows ads through Google AdMob. AdMob may collect device
-identifiers and app-interaction data to serve and measure ads. Ads default to
-**non-personalized** (`npa=1`), so your behaviour is not used to profile you for
-advertising. Your transactions, notes, balances, budgets and photos are **never**
-passed to the ad SDK, not even as custom targeting. You can learn more about
-Google's advertising data in Google's Privacy Policy.
+The Play build shows ads through Google AdMob. Before any ad request the app
+shows Google's UMP consent form where the law requires it, and ads are requested
+only when consent allows it. Ads default to **non-personalized** (`npa=1`), so
+your behaviour is not used to build an advertising profile.
 
+What Google may receive for advertising: device/advertising identifiers, ad
+impressions and clicks, and coarse technical data (app version, device type).
+What is **never** sent: transactions, notes, balances, budgets, goals, receipts,
+photos or your vault. FinPilot adds no custom targeting.
+
+You can learn more about Google's advertising data in Google's Privacy Policy.
 If you use a private build of FinPilot (no ads **and no email account**), the app
 declares no network permission and no data leaves the device at all.
+
+## Data sharing and retention
+
+- **We do not sell data.** There is no analytics or crash-reporting SDK.
+- Google (AdMob/UMP) processes ad data under its own policy; consent choices are
+  stored by the UMP SDK on the device.
+- Supabase processes email/password data for account authentication, retaining
+  the account until it is deleted.
+- Financial data has no server-side copy, so there is no retention period — it
+  lives on your device until you erase it.
+
+## Your choices and rights
+
+- Turn email login off at any time in **Account → Server settings**; the app
+  then makes no network requests.
+- Change ad consent via the consent form (where applicable) or by clearing app
+  data.
+- Erase all local data with **Privacy → Erase everything**, or uninstall the app.
+- Request deletion of your email account by contacting support; the account
+  record is removed from the auth project.
 ## Data deletion
 
 You can erase everything at any time from **Privacy → Erase everything**. That

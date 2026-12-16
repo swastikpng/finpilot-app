@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
 <meta name="referrer" content="no-referrer" />
 <title>FinPilot — Ultra Finance Manager</title>
 <link rel="stylesheet" href="styles.css" />
@@ -16,11 +17,11 @@
         <div><h1>FinPilot</h1><p>Smart money control</p></div>
       </div>
       <div class="hbtns">
-        <button class="icon-btn" id="lockBtn" title="Lock app">🔒</button>
-        <button class="icon-btn" id="darkBtn" title="Toggle theme">🌙</button>
+        <button class="icon-btn" id="lockBtn" title="Lock app" aria-label="Lock app">🔒</button>
+        <button class="icon-btn" id="darkBtn" title="Toggle theme" aria-label="Toggle dark mode">🌙</button>
       </div>
     </div>
-    <nav id="nav">
+    <nav id="nav" aria-label="Main sections">
       <button class="tab active" data-page="home">Home</button>
       <button class="tab" data-page="transactions">Transactions</button>
       <button class="tab" data-page="budgets">Budgets</button>
@@ -386,13 +387,13 @@
     </section>
   </main>
 
-  <button class="fab" id="fabAdd" title="Add transaction">+</button>
+  <button class="fab" id="fabAdd" title="Add transaction" aria-label="Add transaction">+</button>
 </div>
 
 <!-- ADD TRANSACTION SHEET -->
-<div class="modal" id="addModal">
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
   <div class="sheet">
-    <h3>Add Transaction <button class="x" onclick="closeModal()">✕</button></h3>
+    <h3 id="addTitle">Add Transaction <button class="x" onclick="closeModal()" aria-label="Close">✕</button></h3>
     <div class="seg" id="typeSeg">
       <button class="on" data-type="expense">Expense</button>
       <button data-type="income">Income</button>
@@ -424,20 +425,20 @@
 </div>
 
 <!-- LOCK SCREEN -->
-<div class="lock" id="lockScreen">
+<div class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="logo2">₹</div>
   <h2 id="lockTitle">Enter PIN</h2>
   <p class="muted" id="lockSub">Unlock FinPilot</p>
   <div class="dots" id="pinDots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
   <div class="keypad" id="keypad"></div>
-  <p class="lock-err" id="lockErr" style="display:none"></p>
+  <p class="lock-err" id="lockErr" role="alert" style="display:none"></p>
   <div class="spinner" id="lockSpinner" style="display:none"></div>
   <button class="btn ghost sm" id="lockDemo" style="max-width:230px;margin-top:12px;display:none">Use demo PIN 1234</button>
   <button class="btn ghost sm" id="lockLen" style="max-width:230px;margin-top:10px;display:none">Use 6 digits (stronger)</button>
   <button class="btn ghost sm" id="lockReset" style="max-width:230px;margin-top:10px;display:none">Forgot PIN? Reset app</button>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/core.js"></script>
 <script src="js/render.js"></script>

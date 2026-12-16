@@ -192,3 +192,31 @@ body.dark .priv-s{color:#cbd5e1}
 .lock .hint{display:none}
 .auth-note{color:#047857;font-size:12px;font-weight:700;line-height:1.45;margin-top:10px;display:none}
 body.dark .auth-note{color:#34d399}
+
+/* ---------- v1.1.0 accessibility & platform polish ---------- */
+:root{color-scheme:light}
+body.dark{color-scheme:dark}
+button{font-family:inherit;touch-action:manipulation}
+.icon-btn{width:40px;height:40px}
+.tab,.chip{min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.btn{min-height:44px}
+.btn:disabled,.icon-btn:disabled,.chip:disabled{opacity:.55;cursor:not-allowed}
+a,button,input,select,textarea{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--primary);outline:2px solid var(--primary);outline-offset:1px}
+.toast{max-width:92vw;white-space:normal;text-align:center;line-height:1.35}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+@supports (padding:env(safe-area-inset-bottom)){
+  header{padding-top:calc(14px + env(safe-area-inset-top))}
+  main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .fab{bottom:calc(20px + env(safe-area-inset-bottom))}
+  .sheet{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+}
+@media (max-width:360px){
+  .row3{grid-template-columns:1fr 1fr}
+  .keypad{grid-template-columns:repeat(3,58px)}
+  .keypad button{width:58px;height:58px}
+  .balance-card .amt{font-size:26px}
+}

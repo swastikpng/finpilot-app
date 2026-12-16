@@ -136,3 +136,14 @@ A PIN is not a bank vault. If the vault file leaks, 4 digits fall in seconds and
 6 digits in minutes-to-hours on a GPU. That is why 6 digits is offered, backups
 require 8+ characters, and the whole vault is never written in plaintext. A
 rooted phone or spyware with screen access is outside what any local app can fix.
+
+## Release 1.1.0 (Android)
+
+The Android package is now built from this web app. The wrapper targets API 35,
+uses R8 + resource shrinking, ships a Google UMP consent flow, and produces a
+signed release APK and AAB from CI. See:
+
+- `AUDIT.md` — bugs found/fixed, security review, test report, honest score
+- `TERMS.md` — terms and conditions draft
+- `../finpilot-android/DATA_SAFETY.md` — Play Console data-safety answers
+- `../finpilot-android/STORE_LISTING.md` — store listing kit
