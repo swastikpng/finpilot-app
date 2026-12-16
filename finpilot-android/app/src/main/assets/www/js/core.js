@@ -222,3 +222,13 @@ function renderPage(page){
   else if(page==="privacy") renderPrivacyPage();
   else if(page==="more") renderMore();
 }
+
+/* Mirror the in-app theme to the Android system bars (no-op on web). */
+function syncNativeTheme(){
+  try{
+    const b = window.FinPilotBridge;
+    if(b && typeof b.setDarkMode === "function"){
+      b.setDarkMode(document.body.classList.contains("dark"));
+    }
+  }catch(e){}
+}

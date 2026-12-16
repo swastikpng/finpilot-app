@@ -31,6 +31,9 @@ replaced.
 | 16 | Low | Web UI had no visible keyboard focus, no reduced-motion support, small tap targets, missing ARIA on dialogs/toasts. | `:focus-visible`, `prefers-reduced-motion`, 36–44 px targets, `role="dialog"`, `aria-live`, `aria-label`s, Escape closes dialogs. |
 | 17 | Low | Header icons were 36 px (below the comfortable 40–48 px range). | 40 px with accessible labels. |
 | 18 | Low | Some small-screen layouts (≤360 px) could squeeze the 3-column rows/keypad. | Added a compact breakpoint. |
+| 19 | Medium | Status/navigation bar icons followed the **system** theme, not the in-app dark toggle → invisible icons in mismatched themes. | JS bridge `setDarkMode` mirrors the app theme into `WindowInsetsController`. |
+| 20 | Medium | No way to revisit ad-consent choices (UMP/Play requirement). | `showPrivacyOptions` bridge + "Ad privacy options" card on the Privacy tab. |
+| 21 | Low | Renderer-crash recovery could loop forever after `recreate()`. | Recovery flag saved in `onSaveInstanceState`; second crash closes cleanly. |
 
 ## 2. Security review
 
@@ -129,11 +132,15 @@ device/emulator in this environment). No performance numbers are invented.
 
 ## 8. Score
 
-**78 / 100.** The app is a genuinely hardened local-first finance manager with a
-reproducible signed release build. Points are held back for what cannot be
-verified or shipped from this environment: no on-device QA, no measured baseline
-profile, no Google Sign-In, no Play Console upload, and the test keystore being
-public (fine for sideloading, not for Play).
+**82 / 100.** The app is a genuinely hardened local-first finance manager with a
+reproducible signed release build, consent handling and accessible UI. Points
+are held back for what cannot be verified or shipped from this environment: no
+on-device QA (install, rotation, process death, small/large screens), no measured
+baseline profile, no Google Sign-In, no Play Console upload, and the test
+keystore being public (fine for sideloading, not for Play).
+
+> No app can be called "100% secure". The realistic goal is layered defence plus
+> honest limits — that is what this build documents.
 
 ## 9. Reproduce
 

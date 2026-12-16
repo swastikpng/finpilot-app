@@ -220,6 +220,7 @@ function toggleDark(force){
   prefs.dark = dark;
   savePrefs();
   document.body.classList.toggle("dark", dark);
+  syncNativeTheme();
   $("setDark").checked = dark;
   save(); renderAll();
 }

@@ -25,6 +25,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
@@ -97,6 +98,7 @@ class MainActivity : AppCompatActivity() {
         root = findViewById(R.id.root)
         webView = findViewById(R.id.webView)
         adContainer = findViewById(R.id.adContainer)
+        rendererRecovered = savedInstanceState?.getBoolean(KEY_RENDERER_RECOVERED) ?: false
 
         applyWindowInsets()
         setupWebView()
@@ -291,6 +293,44 @@ class MainActivity : AppCompatActivity() {
             }
             return true
         }
+
+        /** Mirror the web app's theme into the system bar icon colours. */
+        @JavascriptInterface
+        fun setDarkMode(dark: Boolean) {
+            runOnUiThread {
+                try {
+                    val controller = WindowCompat.getInsetsController(window, window.decorView)
+                    controller.isAppearanceLightStatusBars = !dark
+                    controller.isAppearanceLightNavigationBars = !dark
+                } catch (_: Exception) {
+                }
+            }
+        }
+
+        /** Play/UMP requirement: let the user revisit ad consent choices. */
+        @JavascriptInterface
+        fun showPrivacyOptions(): Boolean {
+            return try {
+                runOnUiThread {
+                    try {
+                        UserMessagingPlatform.showPrivacyOptionsForm(this@MainActivity) { }
+                    } catch (_: Exception) {
+                    }
+                }
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(KEY_RENDERER_RECOVERED, rendererRecovered)
+        super.onSaveInstanceState(outState)
+    }
+
+    companion object {
+        private const val KEY_RENDERER_RECOVERED = "renderer_recovered"
     }
 
     override fun onDestroy() {

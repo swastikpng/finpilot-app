@@ -189,6 +189,7 @@ function applyPrefsTheme(){
   document.documentElement.style.setProperty("--primary", prefs.accent);
   document.documentElement.style.setProperty("--primary-dark", shade(prefs.accent, -18));
   document.body.classList.toggle("dark", !!prefs.dark);
+  syncNativeTheme();
 }
 function saveAutoLock(){
   const v = Number($("autoLockSel").value);
@@ -470,6 +471,9 @@ function boot(){
   authLoad();
   buildKeypad();
   wireAll();
+  if(window.FinPilotBridge && typeof FinPilotBridge.showPrivacyOptions === "function"){
+    const c = $("adPrivacyCard"); if(c) c.style.display = "";
+  }
 
   if(!cryptoAvailable()){
     startSetup("Heads up: this browser cannot encrypt. You can still continue, but data stays readable on this device.");
@@ -483,6 +487,16 @@ function boot(){
 function buildKeypad(){
   const keys = ["1","2","3","4","5","6","7","8","9","⌫","0","✓"];
   $("keypad").innerHTML = keys.map(k=>'<button data-k="' + k + '">' + k + '</button>').join("");
+}
+
+function openAdPrivacy(){
+  try{
+    if(window.FinPilotBridge && typeof FinPilotBridge.showPrivacyOptions === "function"){
+      FinPilotBridge.showPrivacyOptions();
+    } else {
+      toast("Ad privacy options are available in the Android app");
+    }
+  }catch(e){ toast("Could not open ad settings"); }
 }
 
 document.addEventListener("keydown", e=>{

@@ -15,3 +15,6 @@
 # mediation warnings that are irrelevant to a banner-only integration.
 -dontwarn com.google.android.gms.ads.**
 -dontwarn com.google.android.ump.**
+
+# The JS bridge class itself (methods are annotated above).
+-keep class com.finpilot.app.MainActivity$Bridge { *; }
