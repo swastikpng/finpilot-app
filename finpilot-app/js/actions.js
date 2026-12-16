@@ -3,6 +3,10 @@
 /* ---------- add transaction ---------- */
 function openAdd(){
   if(!state) return;
+  lastFocused = document.activeElement;
+  editingTxId = null;
+  const title = $("addTitleText"); if(title) title.textContent = "Add Transaction";
+  const saveBtn = $("saveTxBtn"); if(saveBtn) saveBtn.textContent = "Save Transaction";
   $("addModal").classList.add("open");
   $("fCategory").innerHTML = CATS.map(c=>'<option>' + c + '</option>').join("");
   $("fWallet").innerHTML = WALLETS.map(w=>'<option>' + w + '</option>').join("");
@@ -10,10 +14,21 @@ function openAdd(){
   $("fDate").value = todayKey();
   $("templates").innerHTML = TEMPLATES.map((t,i)=>'<button class="chip" onclick="useTemplate(' + i + ')">' + t.l + '</button>').join("");
   $("fTags").value = ""; $("fWorth").value = "0"; $("fPlanned").value = "planned";
+  $("fAmount").value = ""; $("fNote").value = "";
   $("photoPreview").innerHTML = ""; pendingPhoto = null;
   setAddType("expense");
+  setTimeout(()=>{ try{ $("fAmount").focus(); }catch(e){} }, 60);
 }
-function closeModal(){ $("addModal").classList.remove("open"); }
+function closeModal(){
+  $("addModal").classList.remove("open");
+  editingTxId = null;
+  const title = $("addTitleText"); if(title) title.textContent = "Add Transaction";
+  const saveBtn = $("saveTxBtn"); if(saveBtn) saveBtn.textContent = "Save Transaction";
+  if(lastFocused && lastFocused.focus && document.contains(lastFocused)){
+    try{ lastFocused.focus(); }catch(e){}
+  }
+  lastFocused = null;
+}
 function setAddType(t){
   addType = t;
   document.querySelectorAll("#typeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.type === t));
@@ -63,15 +78,43 @@ function saveTransaction(){
     tags: String($("fTags").value || "").trim().slice(0, 60),
     photo: pendingPhoto || ""
   };
-  state.txns.push(tx); save();
+  const editing = !!editingTxId;
+  const dup = state.txns.find(t=>t.id !== editingTxId &&
+    t.type === tx.type &&
+    Math.abs(t.amount - tx.amount) < 0.005 &&
+    t.category === tx.category &&
+    t.date === tx.date &&
+    String(t.note || "") === tx.note);
+  if(dup){
+    /* Do not silently block a real second purchase (two identical coffees).
+       Ask, then save only if the user confirms. */
+    askConfirm("A transaction with the same amount, category, date and note already exists. Add it again?", ()=>commitTransaction(tx, editing));
+    return;
+  }
+  commitTransaction(tx, editing);
+}
+function commitTransaction(tx, editing){
+  if(!state) return;
+  if(editing){
+    const i = state.txns.findIndex(t=>t.id === editingTxId);
+    if(i >= 0){ tx.id = editingTxId; state.txns[i] = tx; }
+    else state.txns.push(tx);
+  } else {
+    state.txns.push(tx);
+  }
+  save();
   $("fAmount").value = ""; $("fNote").value = "";
-  closeModal(); toast("Saved"); renderAll();
+  closeModal(); toast(editing ? "Updated" : "Saved"); renderAll();
 }
 
 /* ---------- dialogs ---------- */
 function askConfirm(msg, cb){
+  const prev = document.activeElement;
   const m = document.createElement("div");
   m.className = "modal open dyn";
+  m.setAttribute("role","dialog");
+  m.setAttribute("aria-modal","true");
+  m.setAttribute("aria-label","Please confirm");
   m.style.alignItems = "center";
   m.innerHTML = '<div class="sheet" style="max-width:360px;border-radius:18px;padding:22px">' +
     '<h3 style="margin-bottom:10px">Please confirm</h3>' +
@@ -81,18 +124,30 @@ function askConfirm(msg, cb){
       '<button class="btn danger" style="margin:0" data-yes>Yes</button>' +
     '</div></div>';
   document.body.appendChild(m);
-  m.querySelector("[data-no]").onclick = ()=>m.remove();
+  const nativeRemove = m.remove.bind(m);
+  m.remove = function(){
+    nativeRemove();
+    if(prev && prev.focus && document.contains(prev)){ try{ prev.focus(); }catch(e){} }
+  };
+  const no = m.querySelector("[data-no]");
   m.querySelector("[data-yes]").onclick = ()=>{ m.remove(); cb(); };
+  no.onclick = ()=>m.remove();
+  setTimeout(()=>no.focus(), 50);
 }
 
 function openTx(id){
+  if(!state) return;
   const t = state.txns.find(x=>x.id === id); if(!t) return;
+  const prev = document.activeElement;
   const mood = MOODS.find(m=>m.k === t.mood);
   const photo = cleanPhoto(t.photo);
   const m = document.createElement("div");
   m.className = "modal open dyn"; m.style.alignItems = "center";
+  m.setAttribute("role","dialog");
+  m.setAttribute("aria-modal","true");
+  m.setAttribute("aria-label", t.note || t.category);
   m.innerHTML = '<div class="sheet" style="max-width:380px;border-radius:18px">' +
-    '<h3>' + esc(t.note || t.category) + ' <button class="x" data-close>✕</button></h3>' +
+    '<h3>' + esc(t.note || t.category) + ' <button class="x" data-close aria-label="Close">✕</button></h3>' +
     '<div style="font-size:30px;font-weight:900;color:' + (t.type === 'income' ? 'var(--success)' : 'var(--danger)') + '">' +
       (t.type === 'income' ? '+' : '−') + fmt(t.amount) + '</div>' +
     (photo ? '<img src="' + photo + '" style="width:100%;border-radius:12px;margin-top:12px" alt="receipt" />' : '') +
@@ -108,10 +163,18 @@ function openTx(id){
     '</div>' +
     '<div class="row2" style="margin-top:16px">' +
       '<button class="btn ghost" style="margin:0" data-close>Close</button>' +
-      '<button class="btn danger" style="margin:0" data-del>Delete</button>' +
-    '</div></div>';
+      '<button class="btn ghost" style="margin:0" data-edit>Edit</button>' +
+    '</div>' +
+    '<button class="btn danger" data-del style="margin-top:8px">Delete</button>' +
+    '</div>';
   document.body.appendChild(m);
+  const nativeRemove = m.remove.bind(m);
+  m.remove = function(){
+    nativeRemove();
+    if(prev && prev.focus && document.contains(prev)){ try{ prev.focus(); }catch(e){} }
+  };
   m.querySelectorAll("[data-close]").forEach(b=>b.onclick = ()=>m.remove());
+  m.querySelector("[data-edit]").onclick = ()=>{ m.remove(); openEditTx(id); };
   m.querySelector("[data-del]").onclick = ()=>{
     m.remove();
     askConfirm("Delete this transaction?", ()=>{
@@ -119,29 +182,68 @@ function openTx(id){
       save(); toast("Deleted"); renderAll();
     });
   };
+  setTimeout(()=>{ const c = m.querySelector("[data-close]"); if(c) c.focus(); }, 50);
+}
+
+/* Edit reuses the add sheet; the save path updates the existing record
+   instead of creating a new one (and skips the duplicate guard itself). */
+function openEditTx(id){
+  if(!state) return;
+  const t = state.txns.find(x=>x.id === id); if(!t) return;
+  openAdd();
+  editingTxId = id;
+  const title = $("addTitleText"); if(title) title.textContent = "Edit Transaction";
+  const saveBtn = $("saveTxBtn"); if(saveBtn) saveBtn.textContent = "Update Transaction";
+  setAddType(t.type);
+  $("fAmount").value = String(t.amount);
+  $("fCategory").value = t.category;
+  $("fWallet").value = t.wallet || "Bank";
+  $("fNote").value = t.note || "";
+  $("fDate").value = t.date || todayKey();
+  $("fMood").value = t.mood || "";
+  $("fPlanned").value = t.planned === "impulse" ? "impulse" : "planned";
+  $("fWorth").value = String(t.worth || 0);
+  $("fTags").value = t.tags || "";
+  pendingPhoto = cleanPhoto(t.photo);
+  $("photoPreview").innerHTML = pendingPhoto
+    ? '<img src="' + pendingPhoto + '" style="width:100%;border-radius:12px;margin-top:8px" alt="receipt" />'
+    : "";
 }
 
 /* ---------- budgets / goals ---------- */
 function setBudget(){
+  if(!state) return;
   const cat = $("budgetCat").value;
   const amt = parseFloat($("budgetAmt").value);
+  if(CATS.indexOf(cat) < 0){ toast("Choose a category"); return; }
   if(!amt || amt <= 0 || amt > 1e9){ toast("Enter a valid limit"); return; }
   state.budgets[cat] = amt; save(); $("budgetAmt").value = "";
   toast("Budget set for " + cat); renderBudgets();
 }
+function removeBudget(cat){
+  if(!state || !state.budgets || !Object.prototype.hasOwnProperty.call(state.budgets, cat)) return;
+  askConfirm("Remove the " + cat + " budget? Transactions are not affected.", ()=>{
+    delete state.budgets[cat]; save(); toast("Budget removed"); renderBudgets();
+  });
+}
 function addGoal(){
-  const name = String($("goalName").value || "").trim().slice(0, 40);
-  const target = parseFloat($("goalTarget").value);
-  const saved = parseFloat($("goalSaved").value) || 0;
-  if(!name || !target || target <= 0){ toast("Name and target required"); return; }
-  state.goals.push({ id:uid(), name, target, saved: Math.min(target, Math.max(0, saved)) });
+  if(!state) return;
+  const name = String($("goalName").value || "").replace(/[\u0000-\u001F\u007F]/g," ").replace(/\s+/g," ").trim().slice(0, 40);
+  const rawTarget = parseFloat($("goalTarget").value);
+  const rawSaved = parseFloat($("goalSaved").value) || 0;
+  if(!name || !rawTarget || rawTarget <= 0 || rawTarget > 1e9){ toast("Name and a valid target are required"); return; }
+  const target = Math.min(1e9, rawTarget);
+  state.goals.push({ id:uid(), name, target, saved: Math.min(target, Math.max(0, rawSaved)) });
   save();
   $("goalName").value = ""; $("goalTarget").value = ""; $("goalSaved").value = "";
   toast("Goal added"); renderGoals();
 }
 function contributeGoal(id, amt){
+  if(!state) return;
   const g = state.goals.find(x=>x.id === id); if(!g) return;
-  g.saved = Math.min(g.target, g.saved + amt); save(); renderGoals();
+  const add = Number(amt);
+  if(!isFinite(add) || add <= 0) return;
+  g.saved = Math.min(g.target, Math.max(0, g.saved + add)); save(); renderGoals();
 }
 function deleteGoal(id){
   askConfirm("Delete this goal?", ()=>{
@@ -157,15 +259,19 @@ function completeChallenge(){
 function wireFilters(){
   $("typeChips").addEventListener("click", e=>{
     const b = e.target.closest(".chip"); if(!b) return;
-    document.querySelectorAll("#typeChips .chip").forEach(c=>c.classList.remove("on"));
-    b.classList.add("on"); filter.type = b.dataset.type; renderTransactions();
+    filter.type = b.dataset.type || "all"; filter.limit = 100; renderTransactions();
   });
   $("catChips").addEventListener("click", e=>{
     const b = e.target.closest(".chip"); if(!b) return;
-    document.querySelectorAll("#catChips .chip").forEach(c=>c.classList.remove("on"));
-    b.classList.add("on"); filter.cat = b.dataset.cat; renderTransactions();
+    filter.cat = b.dataset.cat || "all"; filter.limit = 100; renderTransactions();
   });
-  $("searchInput").addEventListener("input", e=>{ filter.q = e.target.value; renderTransactions(); });
+  $("rangeChips").addEventListener("click", e=>{
+    const b = e.target.closest(".chip"); if(!b) return;
+    filter.month = b.dataset.range || "all"; filter.limit = 100; renderTransactions();
+  });
+  $("searchInput").addEventListener("input", e=>{
+    filter.q = e.target.value; filter.limit = 100; renderTransactions();
+  });
 }
 
 /* ---------- export ---------- */
@@ -257,7 +363,9 @@ function applyRecurring(){
       if(!exists){
         state.txns.push({
           id: uid(), type: r.type, amount: r.amount, category: r.category,
-          wallet: "Bank", note: r.name + " (auto)", date: now.toISOString().slice(0,10),
+          wallet: "Bank", note: r.name + " (auto)",
+          /* Date it on the bill's scheduled day, not whenever the app opened. */
+          date: mk + "-" + String(r.day).padStart(2,"0"),
           mood: "", planned: "planned", worth: 0, tags: "", photo: ""
         });
         changed = true;
@@ -266,4 +374,31 @@ function applyRecurring(){
     }
   });
   if(changed) save();
+}
+function addRecurring(){
+  if(!state) return;
+  const name = String($("recName").value || "").replace(/[\u0000-\u001F\u007F]/g," ").replace(/\s+/g," ").trim().slice(0, 40);
+  const amount = parseFloat($("recAmount").value);
+  const category = $("recCat").value;
+  const type = $("recType").value === "income" ? "income" : "expense";
+  const day = Math.round(Number($("recDay").value));
+  if(!name){ toast("Give the bill a name"); return; }
+  if(!amount || amount <= 0 || amount > 1e9){ toast("Enter a valid amount"); return; }
+  if(CATS.indexOf(category) < 0){ toast("Choose a category"); return; }
+  if(!isFinite(day) || day < 1 || day > 28){ toast("Choose a day from 1 to 28"); return; }
+  state.recurring.push({ id:uid(), name, amount, category, type, day });
+  save();
+  $("recName").value = ""; $("recAmount").value = "";
+  toast("Recurring bill added"); renderRecurring();
+  /* If the chosen day has already passed this month, add it now (once). */
+  applyRecurring();
+}
+function deleteRecurring(id){
+  if(!state) return;
+  const r = state.recurring.find(x=>x.id === id); if(!r) return;
+  askConfirm("Delete the recurring bill “" + r.name + "”? Past transactions stay.", ()=>{
+    state.recurring = state.recurring.filter(x=>x.id !== id);
+    Object.keys(state.applied).forEach(k=>{ if(k.endsWith(":" + id)) delete state.applied[k]; });
+    save(); toast("Recurring bill deleted"); renderRecurring(); renderHome();
+  });
 }

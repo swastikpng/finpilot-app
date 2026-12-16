@@ -31,7 +31,7 @@ function drawTrend(){
   const now = new Date();
   for(let i=days-1;i>=0;i--){
     const d = new Date(now); d.setDate(now.getDate()-i);
-    const key = d.toISOString().slice(0,10);
+    const key = dateKey(d);
     data.push(state.txns.filter(t=>t.date===key && t.type==="expense").reduce((a,t)=>a+t.amount,0));
   }
   const max = Math.max(...data,1), pad = 10;
@@ -133,12 +133,42 @@ function renderInsights(){
   renderImpulse();
   drawWeekday();
   renderMoM();
+  renderWeekly();
   renderAnomalies();
   drawDonut();
   drawBars();
   renderCalendar();
   renderForecast();
   renderSmartInsights();
+}
+
+function lastNDates(n){
+  const out = [];
+  const now = new Date();
+  for(let i=n-1;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i);
+    out.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));
+  }
+  return out;
+}
+
+function renderWeekly(){
+  const box = $("weeklyBox"); if(!box) return;
+  const dates = new Set(lastNDates(7));
+  const tx = state.txns.filter(t=>dates.has(t.date));
+  if(!tx.length){ box.innerHTML = '<div class="empty">No transactions in the last 7 days.</div>'; return; }
+  const inc = sum(tx,"income"), exp = sum(tx,"expense");
+  const cats = {};
+  tx.filter(t=>t.type==="expense").forEach(t=>{ cats[t.category] = (cats[t.category]||0) + t.amount; });
+  const top = Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+  box.innerHTML =
+    '<div class="kpis">' +
+      '<div class="kpi good"><div class="v">' + fmtShort(inc) + '</div><div class="l">Income</div></div>' +
+      '<div class="kpi bad"><div class="v">' + fmtShort(exp) + '</div><div class="l">Expense</div></div>' +
+      '<div class="kpi ' + (inc-exp >= 0 ? 'good' : 'bad') + '"><div class="v">' + fmtShort(Math.abs(inc-exp)) + '</div><div class="l">' + (inc-exp >= 0 ? 'Saved' : 'Overspent') + '</div></div>' +
+      '<div class="kpi"><div class="v">' + fmtShort(exp/7) + '</div><div class="l">Avg / day</div></div>' +
+    '</div>' +
+    '<p class="muted" style="margin-top:8px">Top category: <b>' + (top ? esc(top[0]) + " · " + fmtShort(top[1]) : "—") + '</b> · ' + tx.length + ' transactions</p>';
 }
 
 function personalityOf(){

@@ -14,14 +14,14 @@ val admobBannerId = adProp("admobBannerId", "ca-app-pub-3940256099942544/6300978
 
 android {
     namespace = "com.finpilot.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.finpilot.app"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 4
-        versionName = "1.1.0"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "1.2.0"
 
         manifestPlaceholders["admobAppId"] = admobAppId
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")

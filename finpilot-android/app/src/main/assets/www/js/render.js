@@ -70,7 +70,7 @@ function txHTML(t){
   const ico = photo ? `<img src="${photo}" alt="">` : catIcon(t.category);
   const tags = String(t.tags||"").split(",").filter(Boolean).slice(0,4)
     .map(x=>`<span class="tag">${esc(x.trim())}</span>`).join("");
-  return `<div class="tx" onclick="openTx('${esc(t.id)}')">
+  return `<div class="tx" data-txid="${esc(t.id)}" role="button" tabindex="0">
     <div class="l"><div class="ico">${ico}</div>
       <div class="info">
         <div class="name">${esc(t.note||t.category)}</div>
@@ -93,15 +93,51 @@ function renderTransactions(){
       CATS.map(c=>`<button class="chip" data-cat="${c}">${catIcon(c)} ${c}</button>`).join("");
     catChips.dataset.built = "1";
   }
-  let rows = [...state.txns].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  /* One place keeps the visual state and ARIA state of every filter chip. */
+  const sync = (sel, key, value) => document.querySelectorAll(sel + " .chip").forEach(c=>{
+    const on = c.dataset[key] === value;
+    c.classList.toggle("on", on);
+    c.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  sync("#typeChips", "type", filter.type);
+  sync("#catChips", "cat", filter.cat);
+  sync("#rangeChips", "range", filter.month);
+
+  let rows = [...state.txns].sort((a,b)=>String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
   if(filter.type!=="all") rows = rows.filter(t=>t.type===filter.type);
   if(filter.cat!=="all") rows = rows.filter(t=>t.category===filter.cat);
+  if(filter.month==="this") rows = rows.filter(t=>monthKey(t.date)===thisMonth());
+  else if(filter.month==="last") rows = rows.filter(t=>monthKey(t.date)===lastMonthKey());
   if(filter.q){
     const q=filter.q.toLowerCase();
     rows = rows.filter(t=>(t.note||"").toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || (t.tags||"").toLowerCase().includes(q));
   }
-  $("txCount").textContent = `(${rows.length})`;
-  $("txList").innerHTML = rows.length ? rows.map(txHTML).join("") : '<div class="empty">No matching transactions.</div>';
+
+  const total = rows.length;
+  const limit = Math.max(50, Number(filter.limit) || 100);
+  const shown = rows.slice(0, limit);
+  const inc = sum(rows,"income"), exp = sum(rows,"expense");
+  $("txCount").textContent = `(${total})`;
+  const summary = $("txSummary");
+  if(summary){
+    summary.innerHTML = total
+      ? `<b>${total}</b> transaction${total===1?"":"s"} · <span class="neg">−${fmtShort(exp)}</span> spent · <span class="pos">+${fmtShort(inc)}</span> received` +
+        (total > shown.length ? ` · showing first ${shown.length}` : "")
+      : "No transactions match these filters.";
+  }
+  $("txList").innerHTML = shown.length ? shown.map(txHTML).join("") :
+    `<div class="empty">No matching transactions.<br><button class="btn ghost sm" style="max-width:220px;margin:12px auto 0" onclick="clearTxFilters()">Clear filters</button></div>`;
+  const more = $("txMore");
+  if(more){
+    more.style.display = total > shown.length ? "" : "none";
+    more.textContent = `Show more (${total - shown.length} left)`;
+  }
+}
+function showMoreTx(){ filter.limit = (Number(filter.limit) || 100) + 100; renderTransactions(); }
+function clearTxFilters(){
+  filter = { type:"all", cat:"all", q:"", month:"all", limit:100 };
+  const s = $("searchInput"); if(s) s.value = "";
+  renderTransactions();
 }
 
 /* ================= render: budgets ================= */
@@ -115,7 +151,9 @@ function renderBudgets(){
     const over = used>limit;
     return `<div class="goal-row">
       <div class="goal-top"><span>${catIcon(cat)} ${esc(cat)} ${over?'<span class="badge over">OVER</span>':''}</span>
-      <span class="muted">${fmtShort(used)} / ${fmtShort(limit)}</span></div>
+      <span class="muted">${fmtShort(used)} / ${fmtShort(limit)}
+        <button class="mini-x" data-budget="${esc(cat)}" aria-label="Remove ${esc(cat)} budget" title="Remove budget">✕</button>
+      </span></div>
       <div class="progress"><i class="${over?'over':(pct<80?'':'ok')}" style="width:${pct}%"></i></div>
     </div>`;
   }).join("") : '<div class="empty">No budgets set.</div>';
@@ -168,9 +206,9 @@ function renderGoals(){
       <div class="progress"><i class="${pct>=100?'ok':''}" style="width:${pct}%"></i></div>
       <div class="muted" style="margin-top:4px">${eta}</div>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn sm ghost" style="margin:0" onclick="contributeGoal('${g.id}',500)">+₹500</button>
-        <button class="btn sm ghost" style="margin:0" onclick="contributeGoal('${g.id}',1000)">+₹1,000</button>
-        <button class="btn sm danger" style="margin:0" onclick="deleteGoal('${g.id}')">Delete</button>
+        <button class="btn sm ghost" style="margin:0" data-goal-action="add" data-goal-id="${esc(g.id)}" data-amt="500">+₹500</button>
+        <button class="btn sm ghost" style="margin:0" data-goal-action="add" data-goal-id="${esc(g.id)}" data-amt="1000">+₹1,000</button>
+        <button class="btn sm danger" style="margin:0" data-goal-action="delete" data-goal-id="${esc(g.id)}">Delete</button>
       </div>
     </div>`;
   }).join("") : '<div class="empty">No goals yet.</div>';
@@ -219,7 +257,27 @@ function renderMore(){
       <input type="number" style="width:110px" value="${state.wallets[w]||0}" onchange="setWalletStart('${w}', this.value)" />
     </div>`).join("");
   $("swatches").innerHTML = ACCENTS.map(a=>`<div class="sw ${a===state.settings.accent?'on':''}" style="background:${a}" onclick="setAccent('${a}')"></div>`).join("");
+  renderRecurring();
   renderAccountCard();
+}
+
+/* Recurring bills are stored in the vault and materialised once per month.
+   The list is editable here; before v1.2.0 the seed bills could not be changed. */
+function renderRecurring(){
+  const list = $("recurringList"); if(!list) return;
+  list.innerHTML = state.recurring.length ? state.recurring.map(r=>`
+    <div class="setting-row">
+      <div><div class="t">${catIcon(r.category)} ${esc(r.name)}</div>
+        <div class="s">${esc(r.category)} · day ${r.day} · ${r.type==="income"?"income":"expense"}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <b class="${r.type==="income"?"pos":"neg"}" style="font-size:13px">${r.type==="income"?"+":"−"}${fmtShort(r.amount)}</b>
+        <button class="mini-x" data-rec-id="${esc(r.id)}" aria-label="Delete recurring ${esc(r.name)}" title="Delete">✕</button>
+      </div>
+    </div>`).join("") : '<div class="empty">No recurring bills.</div>';
+  const cat = $("recCat");
+  if(cat && !cat.dataset.built){ cat.innerHTML = CATS.map(c=>`<option>${c}</option>`).join(""); cat.dataset.built = "1"; }
+  const day = $("recDay");
+  if(day && !day.dataset.built){ day.innerHTML = Array.from({length:28},(_,i)=>`<option value="${i+1}">Day ${i+1}</option>`).join(""); day.dataset.built = "1"; }
 }
 
 /* ================= health ================= */
@@ -292,7 +350,7 @@ function noSpendStreak(){
   let streak = 0;
   const d = new Date();
   for(let i=0;i<400;i++){
-    const key = d.toISOString().slice(0,10);
+    const key = dateKey(d);
     if(days.has(key)) break;
     streak++;
     d.setDate(d.getDate()-1);
@@ -346,6 +404,6 @@ function upcomingBills(){
     let d = new Date(today.getFullYear(), today.getMonth(), r.day);
     if(d < t0) d = new Date(today.getFullYear(), today.getMonth()+1, r.day);
     const days = Math.round((d - t0)/86400000);
-    return {...r, next: d.toISOString().slice(0,10), days};
+    return {...r, next: dateKey(d), days};
   }).sort((a,b)=>a.days-b.days);
 }

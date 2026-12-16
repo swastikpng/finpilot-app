@@ -220,3 +220,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
   .keypad button{width:58px;height:58px}
   .balance-card .amt{font-size:26px}
 }
+
+/* ---------- v1.2.0 ---------- */
+.skip{position:fixed;left:12px;top:-60px;z-index:300;background:var(--primary);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
+.tx[role="button"]{cursor:pointer;border-radius:10px}
+.tx[role="button"]:hover{background:var(--bg)}
+.mini-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:12px;line-height:1;cursor:pointer;margin-left:6px;vertical-align:middle}
+.mini-x:hover{color:var(--danger);border-color:var(--danger)}
+#txSummary b{color:var(--text)}
+#recDay,#recType,#recCat{font-size:13.5px}

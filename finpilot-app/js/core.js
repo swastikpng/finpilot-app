@@ -67,12 +67,27 @@ const QUOTES = [
 const TAGS = ["work","family","friends","health","travel","emergency"];
 
 let state = null;
-let filter = { type:"all", cat:"all", q:"" };
+let filter = { type:"all", cat:"all", q:"", month:"all", limit:100 };
 let addType = "expense";
+let editingTxId = null;
 let activeTool = "split";
 let pendingPhoto = null;
+let lastFocused = null;
 
-function uid(){ return Math.random().toString(36).slice(2,10); }
+/* Local calendar date. Never use toISOString().slice(0,10) for a user's day:
+   in India (UTC+5:30) that returns yesterday between 00:00 and 05:30 local. */
+function dateKey(d){
+  const x = d || new Date();
+  return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0");
+}
+function uid(){
+  try{
+    const b = crypto.getRandomValues(new Uint8Array(8));
+    return Array.from(b, x=>x.toString(16).padStart(2,"0")).join("");
+  }catch(e){
+    return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+  }
+}
 
 /* Escape everything that came from a human or a file before it touches innerHTML.
    This is the single most important defence in a local-first app. */
@@ -84,7 +99,7 @@ function esc(v){
 
 function seed(){
   const now = new Date();
-  const d = (day, mo=now.getMonth(), yy=now.getFullYear()) => new Date(yy, mo, day).toISOString().slice(0,10);
+  const d = (day, mo=now.getMonth(), yy=now.getFullYear()) => dateKey(new Date(yy, mo, day));
   return {
     txns: [
       {id:uid(), type:"income", amount:35000, category:"Salary", note:"Monthly salary", date:d(1), wallet:"Bank", mood:"happy", planned:"planned", worth:5, tags:"work"},
@@ -169,7 +184,8 @@ function toast(msg){
 }
 function monthKey(d){ return String(d||"").slice(0,7); }
 function thisMonth(){ const n=new Date(); return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"); }
-function todayKey(){ return new Date().toISOString().slice(0,10); }
+function lastMonthKey(){ const n=new Date(); const m=new Date(n.getFullYear(), n.getMonth()-1, 1); return m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0"); }
+function todayKey(){ return dateKey(new Date()); }
 function catIcon(c){
   const m = {Food:"🍔",Transport:"🚗",Shopping:"🛍️",Bills:"💡",Rent:"🏠",Entertainment:"🎬",Health:"💊",Education:"📚",Salary:"💰",Other:"📦"};
   return m[c] || "📦";
@@ -202,7 +218,11 @@ function cssVar(name){ return getComputedStyle(document.body).getPropertyValue(n
 function go(page){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   const el = $("page-"+page); if(el) el.classList.add("active");
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.page===page));
+  document.querySelectorAll(".tab").forEach(t=>{
+    const on = t.dataset.page===page;
+    t.classList.toggle("active", on);
+    if(on) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+  });
   const m = document.querySelector("main"); if(m) m.scrollTop = 0;
   renderPage(page);
 }

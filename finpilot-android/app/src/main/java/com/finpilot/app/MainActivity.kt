@@ -77,6 +77,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private val openDocument =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+            filePathCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            filePathCallback = null
+        }
+
     private val pickImage =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
             filePathCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
@@ -157,8 +163,16 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
+                val accepts = params?.acceptTypes?.joinToString(" ") ?: ""
                 return try {
-                    pickImage.launch("image/*")
+                    if (accepts.contains("image/")) {
+                        pickImage.launch("image/*")
+                    } else {
+                        /* Backup restore (.fpvault/JSON) is not an image. The old
+                           code always opened the image picker, so restore was
+                           impossible on Android. Open the document picker instead. */
+                        openDocument.launch(arrayOf("*/*"))
+                    }
                     true
                 } catch (_: ActivityNotFoundException) {
                     filePathCallback = null

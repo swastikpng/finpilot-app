@@ -13,10 +13,12 @@ let suppressLockUntil = 0;
 function showLockOverlay(){
   const l = $("lockScreen"); if(l) l.classList.add("open");
   const a = $("appRoot"); if(a) a.style.display = "none";
+  setTimeout(()=>{ const b = $("keypad") && $("keypad").querySelector("button"); if(b) b.focus(); }, 60);
 }
 function hideLockOverlay(){
   const l = $("lockScreen"); if(l) l.classList.remove("open");
   const a = $("appRoot"); if(a) a.style.display = "";
+  const m = $("mainContent"); if(m && m.focus){ try{ m.focus(); }catch(e){} }
 }
 function setLockError(msg){
   const e = $("lockErr"); if(!e) return;
@@ -205,6 +207,7 @@ function toggleLockOnHide(){
 
 /* ---------- dialogs ---------- */
 function makeDialog(inner){
+  const prev = document.activeElement;
   const m = document.createElement("div");
   m.className = "modal open dyn";
   m.setAttribute("role", "dialog");
@@ -213,7 +216,17 @@ function makeDialog(inner){
   m.style.alignItems = "center";
   m.innerHTML = '<div class="sheet" style="max-width:380px;border-radius:18px;padding:20px">' + inner + '</div>';
   document.body.appendChild(m);
+  m.querySelectorAll(".x").forEach(b=>b.setAttribute("aria-label","Close"));
+  const nativeRemove = m.remove.bind(m);
+  m.remove = function(){
+    nativeRemove();
+    if(prev && prev.focus && document.contains(prev)){ try{ prev.focus(); }catch(e){} }
+  };
   m.addEventListener("click", e=>{ if(e.target === m) m.remove(); });
+  setTimeout(()=>{
+    const f = m.querySelector("input,select,textarea") || m.querySelector("[data-ok],.x,button");
+    if(f) f.focus();
+  }, 50);
   return m;
 }
 function passwordDialog(title, sub, btn, cb, withConfirm, minLen){
@@ -396,6 +409,28 @@ function wireAll(){
   $("nav").addEventListener("click", e=>{
     const b = e.target.closest(".tab"); if(b) go(b.dataset.page);
   });
+  /* Dynamic ids live in data-* attributes, never inside inline JS strings. */
+  ["txList","recentList"].forEach(id=>{
+    const el = $(id); if(!el) return;
+    const open = e=>{ const row = e.target.closest(".tx[data-txid]"); if(row) openTx(row.dataset.txid); };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", e=>{
+      if(e.key !== "Enter" && e.key !== " ") return;
+      const row = e.target.closest(".tx[data-txid]"); if(!row) return;
+      e.preventDefault(); openTx(row.dataset.txid);
+    });
+  });
+  $("goalList").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-goal-action]"); if(!b) return;
+    if(b.dataset.goalAction === "delete") deleteGoal(b.dataset.goalId);
+    else contributeGoal(b.dataset.goalId, Number(b.dataset.amt));
+  });
+  $("budgetList").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-budget]"); if(b) removeBudget(b.dataset.budget);
+  });
+  $("recurringList").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-rec-id]"); if(b) deleteRecurring(b.dataset.recId);
+  });
   $("fabAdd").addEventListener("click", openAdd);
   $("addModal").addEventListener("click", e=>{ if(e.target.id === "addModal") closeModal(); });
   $("typeSeg").addEventListener("click", e=>{
@@ -486,7 +521,10 @@ function boot(){
 
 function buildKeypad(){
   const keys = ["1","2","3","4","5","6","7","8","9","⌫","0","✓"];
-  $("keypad").innerHTML = keys.map(k=>'<button data-k="' + k + '">' + k + '</button>').join("");
+  $("keypad").innerHTML = keys.map(k=>{
+    const label = k === "⌫" ? ' aria-label="Delete last digit"' : k === "✓" ? ' aria-label="Unlock"' : "";
+    return '<button data-k="' + k + '"' + label + '>' + k + '</button>';
+  }).join("");
 }
 
 function openAdPrivacy(){
@@ -500,11 +538,27 @@ function openAdPrivacy(){
 }
 
 document.addEventListener("keydown", e=>{
-  if (e.key !== "Escape") return;
+  if(e.key === "Tab"){
+    const modals = [...document.querySelectorAll(".modal.open")];
+    const open = modals[modals.length-1];
+    if(!open) return;
+    const nodes = [...open.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]')]
+      .filter(el=>el.getAttribute("aria-hidden") !== "true");
+    if(!nodes.length) return;
+    const first = nodes[0], last = nodes[nodes.length-1];
+    if(e.shiftKey && (document.activeElement === first || !open.contains(document.activeElement))){
+      e.preventDefault(); last.focus();
+    } else if(!e.shiftKey && (document.activeElement === last || !open.contains(document.activeElement))){
+      e.preventDefault(); first.focus();
+    }
+    return;
+  }
+  if(e.key !== "Escape") return;
   const open = [...document.querySelectorAll(".modal.open")].pop();
-  if (!open) return;
+  if(!open) return;
+  if(open.id === "addModal"){ closeModal(); return; }
   open.classList.remove("open");
-  if (open.classList.contains("dyn")) open.remove();
+  if(open.classList.contains("dyn")) open.remove();
 });
 
 document.addEventListener("DOMContentLoaded", boot);
