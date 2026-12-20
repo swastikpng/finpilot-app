@@ -36,8 +36,8 @@ android {
         applicationId = "com.finpilot.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.4.0"
+        versionCode = 8
+        versionName = "1.4.1"
     }
 
     buildFeatures {

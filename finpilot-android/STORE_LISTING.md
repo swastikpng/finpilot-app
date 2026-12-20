@@ -42,8 +42,10 @@ analytics.
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.4.0)
+## What's new (1.4.1)
 
+- Removed the "Use my own Supabase project" option from Server settings; the
+  built-in auth server is fixed and sign-in can only be turned off or on
 - New welcome/login screen on first launch: optional Continue with Google,
   Continue with Facebook, Continue with email (sign in or create account), or
   Use without account

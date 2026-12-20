@@ -102,7 +102,7 @@ Console upload, and the sideload key is public.
   navigation blocked, single audited JS bridge (`saveFile`, sanitized name,
   8 MB cap, SAF write, no storage permission).
 - No secret keys in the client: only the Supabase **publishable/anon** key is
-  used, and `service_role` keys are rejected by the config validator.
+  used, hardcoded in `AUTH_DEFAULTS` (custom servers were removed from the UI).
 
 **Remaining risks / accepted limits:**
 
@@ -137,7 +137,7 @@ recurring bills, calendar, charts, health score, personality/mood/impulse
 insights, anomaly detection, round-up jar, CSV/JSON export, encrypted
 backup/restore, PIN setup/change, 4- and 6-digit locks, plain mode, email auth
 (sign in/up, wrong password, refresh, verify, recover, change password, sign
-out, backup strips account, off/on, custom server, `service_role` refusal).
+out, backup strips account, off/on).
 
 All six suites pass with **0 failures and 0 page errors** (see §7 and the v1.2.0 test table in the addendum).
 

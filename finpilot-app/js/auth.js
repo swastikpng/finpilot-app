@@ -14,7 +14,7 @@
 
    FinPilot ships one shared Supabase project so login works with zero setup.
    Both values below are public (they are meant to be shipped in clients).
-   Users can paste their own project in Server settings, or turn login off.
+   Users can turn login off in Server settings; custom servers are not used.
 */
 
 const AUTH_CFG_KEY = "finpilot_authcfg";
@@ -58,36 +58,18 @@ function authLoad(){
   try{
     const c = JSON.parse(safeGet(AUTH_CFG_KEY) || "null");
     if(c && c.off){ authOff = true; authCfg = null; return; }
-    if(c && c.url && c.key){
-      authCfg = { url:String(c.url), key:String(c.key), custom:true };
-      return;
-    }
+    /* Custom server configs are no longer supported; drop any saved one. */
+    if(c && (c.url || c.key)) safeDel(AUTH_CFG_KEY);
   }catch(e){}
   authCfg = (AUTH_DEFAULTS.url && AUTH_DEFAULTS.key)
-    ? { url:AUTH_DEFAULTS.url, key:AUTH_DEFAULTS.key, custom:false }
+    ? { url:AUTH_DEFAULTS.url, key:AUTH_DEFAULTS.key }
     : null;
 }
 function authConfigured(){ return !!(authCfg && authCfg.url && authCfg.key); }
 
-function authNormalizeUrl(v){
-  const s = String(v || "").trim().replace(/\/+$/, "");
-  return /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(s) ? s : "";
-}
-function authSaveConfig(url, key){
-  const u = authNormalizeUrl(url);
-  const k = String(key || "").trim();
-  if(!u) return { ok:false, err:"Project URL must start with https://" };
-  if(k.length < 20 || /\s/.test(k)) return { ok:false, err:"Paste the anon public key" };
-  if(/service_role/i.test(k)) return { ok:false, err:"Never put the service_role key in an app" };
-  authCfg = { url:u, key:k, custom:true };
-  authOff = false;
-  safeSet(AUTH_CFG_KEY, JSON.stringify({ url:u, key:k }));
-  renderAccountCard();
-  return { ok:true };
-}
 function authUseDefault(){
   if(!AUTH_DEFAULTS.url || !AUTH_DEFAULTS.key) return false;
-  authCfg = { url:AUTH_DEFAULTS.url, key:AUTH_DEFAULTS.key, custom:false };
+  authCfg = { url:AUTH_DEFAULTS.url, key:AUTH_DEFAULTS.key };
   authOff = false;
   safeDel(AUTH_CFG_KEY);
   renderAccountCard();
@@ -365,7 +347,7 @@ async function authProviderEnabled(provider){
   const r = await authApi("/auth/v1/settings");
   if(!r.ok){
     if(r.status === 401 || r.status === 403)
-      throw new Error(authServerMsg(r) || "Check the auth server key in Server settings.");
+      throw new Error(authServerMsg(r) || "Sign-in server rejected the request. Try again later.");
     return true;
   }
   const ext = r.json && r.json.external;
@@ -575,9 +557,9 @@ function authNote(msg){
 }
 function setAuthBusy(b){
   authBusy = b;
-  const go = $("authGo"), cfg = $("cfgSave"), out = $("authOut"), reset = $("authReset"),
+  const go = $("authGo"), out = $("authOut"), reset = $("authReset"),
         verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle"), fb = $("authFacebook");
-  [go, cfg, out, reset, verify, pw, google, fb].forEach(el=>{ if(el) el.disabled = b; });
+  [go, out, reset, verify, pw, google, fb].forEach(el=>{ if(el) el.disabled = b; });
   if(go){
     if(!go.dataset.label) go.dataset.label = go.textContent;
     go.textContent = b ? "Working…" : go.dataset.label;
@@ -591,35 +573,15 @@ function paintAuth(view){
   const acc = state && state.account;
 
   box.innerHTML = '';
-  const customEdit = authView === "config-custom";
-  if(authView === "config" || customEdit || !authConfigured()){
-    const usingDefault = !!(authCfg && !authCfg.custom);
+  if(authView === "config" || !authConfigured()){
     const status = !authConfigured()
       ? "Account sign-in is off. The app is strictly local-only and makes no network requests."
-      : (usingDefault
-          ? "FinPilot's built-in auth server is ready. Signing in is optional."
-          : "Using your own Supabase project.");
-    let body;
-    if(customEdit){
-      body =
-        '<label>Supabase project URL</label>' +
-        '<input id="cfgUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" value="' + esc(authConfigured() && !usingDefault ? authCfg.url : "") + '" />' +
-        '<label>Anon or publishable key</label>' +
-        '<input id="cfgKey" type="password" placeholder="sb_publishable_… or eyJhbGci…" autocomplete="off" value="" />' +
-        '<button class="btn" id="cfgSave">Save my server</button>' +
-        '<button class="btn ghost" id="cfgCancel">Cancel</button>' +
-        '<p class="muted" style="font-size:11px;line-height:1.55;margin-top:8px">supabase.com → your project → Settings → API Keys. Use the publishable (or anon) key, never the service_role/secret key.</p>';
-    }else if(authConfigured()){
-      body =
-        '<button class="btn ghost" id="cfgCustom">Use my own Supabase project</button>' +
-        '<button class="btn ghost" id="cfgOff">Turn off account sign-in</button>' +
-        '<button class="btn ghost" data-close>Done</button>';
-    }else{
-      body =
-        '<button class="btn" id="cfgOn">Turn on account sign-in</button>' +
-        '<button class="btn ghost" id="cfgCustom">Use my own Supabase project</button>' +
+      : "FinPilot's built-in auth server is ready. Signing in is optional.";
+    const body = authConfigured()
+      ? '<button class="btn ghost" id="cfgOff">Turn off account sign-in</button>' +
+        '<button class="btn ghost" data-close>Done</button>'
+      : '<button class="btn" id="cfgOn">Turn on account sign-in</button>' +
         '<button class="btn ghost" data-close>Stay local-only</button>';
-    }
     box.innerHTML =
       '<h3>Account sign-in ' + closeBtn + '</h3>' +
       '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google/Facebook OAuth or email/password) reaches the auth server.</p>' +
@@ -627,22 +589,11 @@ function paintAuth(view){
       '<p class="lock-err" id="authErr" style="display:none"></p>' +
       body;
     box.querySelectorAll("[data-close]").forEach(b=>b.onclick = ()=>$("authModal").remove());
-    const save = $("cfgSave");
-    if(save) save.onclick = ()=>{
-      const r = authSaveConfig($("cfgUrl").value, $("cfgKey").value);
-      if(!r.ok){ authFail(r.err); return; }
-      authView = "auto"; paintAuth("auto");
-      toast("Server saved");
-    };
-    const cancel = $("cfgCancel");
-    if(cancel) cancel.onclick = ()=>{ authView = "config"; paintAuth("config"); };
-    const own = $("cfgCustom");
-    if(own) own.onclick = ()=>paintAuth("config-custom");
     const off = $("cfgOff");
     if(off) off.onclick = ()=>{ authDisable(); paintAuth("config"); toast("Account sign-in off — local-only mode"); };
     const on = $("cfgOn");
     if(on) on.onclick = ()=>{
-      if(!authUseDefault()){ paintAuth("config-custom"); return; }
+      if(!authUseDefault()){ paintAuth("config"); return; }
       authView = "auto"; paintAuth("auto");
       toast("Account sign-in ready");
     };

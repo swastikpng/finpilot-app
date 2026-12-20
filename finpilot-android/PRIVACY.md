@@ -29,8 +29,8 @@ data.
 
 Sign-in is optional. You can continue with Google or Facebook (OAuth in your
 device browser), or sign in with an email address and password. Authentication
-is handled by a Supabase project operated for FinPilot (you may also point the
-app at your own project).
+is handled by FinPilot's built-in Supabase project (the app cannot be pointed
+at another server).
 
 - **Google sign-in:** Google receives the OAuth request and, after consent,
   shares your basic Google profile (name, email address, profile picture URL)

@@ -165,11 +165,10 @@ Create an account with an email + password (8–72 chars) and sign in from the
 welcome screen's **Continue with email** form or later from **More → Account**.
 No database table is needed; only the publishable/anon key is used.
 
-`js/auth.js` holds the defaults in `AUTH_DEFAULTS`. Both values are public
-(publishable/anon keys are designed to ship inside clients). To use your own
-project, open **Server settings → Use my own Supabase project**; FinPilot
-rejects `service_role`/secret keys. A custom project needs the same
-Google/Facebook provider + `finpilot://auth-callback` redirect URL setup.
+`js/auth.js` holds the fixed server values in `AUTH_DEFAULTS`. Both are public
+(publishable/anon keys are designed to ship inside clients). The auth server
+is built into the app; Server settings only lets you turn account sign-in off
+or back on (no custom Supabase project option).
 
 Email checklist for the project owner:
 
@@ -193,8 +192,8 @@ stored inside the encrypted vault, not in plaintext storage, and encrypted
 backups strip it. Google-only and Facebook-only accounts do not show password
 controls.
 
-No database table is needed for login. Anon/publishable key only — **never**
-paste the `service_role` key into an app; FinPilot rejects it.
+No database table is needed for login. Only the built-in publishable key is
+ever used; custom server URLs/keys cannot be entered in the app.
 
 If you do not want any network path, skip this section and choose **Use without
 account**; the app stays fully local and makes zero sign-in requests.
@@ -227,7 +226,7 @@ A PIN is not a bank vault. If the vault file leaks, 4 digits fall in seconds and
 require 8+ characters, and the whole vault is never written in plaintext. A
 rooted phone or spyware with screen access is outside what any local app can fix.
 
-## Release 1.4.0 (Android)
+## Release 1.4.1 (Android)
 
 The Android package is built from this web app. The wrapper targets API 36,
 uses R8 + resource shrinking, ships a Google UMP consent flow, the

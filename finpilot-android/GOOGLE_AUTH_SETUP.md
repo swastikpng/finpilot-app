@@ -1,6 +1,6 @@
 # Google + Facebook + email sign-in (Supabase Auth) — owner setup & verification
 
-FinPilot v1.4.0 ships optional account sign-in with three providers:
+FinPilot v1.4.1 ships optional account sign-in with three providers:
 
 - **Welcome/login screen** on first launch (before the vault exists) with
   **Continue with Google**, **Continue with Facebook**, **Continue with email**
@@ -79,9 +79,9 @@ Project: <https://supabase.com/dashboard/project/jqouhdxnnnlcbhjictcg>
    on the Site URL instead of returning to the app. Add the hosted https page
    URL too if FinPilot is also used in a normal browser.
 3. Keep **Site URL** set to a real https URL (used for email reset links).
-4. If you use your own Supabase project inside the app (**Server settings → Use
-   my own Supabase project**), repeat Parts A/B/C for that project with its own
-   callback URL; the app-side redirect URI stays `finpilot://auth-callback`.
+- `AUTH_DEFAULTS` URL/key are fixed and built into the app; **Server settings**
+  offers only Turn off / Turn on account sign-in (no custom Supabase project
+  option). Legacy saved custom configs are ignored and removed.
 
 ## Part C — Facebook Login (Meta) setup — **pending for the shared project**
 
@@ -125,7 +125,7 @@ Supabase → **Authentication → Providers → Email** is enabled. With
 
 ## Part E — Verify on a real device
 
-1. Install `FinPilot-1.4.0-release.apk` (or the debug test-ads APK). Fresh
+1. Install `FinPilot-1.4.1-release.apk` (or the debug test-ads APK). Fresh
    install (or erase all data) → welcome/login screen appears with Google,
    Facebook, email and "Use without account".
 2. **Google:** tap **Continue with Google** → Chrome Custom Tab opens → choose

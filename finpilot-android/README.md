@@ -8,13 +8,16 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.4.0** (versionCode 7), `compileSdk`/`targetSdk` **36**,
-minSdk 24. What's new in 1.4.0: welcome/login screen with **Continue with
-Google**, **Continue with Facebook** and **Continue with email** (sign in or
-create account) alongside "Use without account"; the same three options appear
-in More → Account → Sign in. Google/Facebook run Supabase OAuth PKCE via Chrome
-Custom Tabs + `finpilot://auth-callback` deep link; no provider SDK or client
-secret is in the app.
+Current release: **1.4.1** (versionCode 8), `compileSdk`/`targetSdk` **36**,
+minSdk 24. What's new in 1.4.1: removed the "Use my own Supabase project"
+option from Server settings — the built-in auth server is fixed, and Server
+settings only turns account sign-in off/on. 1.4.0 added the welcome/login
+screen with **Continue with Google**, **Continue with Facebook** and
+**Continue with email** (sign in or create account) alongside "Use without
+account"; the same three options appear in More → Account → Sign in.
+Google/Facebook run Supabase OAuth PKCE via Chrome Custom Tabs +
+`finpilot://auth-callback` deep link; no provider SDK or client secret is in
+the app.
 
 ## Build
 

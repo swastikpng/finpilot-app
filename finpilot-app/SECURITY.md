@@ -69,7 +69,9 @@ cannot protect against.
   No financial field exists in the auth module. The refresh token is stored in
   `state.account` **inside the vault**; the access token is memory only.
   Exports/imports force `account: null`, so a backup cannot carry a session to
-  another device. The `service_role` key is rejected by the config validator.
+  another device. The auth server URL/key are fixed defaults built into the
+  app; Server settings only toggles sign-in off/on. Any legacy custom server
+  config in storage is ignored and removed on load.
 
 ### Known limits (say this out loud, don't hide it)
 
@@ -243,10 +245,11 @@ If you ship the ads build:
 FinPilot ships with a shared Supabase project (`AUTH_DEFAULTS` in `js/auth.js`),
 so email sign-in works with no setup. Google and Facebook sign-in additionally
 need the project owner to enable the matching provider with real OAuth
-credentials. Both default values are public by design. The user can replace
-them with their own project in **Server settings**, or choose **Turn off
-account sign-in**, which stores `{off:true}` in `finpilot_authcfg` and leaves a
-strictly offline app. `service_role`/secret keys are rejected.
+credentials. Both default values are public by design. The auth server is
+built into the app; **Server settings** only allows **Turn off account
+sign-in**, which stores `{off:true}` in `finpilot_authcfg` and leaves a
+strictly offline app (a legacy saved custom URL/key is ignored and removed;
+no custom server can be entered).
 
 Shared-project status (checked 2026-12-20): Google and email are enabled;
 Google's authorize redirect reaches Google's real sign-in page (round trip
