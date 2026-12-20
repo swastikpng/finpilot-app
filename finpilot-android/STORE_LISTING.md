@@ -42,13 +42,16 @@ analytics.
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.1.0)
+## What's new (1.2.0)
 
-- Android 15 support (targetSdk 35) with edge-to-edge layout
-- Smaller, faster release build (R8 + resource shrinking)
-- Google UMP consent flow for ads; non-personalized by default
-- Splash screen, renderer-crash recovery, better memory behaviour
-- Accessibility: focus rings, larger tap targets, reduced-motion support
+- Android 16 support (targetSdk 36) with edge-to-edge layout
+- Correct local dates: "today", streaks, charts and auto-bills no longer shift
+  by a day for UTC+5:30 and similar time zones
+- Edit a transaction in place; accidental duplicates are confirmed before saving
+- Recurring bills can now be added and removed
+- Month filters, filtered totals and a clearer transaction list
+- Backup restore fixed: the file picker now accepts .fpvault/JSON (was image-only)
+- Accessibility: skip link, focus handling, ARIA state on filters
 - Signed release APK and AAB from CI
 
 ## Graphics checklist

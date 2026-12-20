@@ -1,7 +1,7 @@
 # Play Console — Data safety answers (draft)
 
 Use these answers for the **ads + optional email login** build
-(`versionName 1.1.0`, `targetSdk 35`). They describe what the app actually does;
+(`versionName 1.2.0`, `targetSdk 36`). They describe what the app actually does;
 re-check them if you change the ad or auth configuration.
 
 ## Data collected / shared

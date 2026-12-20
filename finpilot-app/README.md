@@ -137,9 +137,9 @@ A PIN is not a bank vault. If the vault file leaks, 4 digits fall in seconds and
 require 8+ characters, and the whole vault is never written in plaintext. A
 rooted phone or spyware with screen access is outside what any local app can fix.
 
-## Release 1.1.0 (Android)
+## Release 1.2.0 (Android)
 
-The Android package is now built from this web app. The wrapper targets API 35,
+The Android package is built from this web app. The wrapper targets API 36,
 uses R8 + resource shrinking, ships a Google UMP consent flow, and produces a
 signed release APK and AAB from CI. See:
 

@@ -43,7 +43,7 @@ cannot protect against.
   it stops a person holding the phone, not a forensic tool.)
 - **XSS-safe rendering** — one `esc()` helper used for every note, tag, goal
   name, subscription name, category and id that reaches `innerHTML`.
-  Imported ids are regenerated as `[a-z0-9]{8}`, so nothing can break out of an
+  Imported ids are regenerated as 16 random hex characters, so nothing can break out of an
   inline `onclick`.
 - **Strict import sanitizer** — field whitelist, control-character stripping,
   length caps, date validation, amount caps (≤ ₹1e9), photo must match

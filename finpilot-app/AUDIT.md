@@ -1,11 +1,62 @@
-# FinPilot — Audit & Upgrade Report (v1.0.0 → v1.1.0)
+# FinPilot — Audit & Upgrade Report (v1.0.0 → v1.2.0)
 
-_Audit date: 16 December 2026 · Package: `com.finpilot.app` · Scope: web app + Android wrapper._
+_Audit date: 16 December 2026, updated 20 December 2026 · Package: `com.finpilot.app` · Scope: web app + Android wrapper._
 
 This report lists what was inspected, what was broken, what was changed, what
 still cannot be done in this environment, and an honest score. No feature was
 removed and the backend (Supabase Auth for optional email login) was not
 replaced.
+
+---
+
+## v1.2.0 addendum (20 December 2026)
+
+### A. Bugs found and fixed in v1.2.0
+
+| # | Severity | Bug | Fix |
+|---|----------|-----|-----|
+| 22 | **Critical** | `toISOString().slice(0,10)` was used for "today". In UTC+5:30 (and any timezone ahead of UTC) that returns **yesterday** between 00:00–05:30 local, shifting the default transaction date, "spent today", the no-spend streak, the 30-day trend, the calendar "today" ring, upcoming-bill dates and auto-added recurring bills by one day. | New local `dateKey()` helper; every user-facing date now uses local calendar days (7 call sites fixed). Regression-tested. |
+| 23 | High | Transactions could not be edited — only deleted and re-entered. | Transaction detail → **Edit** reuses the add sheet and updates the record in place (no duplicate row, title/save-button change to "Update Transaction"). |
+| 24 | High | Duplicate transactions were possible; an early fix hard-blocked legitimate repeats (two identical coffees). | Exact-match duplicate (type/amount/category/date/note) now asks **"Add it again?"** — Cancel keeps one, Yes saves. Nothing is saved before confirmation. |
+| 25 | High | Android backup restore was impossible: `onShowFileChooser` always opened the **image** picker, so the `.fpvault`/JSON file could not be selected. | Accept-types inspected: image inputs keep `GetContent("image/*")`, everything else opens `OpenDocument("*/*")`. |
+| 26 | Medium | Recurring bills existed only as seed data — no UI to add, edit or delete them. | New **Recurring bills** card (More tab): add (name/amount/type/category/day 1–28), delete with confirm, auto-entry now dated on the **scheduled day**, not the day the app happened to open. |
+| 27 | Medium | Budgets could be set but never removed. | Per-budget ✕ with confirm; removal never touches transactions. |
+| 28 | Medium | Dynamic record ids were interpolated into inline `onclick` strings (`openTx('…')`). Sanitisation already regenerated ids, but this was the only remaining "id breaks out of a JS string" pattern. | All dynamic data moved to `data-*` attributes with event delegation (transactions, goals, budgets, recurring); ids are 16 random hex chars from `crypto.getRandomValues`. |
+| 29 | Medium | `uid()` used `Math.random()` (predictable, ~41-bit space). | CSPRNG via `crypto.getRandomValues` with a non-crypto fallback. |
+| 30 | Medium | Modals had no focus management: focus was lost on open/close, no focus trap, close buttons were unlabelled. | Focus moves into the dialog, is restored on close, Tab cycles inside; `askConfirm` focuses **Cancel** first (destructive default avoided). |
+| 31 | Low | No skip link; search input unlabelled; filter chips had no pressed state. | Skip link → `#mainContent`, `aria-label` on search, `aria-pressed` kept in sync on type/category/range chips, `aria-live` totals. |
+| 32 | Low | Transaction list rendered every row on every keystroke (up to 20,000 records). | Paginated: 100 rows + "Show more", filtered totals shown in a live summary. |
+| 33 | Low | Goal target was not clamped; `NaN` savings could poison a goal. | Target capped at 1e9, `parseFloat` validated, contribution amounts validated. |
+| 34 | Low | Month filtering impossible — full history only. | "All time / This month / Last month" range chips combined with type, category and search. |
+
+### B. Play compliance
+
+- `compileSdk`/`targetSdk` raised **35 → 36** (Android 16), AGP 8.6.1 → **8.10.1**, Gradle 8.11.1, `versionCode` 5 / `versionName` 1.2.0; CI installs `platforms;android-36` + `build-tools;36.0.0`.
+- **AdMob**: production App ID `ca-app-pub-1699479194961692~1440222408` and production Banner unit `ca-app-pub-1699479194961692/6191829513` come only from `gradle.properties`; debug builds use Google's official test IDs; release **fails configuration** if the App ID is blank; no test ID exists anywhere in the release APK/AAB (verified on the artifact). See `../finpilot-android/ADMOB_VERIFICATION.md`.
+
+### C. Test report (v1.2.0)
+
+| Test | Result |
+|------|--------|
+| `fp-test.cjs` — crypto, PIN, backup, sanitisation | 0 fail |
+| `fp-test-plain.cjs` — plain mode | 0 fail |
+| `fp-dom.cjs` — full DOM flow, 4-digit PIN | 0 fail, 0 page errors |
+| `fp-dom6.cjs` — full DOM flow, 6-digit PIN | 0 fail, 0 page errors |
+| `fp-auth.cjs` — email auth e2e vs mock Supabase | 0 fail, 0 page errors |
+| **`fp-v12.cjs` — new v1.2.0 regression suite (local dates, edit, duplicate confirm, month filter + summary, clear filters, budget delete, recurring add/dated auto-entry/delete, a11y wiring)** | **31/31 pass, 0 page errors** |
+| Static checks — 132 unique ids (0 duplicates), 20 inline handlers all defined, `node --check`, 0 external refs in preview | clean |
+| GitHub Actions `assembleRelease` + `bundleRelease` (targetSdk 36) | success — see `../finpilot-android/BUILD_REPORT.md` |
+| Install & launch on a physical device | **not tested** (no device/emulator) |
+
+### D. Honest score: **86 / 100** (was 82)
+
+Gained: a critical timezone correctness fix, full transaction edit, real
+duplicate handling, backup restore on Android, recurring/budget management,
+targetSdk 36 compliance, production AdMob configuration with artifact-level
+verification, and a sixth regression suite. Still missing (hence not 100): no
+on-device QA (install, rotation, process death, screens), no measured baseline
+profile, no Google Sign-In (needs OAuth client + backend change), no Play
+Console upload, and the sideload key is public.
 
 ---
 
@@ -88,7 +139,7 @@ backup/restore, PIN setup/change, 4- and 6-digit locks, plain mode, email auth
 (sign in/up, wrong password, refresh, verify, recover, change password, sign
 out, backup strips account, off/on, custom server, `service_role` refusal).
 
-All five suites pass with **0 failures and 0 page errors** (see §7).
+All six suites pass with **0 failures and 0 page errors** (see §7 and the v1.2.0 test table in the addendum).
 
 ## 5. Missing / not implemented (and why)
 
@@ -132,12 +183,14 @@ device/emulator in this environment). No performance numbers are invented.
 
 ## 8. Score
 
-**82 / 100.** The app is a genuinely hardened local-first finance manager with a
-reproducible signed release build, consent handling and accessible UI. Points
-are held back for what cannot be verified or shipped from this environment: no
-on-device QA (install, rotation, process death, small/large screens), no measured
-baseline profile, no Google Sign-In, no Play Console upload, and the test
-keystore being public (fine for sideloading, not for Play).
+**86 / 100 for v1.2.0** (v1.1.0 scored 82 — see the addendum for what moved).
+The app is a genuinely hardened local-first finance manager with a
+reproducible signed release build, consent handling, correct local dates and
+accessible UI. Points are held back for what cannot be verified or shipped
+from this environment: no on-device QA (install, rotation, process death,
+small/large screens), no measured baseline profile, no Google Sign-In, no Play
+Console upload, and the test keystore being public (fine for sideloading, not
+for Play).
 
 > No app can be called "100% secure". The realistic goal is layered defence plus
 > honest limits — that is what this build documents.
