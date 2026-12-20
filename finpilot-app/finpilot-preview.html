@@ -204,10 +204,15 @@ body.dark .auth-note{color:#34d399}
 .btn.google{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#1f2937;border:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .btn.google:active{background:#f3f4f6}
 .btn.google svg{flex:0 0 auto}
+.btn.fb{display:flex;align-items:center;justify-content:center;gap:9px;background:#1877f2;color:#fff;border:1px solid #1877f2}
+.btn.fb:active{background:#166fe5}
+.btn.fb svg{flex:0 0 auto}
 .auth-or{display:flex;align-items:center;gap:10px;margin:12px 0 2px;color:var(--muted);font-size:12px;font-weight:700}
 .auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border)}
+.welcome{justify-content:flex-start;overflow-y:auto}
 .welcome .welcome-card{width:100%;max-width:330px;margin-top:16px}
 .welcome .btn{display:flex;align-items:center;justify-content:center;gap:9px}
+.welcome .welcome-email{text-align:left;margin-top:4px}
 .welcome .welcome-foot{font-size:11.5px;line-height:1.55;max-width:320px;text-align:center;margin-top:16px}
 .welcome .priv-status{text-align:left}
 
@@ -592,13 +597,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
         <h3>What FinPilot does with your data</h3>
         <div class="priv-list">
           <div>Stored on this device only<b>Yes</b></div>
-          <div>Cloud sync or account<b>Optional Google/email sign-in only</b></div>
+          <div>Cloud sync or account<b>Optional Google/Facebook/email sign-in only</b></div>
           <div>Network requests by default<b>Zero</b></div>
           <div>Analytics or trackers in the app<b>None</b></div>
           <div>Receipt photos<b>Optional, resized, no EXIF</b></div>
         </div>
         <p class="muted" style="margin-top:10px;line-height:1.55">Honest limits: if the phone is rooted or spyware has full access, no local app can protect the data. The PIN, auto-lock and encryption cover the realistic cases — a lost phone, a curious friend, a leaked backup file.</p>
-        <p class="muted" style="margin-top:8px;line-height:1.55">Account sign-in (Google or email) is optional: it talks only to the auth server FinPilot uses (or one you point it at). Google sign-in happens in your browser and only shares your name/email with the auth server to confirm who you are; email sign-in exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn sign-in off in Account settings.</p>
+        <p class="muted" style="margin-top:8px;line-height:1.55">Account sign-in (Google, Facebook or email) is optional: it talks only to the auth server FinPilot uses (or one you point it at). Google/Facebook sign-in happens in your browser and shares only your name/email with the auth server to confirm who you are; email sign-in exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn sign-in off in Account settings.</p>
         <p class="muted" style="margin-top:8px;line-height:1.55">Android ads: the Play build shows Google AdMob ads. AdMob may collect device identifiers, but your transactions, notes, balances and receipt photos are never sent to it. Prefer no ads? Use the private build or the in-app purchase once it exists.</p>
       </div>
 
@@ -617,7 +622,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
           <div><div class="t" id="accountTitle">Local only</div><div class="s" id="accountSub">No account. Everything stays on this phone.</div></div>
           <button class="btn ghost sm" style="width:auto;padding:8px 14px" id="accountBtn" onclick="openAuth()">Sign in</button>
         </div>
-        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional Google or email account. Financial data is never uploaded — only the sign-in exchange reaches the auth server.</p>
+        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional Google, Facebook or email account. Financial data is never uploaded — only the sign-in exchange reaches the auth server.</p>
       </div>
       <div class="card">
         <h3>Recurring bills</h3>
@@ -728,6 +733,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
       </div>
     </div>
     <button class="btn google" id="welcomeGoogle" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+    <button class="btn fb" id="welcomeFacebook" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.6 22v-7.1h2.4l.4-2.8h-2.8V10c0-.8.2-1.4 1.4-1.4h1.5V6.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2V15h2.4v7z"/></svg><span>Continue with Facebook</span></button>
+    <div class="auth-or" id="welcomeOr"><span>or with email</span></div>
+    <button class="btn ghost" id="welcomeEmailBtn" type="button">Continue with email</button>
+    <div class="welcome-email" id="welcomeEmailForm" style="display:none">
+      <div class="seg" id="welcomeSeg">
+        <button type="button" data-m="signin" class="on">Sign in</button>
+        <button type="button" data-m="signup">Create account</button>
+      </div>
+      <label for="welEmail">Email</label>
+      <input id="welEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+      <label for="welPw">Password</label>
+      <input id="welPw" type="password" autocomplete="current-password" placeholder="8+ characters" />
+      <div id="welConfirmWrap" style="display:none">
+        <label for="welPw2">Confirm password</label>
+        <input id="welPw2" type="password" autocomplete="new-password" />
+      </div>
+      <button class="btn" id="welGo" type="button">Sign in</button>
+      <button class="btn ghost" id="welBack" type="button">Back</button>
+    </div>
     <button class="btn" id="welcomeContinue" type="button" style="display:none">Continue</button>
     <button class="btn ghost" id="welcomeLocal" type="button">Use without account</button>
     <button class="btn ghost" id="welcomeSwitch" type="button" style="display:none">Use a different account</button>
@@ -3000,13 +3024,13 @@ function wipeEverything(){
 
 </script>
 <script>
-/* ================= optional account: Google + email (Supabase Auth) =================
+/* ================= optional account: Google + Facebook + email (Supabase Auth) =================
    Rules that keep the privacy promise intact:
    1. Sign-in never runs by itself: no request until the user taps a button.
       Turning it off restores a strictly zero-network app.
-   2. Google uses OAuth 2.0 Authorization Code + PKCE in the system browser
-      (Chrome Custom Tabs on Android). No client secret, no login inside the
-      WebView, and the PKCE verifier stays in memory (browser fallback: the
+   2. Google + Facebook use OAuth 2.0 Authorization Code + PKCE in the system
+      browser (Chrome Custom Tabs on Android). No client secret, no login inside
+      the WebView, and the PKCE verifier stays in memory (browser fallback: the
       tab's sessionStorage only). Only the auth code exchange reaches Supabase.
    3. Email sends only email + password, and only when the user taps Sign in.
    4. The refresh token lives INSIDE the encrypted vault (state.account),
@@ -3036,6 +3060,12 @@ const GOOGLE_ICON_SVG =
     '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
   '</svg>';
 
+const FACEBOOK_ICON_SVG =
+  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" focusable="false">' +
+    '<circle cx="12" cy="12" r="12" fill="#1877F2"/>' +
+    '<path fill="#fff" d="M13.6 22v-7.1h2.4l.4-2.8h-2.8V10c0-.8.2-1.4 1.4-1.4h1.5V6.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2V15h2.4v7z"/>' +
+  '</svg>';
+
 let authCfg = null;
 let authOff = false;         /* user explicitly chose local-only */
 let authSession = null;      /* access token, memory only */
@@ -3043,9 +3073,10 @@ let authMode = "signin";     /* signin | signup */
 let authView = "auto";       /* auto | config */
 let authDraftEmail = "";
 let authBusy = false;
-let authPkce = null;         /* active Google PKCE flow, never persisted in the Android app */
+let authPkce = null;         /* active OAuth PKCE flow, never persisted in the Android app */
 let authPendingAccount = null; /* account signed in before the vault exists */
 let authPendingContext = ""; /* welcome | modal */
+let authPendingProvider = ""; /* google | facebook while the browser is open */
 
 /* ---------- config ---------- */
 function authLoad(){
@@ -3134,14 +3165,24 @@ function authErrorText(e){
   if(e.message === "not-configured") return "Add your auth server first.";
   return String(e.message || "Something went wrong.").slice(0, 180);
 }
-function authOauthErrorText(code, desc){
+function authOauthName(provider){
+  return String(provider || "").toLowerCase() === "facebook" ? "Facebook" : "Google";
+}
+function authProviderLabel(provider){
+  const p = String(provider || "").toLowerCase();
+  if(p === "google") return "Google";
+  if(p === "facebook") return "Facebook";
+  return "Email";
+}
+function authOauthErrorText(code, desc, provider){
+  const name = authOauthName(provider);
   const c = String(code || "").toLowerCase();
-  if(c === "no_browser") return "No browser found to open Google sign-in.";
+  if(c === "no_browser") return "No browser found to open " + name + " sign-in.";
   if(c === "access_denied" || c === "cancelled" || c === "canceled" || c === "cancel")
-    return "Google sign-in was cancelled.";
+    return name + " sign-in was cancelled.";
   const d = String(desc || "").trim();
   if(d) return d.replace(/_/g, " ").slice(0, 180);
-  return "Google sign-in failed. Try again.";
+  return name + " sign-in failed. Try again.";
 }
 
 /* ---------- session ---------- */
@@ -3209,6 +3250,7 @@ function authForgetPending(){
   const token = authSession && authSession.accessToken;
   authSession = null;
   authPendingAccount = null;
+  authPendingProvider = "";
   if(token && authConfigured()){
     authApi("/auth/v1/logout", { method:"POST", headers:{ Authorization:"Bearer " + token } }).catch(()=>{});
   }
@@ -3306,12 +3348,25 @@ async function authUpdatePassword(newPw){
   return true;
 }
 
-/* ---------- Google OAuth 2.0 + PKCE (system browser / Custom Tabs) ---------- */
+/* ---------- OAuth 2.0 + PKCE (system browser / Custom Tabs) ---------- */
 function authBridge(){
   try{
     const b = window.FinPilotBridge;
-    return (b && typeof b.startGoogleAuth === "function") ? b : null;
+    if(!b) return null;
+    if(typeof b.startOAuth === "function") return b;
+    if(typeof b.startGoogleAuth === "function") return b;
+    return null;
   }catch(e){ return null; }
+}
+
+function authBridgeOpen(bridge, provider, url, redirectUri){
+  try{
+    if(typeof bridge.startOAuth === "function")
+      return !!bridge.startOAuth(provider, url, redirectUri);
+    if(provider === "google" && typeof bridge.startGoogleAuth === "function")
+      return !!bridge.startGoogleAuth(url, redirectUri);
+  }catch(e){}
+  return false;
 }
 
 function authB64Url(buf){
@@ -3332,7 +3387,7 @@ function authWebRedirectUri(){
 
 /* Ask the auth server first so a disabled provider gives a clear message
    instead of opening a raw JSON error page in the browser. */
-async function authGoogleEnabled(){
+async function authProviderEnabled(provider){
   const r = await authApi("/auth/v1/settings");
   if(!r.ok){
     if(r.status === 401 || r.status === 403)
@@ -3340,42 +3395,51 @@ async function authGoogleEnabled(){
     return true;
   }
   const ext = r.json && r.json.external;
-  if(ext && typeof ext.google === "boolean") return ext.google;
+  if(ext && typeof ext[provider] === "boolean") return ext[provider];
   return true;
 }
+async function authGoogleEnabled(){ return authProviderEnabled("google"); }
+async function authFacebookEnabled(){ return authProviderEnabled("facebook"); }
 
-async function authStartGoogle(context){
+async function authStartOAuth(provider, context){
+  const p = String(provider || "").toLowerCase();
+  if(p !== "google" && p !== "facebook") throw new Error("Unsupported sign-in provider.");
   if(!authConfigured()) throw new Error("not-configured");
+  const name = authOauthName(p);
   const c = (typeof crypto !== "undefined") ? crypto : null;
   if(!c || !c.subtle || typeof c.getRandomValues !== "function")
-    throw new Error("Google login needs a secure browser context.");
+    throw new Error(name + " login needs a secure browser context.");
   const bridge = authBridge();
+  if(bridge && typeof bridge.startOAuth !== "function" &&
+     !(p === "google" && typeof bridge.startGoogleAuth === "function"))
+    throw new Error("Update FinPilot to use " + name + " sign-in.");
   const redirectUri = bridge ? AUTH_REDIRECT_URI : authWebRedirectUri();
-  if(!redirectUri) throw new Error("Google login works in the Android app or on an https page.");
+  if(!redirectUri) throw new Error("Sign-in works in the Android app or on an https page.");
 
-  const enabled = await authGoogleEnabled();
+  const enabled = await authProviderEnabled(p);
   if(!enabled)
-    throw new Error("Google sign-in is not enabled on this auth server yet. In Supabase: Authentication → Providers → Google (or use email below).");
+    throw new Error(name + " sign-in is not enabled on this auth server yet. In Supabase: Authentication → Providers → " + name + " (or use email instead).");
 
   const verifier = authRandomUrl(48);
   const digest = await c.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = authB64Url(digest);
-  const authorizeUrl = authCfg.url + "/auth/v1/authorize?provider=google" +
+  const authorizeUrl = authCfg.url + "/auth/v1/authorize?provider=" + encodeURIComponent(p) +
     "&redirect_to=" + encodeURIComponent(redirectUri) +
     "&code_challenge=" + encodeURIComponent(challenge) +
     "&code_challenge_method=s256";
 
   const ctx = context === "welcome" ? "welcome" : "modal";
-  authPkce = { verifier, redirectUri, createdAt: Date.now(), context: ctx };
+  authPkce = { verifier, redirectUri, createdAt: Date.now(), context: ctx, provider: p };
   authPendingContext = ctx;
+  authPendingProvider = p;
 
   if(bridge){
-    let started = false;
-    try{ started = !!bridge.startGoogleAuth(authorizeUrl, redirectUri); }catch(e){}
+    const started = authBridgeOpen(bridge, p, authorizeUrl, redirectUri);
     if(!started){
       authPkce = null;
       authPendingContext = "";
-      throw new Error("Could not open the browser for Google sign-in.");
+      authPendingProvider = "";
+      throw new Error("Could not open the browser for " + name + " sign-in.");
     }
     return { pending:true };
   }
@@ -3384,6 +3448,8 @@ async function authStartGoogle(context){
   window.location.href = authorizeUrl;
   return { pending:true };
 }
+function authStartGoogle(context){ return authStartOAuth("google", context); }
+function authStartFacebook(context){ return authStartOAuth("facebook", context); }
 
 function authParseCallback(raw){
   const out = {};
@@ -3435,17 +3501,19 @@ function authCallbackResult(ctx, result){
 async function authHandleCallback(raw){
   const p = authParseCallback(raw);
   const ctx = authPendingContext || (authPkce && authPkce.context) || "modal";
+  const provider = authPendingProvider || (authPkce && authPkce.provider) || "google";
   const finish = (result)=>{
     authPendingContext = "";
+    authPendingProvider = "";
     authPkce = null;
     try{ sessionStorage.removeItem(AUTH_PKCE_TMP); }catch(e){}
     authCallbackResult(ctx, result);
     return !!(result && result.ok);
   };
   if(p.error || p.error_description || p.error_code){
-    return finish({ ok:false, error: authOauthErrorText(p.error_code || p.error, p.error_description) });
+    return finish({ ok:false, error: authOauthErrorText(p.error_code || p.error, p.error_description, provider) });
   }
-  if(!p.code) return finish({ ok:false, error:"Google sign-in was cancelled." });
+  if(!p.code) return finish({ ok:false, error: authOauthName(provider) + " sign-in was cancelled." });
 
   if(!authPkce){
     /* Browser fallback only: the page reloads during a full-page redirect. */
@@ -3456,18 +3524,20 @@ async function authHandleCallback(raw){
       }
     }catch(e){}
   }
-  if(!authPkce) return finish({ ok:false, error:"Sign-in expired — tap Continue with Google again." });
+  if(!authPkce)
+    return finish({ ok:false, error:"Sign-in expired — tap Continue with " + authOauthName(provider) + " again." });
 
   const verifier = authPkce.verifier;
+  const flowProvider = authPkce.provider || provider;
   authPkce = null;
   try{
     const r = await authApi("/auth/v1/token?grant_type=pkce", {
       method:"POST",
       body: JSON.stringify({ auth_code: p.code, code_verifier: verifier })
     });
-    if(!r.ok) throw new Error(authServerMsg(r) || "Google sign-in could not be completed.");
+    if(!r.ok) throw new Error(authServerMsg(r) || authOauthName(flowProvider) + " sign-in could not be completed.");
     if(!r.json || !r.json.access_token) throw new Error("The server returned no session.");
-    authAdopt(r.json, "google");
+    authAdopt(r.json, flowProvider);
     return finish({ ok:true, email: authSession.email });
   }catch(e){
     return finish({ ok:false, error: authErrorText(e) });
@@ -3495,9 +3565,9 @@ function renderAccountCard(){
   if(!t || !s || !b) return;
   const acc = state && state.account;
   if(acc && acc.email){
-    const google = acc.provider === "google";
+    const label = authProviderLabel(acc.provider);
     t.textContent = acc.email;
-    s.textContent = (google ? "Google account connected" : "Email account connected") + " — session inside the encrypted vault";
+    s.textContent = label + " account connected — session inside the encrypted vault";
     b.textContent = "Manage";
   }else{
     t.textContent = "Local only";
@@ -3532,8 +3602,8 @@ function authNote(msg){
 function setAuthBusy(b){
   authBusy = b;
   const go = $("authGo"), cfg = $("cfgSave"), out = $("authOut"), reset = $("authReset"),
-        verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle");
-  [go, cfg, out, reset, verify, pw, google].forEach(el=>{ if(el) el.disabled = b; });
+        verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle"), fb = $("authFacebook");
+  [go, cfg, out, reset, verify, pw, google, fb].forEach(el=>{ if(el) el.disabled = b; });
   if(go){
     if(!go.dataset.label) go.dataset.label = go.textContent;
     go.textContent = b ? "Working…" : go.dataset.label;
@@ -3578,7 +3648,7 @@ function paintAuth(view){
     }
     box.innerHTML =
       '<h3>Account sign-in ' + closeBtn + '</h3>' +
-      '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google OAuth or email/password) reaches the auth server.</p>' +
+      '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google/Facebook OAuth or email/password) reaches the auth server.</p>' +
       '<div class="priv-status' + (authConfigured() ? ' ok' : '') + '"><div class="priv-ico">' + (authConfigured() ? '🔐' : '📴') + '</div><div><div class="priv-s" style="margin:0">' + status + '</div></div></div>' +
       '<p class="lock-err" id="authErr" style="display:none"></p>' +
       body;
@@ -3633,14 +3703,14 @@ function paintAuth(view){
   }
 
   if(acc && acc.email){
-    const google = acc.provider === "google";
+    const providerLabel = authProviderLabel(acc.provider);
     const providers = Array.isArray(acc.providers) && acc.providers.length
       ? acc.providers : (acc.provider ? [acc.provider] : []);
     const hasPassword = !providers.length || providers.indexOf("email") >= 0;
     box.innerHTML =
       '<h3>FinPilot account ' + closeBtn + '</h3>' +
       '<div class="priv-status ok"><div class="priv-ico">✅</div><div><div class="priv-t">' + esc(acc.email) + '</div>' +
-      '<div class="priv-s">' + (google ? "Google account" : "Email account") + '. The refresh token is stored inside your encrypted vault. Signing out leaves your data untouched.</div></div></div>' +
+      '<div class="priv-s">' + esc(providerLabel) + ' account. The refresh token is stored inside your encrypted vault. Signing out leaves your data untouched.</div></div></div>' +
       '<p class="lock-err" id="authErr" style="display:none"></p>' +
       '<p class="auth-note" id="authNote" style="display:none"></p>' +
       '<button class="btn ghost" id="authVerify">Verify connection</button>' +
@@ -3679,8 +3749,9 @@ function paintAuth(view){
   const signup = authMode === "signup";
   box.innerHTML =
     '<h3>FinPilot account ' + closeBtn + '</h3>' +
-    '<p class="muted" style="line-height:1.5">Optional. Sign in with Google or email. Your transactions stay encrypted on this phone; only the sign-in exchange reaches the auth server.</p>' +
+    '<p class="muted" style="line-height:1.5">Optional. Sign in with Google, Facebook or email. Your transactions stay encrypted on this phone; only the sign-in exchange reaches the auth server.</p>' +
     '<button class="btn google" id="authGoogle" type="button">' + GOOGLE_ICON_SVG + '<span>Continue with Google</span></button>' +
+    '<button class="btn fb" id="authFacebook" type="button">' + FACEBOOK_ICON_SVG + '<span>Continue with Facebook</span></button>' +
     '<div class="auth-or"><span>or with email</span></div>' +
     '<div class="seg" id="authSeg">' +
       '<button data-m="signin" class="' + (signup ? '' : 'on') + '">Sign in</button>' +
@@ -3699,18 +3770,20 @@ function paintAuth(view){
     '<p class="muted" style="font-size:11px;line-height:1.55;margin-top:8px">Financial data is never sent to this server. Email confirmation may be required before the first sign-in.</p>';
 
   box.querySelectorAll("[data-close]").forEach(b=>b.onclick = ()=>$("authModal").remove());
-  $("authGoogle").onclick = async ()=>{
+  const modalOAuth = async (provider)=>{
     if(authBusy) return;
     setAuthBusy(true);
     suppressLockUntil = Date.now() + 600000;
     try{
-      await authStartGoogle("modal");
-      authNote("Opening Google sign-in… Finish in your browser, then come back.");
+      await authStartOAuth(provider, "modal");
+      authNote("Opening " + authOauthName(provider) + " sign-in… Finish in your browser, then come back.");
     }catch(e){
       setAuthBusy(false);
       authFail(authErrorText(e));
     }
   };
+  $("authGoogle").onclick = ()=>modalOAuth("google");
+  $("authFacebook").onclick = ()=>modalOAuth("facebook");
   $("authSeg").onclick = e=>{
     const b = e.target.closest("button[data-m]"); if(!b) return;
     const em = $("authEmail"); authDraftEmail = em ? em.value.trim() : authDraftEmail;
@@ -3799,6 +3872,7 @@ function hideLockOverlay(){
 
 /* ---------- welcome / login screen (shown only before a vault exists) ---------- */
 let welcomeBusy = false;
+let welcomeEmailMode = "signin";   /* signin | signup */
 
 function welcomeIsOpen(){
   const w = $("welcomeScreen");
@@ -3812,24 +3886,65 @@ function welcomeSetMsg(err, note){
 function welShow(id, on){
   const el = $(id); if(el) el.style.display = on ? "" : "none";
 }
-function welcomeSetBusy(b){
+function welcomeSetBusy(b, activeId){
   welcomeBusy = b;
-  ["welcomeGoogle","welcomeContinue","welcomeLocal","welcomeSwitch"].forEach(id=>{
+  ["welcomeGoogle","welcomeFacebook","welcomeEmailBtn","welcomeContinue","welcomeLocal","welcomeSwitch","welGo","welBack"].forEach(id=>{
     const el = $(id); if(el) el.disabled = b;
   });
+  const seg = $("welcomeSeg");
+  if(seg && seg.querySelectorAll){
+    seg.querySelectorAll("button").forEach(btn=>{ btn.disabled = b; });
+  }
+  const labels = { welcomeGoogle:"Opening Google…", welcomeFacebook:"Opening Facebook…" };
+  Object.keys(labels).forEach(id=>{
+    const el = $(id); if(!el) return;
+    if(!el.dataset.label) el.dataset.label = el.innerHTML;
+    el.innerHTML = (b && activeId === id) ? labels[id] : el.dataset.label;
+  });
+  const go = $("welGo");
+  if(go){
+    const label = welcomeEmailMode === "signup" ? "Create account" : "Sign in";
+    go.textContent = (b && activeId === "welGo") ? "Working…" : label;
+    go.dataset.label = label;
+  }
   const sp = $("welcomeSpinner"); if(sp) sp.style.display = b ? "block" : "none";
-  const g = $("welcomeGoogle");
-  if(g){
-    if(!g.dataset.label) g.dataset.label = g.innerHTML;
-    g.innerHTML = b ? "Opening Google…" : g.dataset.label;
+}
+function welcomeEmailModeSet(mode){
+  welcomeEmailMode = mode === "signup" ? "signup" : "signin";
+  const seg = $("welcomeSeg");
+  if(seg && seg.querySelectorAll){
+    seg.querySelectorAll("button[data-m]").forEach(b=>{
+      b.classList.toggle("on", b.dataset.m === welcomeEmailMode);
+    });
+  }
+  const wrap = $("welConfirmWrap");
+  if(wrap) wrap.style.display = welcomeEmailMode === "signup" ? "" : "none";
+  const pw = $("welPw");
+  if(pw) pw.setAttribute("autocomplete", welcomeEmailMode === "signup" ? "new-password" : "current-password");
+  const go = $("welGo");
+  if(go && !welcomeBusy){
+    go.textContent = welcomeEmailMode === "signup" ? "Create account" : "Sign in";
+    go.dataset.label = go.textContent;
   }
 }
-function resetWelcome(){
+function welcomeShowMain(){
   welShow("welcomeGoogle", true);
+  welShow("welcomeFacebook", true);
+  welShow("welcomeOr", true);
+  welShow("welcomeEmailBtn", true);
+  welShow("welcomeLocal", true);
+  welShow("welcomeEmailForm", false);
+  welShow("welcomeSigned", false);
   welShow("welcomeContinue", false);
   welShow("welcomeSwitch", false);
-  welShow("welcomeLocal", true);
-  welShow("welcomeSigned", false);
+}
+function welcomeEmailReset(){
+  ["welEmail","welPw","welPw2"].forEach(id=>{ const el = $(id); if(el) el.value = ""; });
+  welcomeEmailModeSet("signin");
+}
+function resetWelcome(){
+  welcomeEmailReset();
+  welcomeShowMain();
   const em = $("welcomeEmail"); if(em) em.textContent = "";
   welcomeSetMsg("", "");
   welcomeSetBusy(false);
@@ -3851,18 +3966,21 @@ function welcomeContinue(){
     : "Heads up: this browser cannot encrypt. You can still continue, but data stays readable on this device.";
   startSetup(warn);
 }
-async function welcomeGoogle(){
+async function welcomeOAuth(provider){
   if(welcomeBusy) return;
   welcomeSetMsg("", "");
-  welcomeSetBusy(true);
+  welcomeSetBusy(true, provider === "facebook" ? "welcomeFacebook" : "welcomeGoogle");
+  welcomeOAuthProvider = provider;
   try{
-    await authStartGoogle("welcome");
-    welcomeSetMsg("", "Opening Google sign-in… Finish in your browser, then come back.");
+    await authStartOAuth(provider, "welcome");
+    welcomeSetMsg("", "Opening " + authOauthName(provider) + " sign-in… Finish in your browser, then come back.");
   }catch(e){
     welcomeSetBusy(false);
     welcomeSetMsg(authErrorText(e), "");
   }
 }
+function welcomeGoogle(){ return welcomeOAuth("google"); }
+function welcomeFacebook(){ return welcomeOAuth("facebook"); }
 function welcomeAuthResult(result){
   welcomeSetBusy(false);
   if(!welcomeIsOpen()){
@@ -3871,17 +3989,94 @@ function welcomeAuthResult(result){
     return;
   }
   if(result && result.ok){
-    const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Google account";
+    const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Account";
     welShow("welcomeSigned", true);
     welShow("welcomeGoogle", false);
+    welShow("welcomeFacebook", false);
+    welShow("welcomeOr", false);
+    welShow("welcomeEmailBtn", false);
+    welShow("welcomeEmailForm", false);
     welShow("welcomeContinue", true);
     welShow("welcomeSwitch", true);
     welShow("welcomeLocal", false);
     welcomeSetMsg("", "");
     setTimeout(()=>{ const b = $("welcomeContinue"); if(b) b.focus(); }, 50);
   }else{
-    welcomeSetMsg((result && result.error) || "Google sign-in failed.", "");
-    welShow("welcomeGoogle", true);
+    welcomeSetMsg((result && result.error) || "Sign-in failed.", "");
+    if(!welcomeEmailOpen()) welcomeShowMain();
+  }
+}
+
+/* welcome screen email sign-in / create account */
+function welcomeEmailOpen(){
+  const f = $("welcomeEmailForm");
+  return !!(f && f.style.display !== "none");
+}
+function welcomeOpenEmail(){
+  if(welcomeBusy) return;
+  welcomeSetMsg("", "");
+  welShow("welcomeGoogle", false);
+  welShow("welcomeFacebook", false);
+  welShow("welcomeOr", false);
+  welShow("welcomeEmailBtn", false);
+  welShow("welcomeLocal", false);
+  welShow("welcomeContinue", false);
+  welShow("welcomeSwitch", false);
+  welShow("welcomeSigned", false);
+  welShow("welcomeEmailForm", true);
+  welcomeEmailModeSet("signin");
+  const em = $("welEmail"); if(em && em.focus) em.focus();
+}
+function welcomeCloseEmail(){
+  if(welcomeBusy) return;
+  welcomeSetMsg("", "");
+  welcomeEmailReset();
+  welcomeShowMain();
+  const b = $("welcomeEmailBtn"); if(b && b.focus) b.focus();
+}
+function welcomeEmailSeg(e){
+  const b = e.target && e.target.closest ? e.target.closest("button[data-m]") : null;
+  if(!b) return;
+  welcomeSetMsg("", "");
+  welcomeEmailModeSet(b.dataset.m);
+}
+async function welcomeEmailSubmit(){
+  if(welcomeBusy) return;
+  const emEl = $("welEmail"), pwEl = $("welPw");
+  if(!emEl || !pwEl) return;
+  const email = String(emEl.value || "").trim();
+  const pw = String(pwEl.value || "");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254)
+    return welcomeSetMsg("Enter a valid email address.", "");
+  if(pw.length < 8 || pw.length > 72)
+    return welcomeSetMsg("Password must be 8–72 characters.", "");
+  const signup = welcomeEmailMode === "signup";
+  if(signup){
+    const pw2 = $("welPw2") ? String($("welPw2").value || "") : "";
+    if(pw !== pw2) return welcomeSetMsg("Passwords do not match.", "");
+  }
+  welcomeSetMsg("", "");
+  welcomeSetBusy(true, "welGo");
+  try{
+    if(signup){
+      const r = await authSignUp(email, pw);
+      if(r.signedIn){
+        welcomeSetBusy(false);
+        welcomeAuthResult({ ok:true, email: email });
+        return;
+      }
+      welcomeSetBusy(false);
+      welcomeEmailModeSet("signin");
+      ["welPw","welPw2"].forEach(id=>{ const el = $(id); if(el) el.value = ""; });
+      welcomeSetMsg("", "Account created. Confirm " + email + " from your inbox, then sign in.");
+    }else{
+      const r = await authSignIn(email, pw);
+      welcomeSetBusy(false);
+      welcomeAuthResult({ ok:true, email: r.email || email });
+    }
+  }catch(e){
+    welcomeSetBusy(false);
+    welcomeSetMsg(authErrorText(e), "");
   }
 }
 function setLockError(msg){
@@ -4254,7 +4449,7 @@ function renderPrivacyPage(){
       '<div class="priv-list">' +
         '<div>PIN on device<b>' + (plain ? 'Yes (screen lock only)' : 'No — only a random salt') + '</b></div>' +
         '<div>PIN length<b>' + ((meta && meta.pinLen === 6) ? '6 digits' : '4 digits (6 is stronger)') + '</b></div>' +
-        '<div>Data sent to a server<b>Google OAuth or email + password only (optional)</b></div>' +
+        '<div>Data sent to a server<b>Google/Facebook OAuth or email + password only (optional)</b></div>' +
         '<div>Analytics or trackers<b>None</b></div>' +
         '<div>Internet needed<b>Only if you sign in</b></div>' +
         '<div>Lock after wrong PINs<b>Yes — 5 tries, then cooldown</b></div>' +
@@ -4302,6 +4497,13 @@ function wireAll(){
     const b = e.target.closest("button[data-rec-id]"); if(b) deleteRecurring(b.dataset.recId);
   });
   $("welcomeGoogle").addEventListener("click", welcomeGoogle);
+  $("welcomeFacebook").addEventListener("click", welcomeFacebook);
+  $("welcomeEmailBtn").addEventListener("click", welcomeOpenEmail);
+  $("welBack").addEventListener("click", welcomeCloseEmail);
+  $("welGo").addEventListener("click", welcomeEmailSubmit);
+  $("welcomeSeg").addEventListener("click", welcomeEmailSeg);
+  $("welPw").addEventListener("keydown", e=>{ if(e.key === "Enter") welcomeEmailSubmit(); });
+  $("welPw2").addEventListener("keydown", e=>{ if(e.key === "Enter") welcomeEmailSubmit(); });
   $("welcomeContinue").addEventListener("click", welcomeContinue);
   $("welcomeLocal").addEventListener("click", welcomeContinue);
   $("welcomeSwitch").addEventListener("click", ()=>{

@@ -237,7 +237,27 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl(APP_URL)
     }
 
-    /* ------------------------------------------------------- Google sign-in */
+    /* ---------------------------------------------------- OAuth sign-in */
+
+    private fun openAuthTab(uri: Uri) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            try {
+                val intent = CustomTabsIntent.Builder()
+                    .setShowTitle(true)
+                    .build()
+                    .intent
+                intent.data = uri
+                startActivity(intent)
+            } catch (_: Exception) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                } catch (_: Exception) {
+                    deliverAuthError("no_browser")
+                }
+            }
+        }
+    }
 
     /**
      * OAuth redirects return as finpilot://auth-callback?code=...
@@ -381,7 +401,7 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    /** Narrow JS-callable surface: file export, system-bar theme, ad privacy, Google OAuth. */
+    /** Narrow JS-callable surface: file export, system-bar theme, ad privacy, OAuth. */
     inner class Bridge {
         @JavascriptInterface
         fun saveFile(name: String, mime: String, base64: String): Boolean {
@@ -405,13 +425,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         /**
-         * Opens Supabase's Google authorize URL in a Chrome Custom Tab.
-         * Google blocks OAuth inside embedded WebViews, and this WebView never
-         * navigates away from the local app. The result comes back through the
-         * finpilot://auth-callback deep link and window.finpilotAuthCallback.
+         * Opens Supabase's Google/Facebook authorize URL in a Chrome Custom Tab.
+         * OAuth providers block login inside embedded WebViews, and this WebView
+         * never navigates away from the local app. The result comes back through
+         * the finpilot://auth-callback deep link and window.finpilotAuthCallback.
          */
         @JavascriptInterface
-        fun startGoogleAuth(url: String, redirectUri: String): Boolean {
+        fun startOAuth(provider: String, url: String, redirectUri: String): Boolean {
+            val p = provider.lowercase()
+            if (p != "google" && p != "facebook") return false
             if (redirectUri != AUTH_REDIRECT_URI || url.length > 4096) return false
             val uri = try {
                 Uri.parse(url)
@@ -421,25 +443,16 @@ class MainActivity : AppCompatActivity() {
             if (!"https".equals(uri.scheme, ignoreCase = true) || uri.host.isNullOrEmpty()) {
                 return false
             }
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                try {
-                    val intent = CustomTabsIntent.Builder()
-                        .setShowTitle(true)
-                        .build()
-                        .intent
-                    intent.data = uri
-                    startActivity(intent)
-                } catch (_: Exception) {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    } catch (_: Exception) {
-                        deliverAuthError("no_browser")
-                    }
-                }
-            }
+            if (uri.path != "/auth/v1/authorize") return false
+            if (uri.getQueryParameter("provider") != p) return false
+            openAuthTab(uri)
             return true
         }
+
+        /** Kept for older cached web assets; current code calls startOAuth. */
+        @JavascriptInterface
+        fun startGoogleAuth(url: String, redirectUri: String): Boolean =
+            startOAuth("google", url, redirectUri)
 
         /** Mirror the web app's theme into the system bar icon colours. */
         @JavascriptInterface

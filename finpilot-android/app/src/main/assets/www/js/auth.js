@@ -1,10 +1,10 @@
-/* ================= optional account: Google + email (Supabase Auth) =================
+/* ================= optional account: Google + Facebook + email (Supabase Auth) =================
    Rules that keep the privacy promise intact:
    1. Sign-in never runs by itself: no request until the user taps a button.
       Turning it off restores a strictly zero-network app.
-   2. Google uses OAuth 2.0 Authorization Code + PKCE in the system browser
-      (Chrome Custom Tabs on Android). No client secret, no login inside the
-      WebView, and the PKCE verifier stays in memory (browser fallback: the
+   2. Google + Facebook use OAuth 2.0 Authorization Code + PKCE in the system
+      browser (Chrome Custom Tabs on Android). No client secret, no login inside
+      the WebView, and the PKCE verifier stays in memory (browser fallback: the
       tab's sessionStorage only). Only the auth code exchange reaches Supabase.
    3. Email sends only email + password, and only when the user taps Sign in.
    4. The refresh token lives INSIDE the encrypted vault (state.account),
@@ -34,6 +34,12 @@ const GOOGLE_ICON_SVG =
     '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
   '</svg>';
 
+const FACEBOOK_ICON_SVG =
+  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" focusable="false">' +
+    '<circle cx="12" cy="12" r="12" fill="#1877F2"/>' +
+    '<path fill="#fff" d="M13.6 22v-7.1h2.4l.4-2.8h-2.8V10c0-.8.2-1.4 1.4-1.4h1.5V6.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2V15h2.4v7z"/>' +
+  '</svg>';
+
 let authCfg = null;
 let authOff = false;         /* user explicitly chose local-only */
 let authSession = null;      /* access token, memory only */
@@ -41,9 +47,10 @@ let authMode = "signin";     /* signin | signup */
 let authView = "auto";       /* auto | config */
 let authDraftEmail = "";
 let authBusy = false;
-let authPkce = null;         /* active Google PKCE flow, never persisted in the Android app */
+let authPkce = null;         /* active OAuth PKCE flow, never persisted in the Android app */
 let authPendingAccount = null; /* account signed in before the vault exists */
 let authPendingContext = ""; /* welcome | modal */
+let authPendingProvider = ""; /* google | facebook while the browser is open */
 
 /* ---------- config ---------- */
 function authLoad(){
@@ -132,14 +139,24 @@ function authErrorText(e){
   if(e.message === "not-configured") return "Add your auth server first.";
   return String(e.message || "Something went wrong.").slice(0, 180);
 }
-function authOauthErrorText(code, desc){
+function authOauthName(provider){
+  return String(provider || "").toLowerCase() === "facebook" ? "Facebook" : "Google";
+}
+function authProviderLabel(provider){
+  const p = String(provider || "").toLowerCase();
+  if(p === "google") return "Google";
+  if(p === "facebook") return "Facebook";
+  return "Email";
+}
+function authOauthErrorText(code, desc, provider){
+  const name = authOauthName(provider);
   const c = String(code || "").toLowerCase();
-  if(c === "no_browser") return "No browser found to open Google sign-in.";
+  if(c === "no_browser") return "No browser found to open " + name + " sign-in.";
   if(c === "access_denied" || c === "cancelled" || c === "canceled" || c === "cancel")
-    return "Google sign-in was cancelled.";
+    return name + " sign-in was cancelled.";
   const d = String(desc || "").trim();
   if(d) return d.replace(/_/g, " ").slice(0, 180);
-  return "Google sign-in failed. Try again.";
+  return name + " sign-in failed. Try again.";
 }
 
 /* ---------- session ---------- */
@@ -207,6 +224,7 @@ function authForgetPending(){
   const token = authSession && authSession.accessToken;
   authSession = null;
   authPendingAccount = null;
+  authPendingProvider = "";
   if(token && authConfigured()){
     authApi("/auth/v1/logout", { method:"POST", headers:{ Authorization:"Bearer " + token } }).catch(()=>{});
   }
@@ -304,12 +322,25 @@ async function authUpdatePassword(newPw){
   return true;
 }
 
-/* ---------- Google OAuth 2.0 + PKCE (system browser / Custom Tabs) ---------- */
+/* ---------- OAuth 2.0 + PKCE (system browser / Custom Tabs) ---------- */
 function authBridge(){
   try{
     const b = window.FinPilotBridge;
-    return (b && typeof b.startGoogleAuth === "function") ? b : null;
+    if(!b) return null;
+    if(typeof b.startOAuth === "function") return b;
+    if(typeof b.startGoogleAuth === "function") return b;
+    return null;
   }catch(e){ return null; }
+}
+
+function authBridgeOpen(bridge, provider, url, redirectUri){
+  try{
+    if(typeof bridge.startOAuth === "function")
+      return !!bridge.startOAuth(provider, url, redirectUri);
+    if(provider === "google" && typeof bridge.startGoogleAuth === "function")
+      return !!bridge.startGoogleAuth(url, redirectUri);
+  }catch(e){}
+  return false;
 }
 
 function authB64Url(buf){
@@ -330,7 +361,7 @@ function authWebRedirectUri(){
 
 /* Ask the auth server first so a disabled provider gives a clear message
    instead of opening a raw JSON error page in the browser. */
-async function authGoogleEnabled(){
+async function authProviderEnabled(provider){
   const r = await authApi("/auth/v1/settings");
   if(!r.ok){
     if(r.status === 401 || r.status === 403)
@@ -338,42 +369,51 @@ async function authGoogleEnabled(){
     return true;
   }
   const ext = r.json && r.json.external;
-  if(ext && typeof ext.google === "boolean") return ext.google;
+  if(ext && typeof ext[provider] === "boolean") return ext[provider];
   return true;
 }
+async function authGoogleEnabled(){ return authProviderEnabled("google"); }
+async function authFacebookEnabled(){ return authProviderEnabled("facebook"); }
 
-async function authStartGoogle(context){
+async function authStartOAuth(provider, context){
+  const p = String(provider || "").toLowerCase();
+  if(p !== "google" && p !== "facebook") throw new Error("Unsupported sign-in provider.");
   if(!authConfigured()) throw new Error("not-configured");
+  const name = authOauthName(p);
   const c = (typeof crypto !== "undefined") ? crypto : null;
   if(!c || !c.subtle || typeof c.getRandomValues !== "function")
-    throw new Error("Google login needs a secure browser context.");
+    throw new Error(name + " login needs a secure browser context.");
   const bridge = authBridge();
+  if(bridge && typeof bridge.startOAuth !== "function" &&
+     !(p === "google" && typeof bridge.startGoogleAuth === "function"))
+    throw new Error("Update FinPilot to use " + name + " sign-in.");
   const redirectUri = bridge ? AUTH_REDIRECT_URI : authWebRedirectUri();
-  if(!redirectUri) throw new Error("Google login works in the Android app or on an https page.");
+  if(!redirectUri) throw new Error("Sign-in works in the Android app or on an https page.");
 
-  const enabled = await authGoogleEnabled();
+  const enabled = await authProviderEnabled(p);
   if(!enabled)
-    throw new Error("Google sign-in is not enabled on this auth server yet. In Supabase: Authentication → Providers → Google (or use email below).");
+    throw new Error(name + " sign-in is not enabled on this auth server yet. In Supabase: Authentication → Providers → " + name + " (or use email instead).");
 
   const verifier = authRandomUrl(48);
   const digest = await c.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = authB64Url(digest);
-  const authorizeUrl = authCfg.url + "/auth/v1/authorize?provider=google" +
+  const authorizeUrl = authCfg.url + "/auth/v1/authorize?provider=" + encodeURIComponent(p) +
     "&redirect_to=" + encodeURIComponent(redirectUri) +
     "&code_challenge=" + encodeURIComponent(challenge) +
     "&code_challenge_method=s256";
 
   const ctx = context === "welcome" ? "welcome" : "modal";
-  authPkce = { verifier, redirectUri, createdAt: Date.now(), context: ctx };
+  authPkce = { verifier, redirectUri, createdAt: Date.now(), context: ctx, provider: p };
   authPendingContext = ctx;
+  authPendingProvider = p;
 
   if(bridge){
-    let started = false;
-    try{ started = !!bridge.startGoogleAuth(authorizeUrl, redirectUri); }catch(e){}
+    const started = authBridgeOpen(bridge, p, authorizeUrl, redirectUri);
     if(!started){
       authPkce = null;
       authPendingContext = "";
-      throw new Error("Could not open the browser for Google sign-in.");
+      authPendingProvider = "";
+      throw new Error("Could not open the browser for " + name + " sign-in.");
     }
     return { pending:true };
   }
@@ -382,6 +422,8 @@ async function authStartGoogle(context){
   window.location.href = authorizeUrl;
   return { pending:true };
 }
+function authStartGoogle(context){ return authStartOAuth("google", context); }
+function authStartFacebook(context){ return authStartOAuth("facebook", context); }
 
 function authParseCallback(raw){
   const out = {};
@@ -433,17 +475,19 @@ function authCallbackResult(ctx, result){
 async function authHandleCallback(raw){
   const p = authParseCallback(raw);
   const ctx = authPendingContext || (authPkce && authPkce.context) || "modal";
+  const provider = authPendingProvider || (authPkce && authPkce.provider) || "google";
   const finish = (result)=>{
     authPendingContext = "";
+    authPendingProvider = "";
     authPkce = null;
     try{ sessionStorage.removeItem(AUTH_PKCE_TMP); }catch(e){}
     authCallbackResult(ctx, result);
     return !!(result && result.ok);
   };
   if(p.error || p.error_description || p.error_code){
-    return finish({ ok:false, error: authOauthErrorText(p.error_code || p.error, p.error_description) });
+    return finish({ ok:false, error: authOauthErrorText(p.error_code || p.error, p.error_description, provider) });
   }
-  if(!p.code) return finish({ ok:false, error:"Google sign-in was cancelled." });
+  if(!p.code) return finish({ ok:false, error: authOauthName(provider) + " sign-in was cancelled." });
 
   if(!authPkce){
     /* Browser fallback only: the page reloads during a full-page redirect. */
@@ -454,18 +498,20 @@ async function authHandleCallback(raw){
       }
     }catch(e){}
   }
-  if(!authPkce) return finish({ ok:false, error:"Sign-in expired — tap Continue with Google again." });
+  if(!authPkce)
+    return finish({ ok:false, error:"Sign-in expired — tap Continue with " + authOauthName(provider) + " again." });
 
   const verifier = authPkce.verifier;
+  const flowProvider = authPkce.provider || provider;
   authPkce = null;
   try{
     const r = await authApi("/auth/v1/token?grant_type=pkce", {
       method:"POST",
       body: JSON.stringify({ auth_code: p.code, code_verifier: verifier })
     });
-    if(!r.ok) throw new Error(authServerMsg(r) || "Google sign-in could not be completed.");
+    if(!r.ok) throw new Error(authServerMsg(r) || authOauthName(flowProvider) + " sign-in could not be completed.");
     if(!r.json || !r.json.access_token) throw new Error("The server returned no session.");
-    authAdopt(r.json, "google");
+    authAdopt(r.json, flowProvider);
     return finish({ ok:true, email: authSession.email });
   }catch(e){
     return finish({ ok:false, error: authErrorText(e) });
@@ -493,9 +539,9 @@ function renderAccountCard(){
   if(!t || !s || !b) return;
   const acc = state && state.account;
   if(acc && acc.email){
-    const google = acc.provider === "google";
+    const label = authProviderLabel(acc.provider);
     t.textContent = acc.email;
-    s.textContent = (google ? "Google account connected" : "Email account connected") + " — session inside the encrypted vault";
+    s.textContent = label + " account connected — session inside the encrypted vault";
     b.textContent = "Manage";
   }else{
     t.textContent = "Local only";
@@ -530,8 +576,8 @@ function authNote(msg){
 function setAuthBusy(b){
   authBusy = b;
   const go = $("authGo"), cfg = $("cfgSave"), out = $("authOut"), reset = $("authReset"),
-        verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle");
-  [go, cfg, out, reset, verify, pw, google].forEach(el=>{ if(el) el.disabled = b; });
+        verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle"), fb = $("authFacebook");
+  [go, cfg, out, reset, verify, pw, google, fb].forEach(el=>{ if(el) el.disabled = b; });
   if(go){
     if(!go.dataset.label) go.dataset.label = go.textContent;
     go.textContent = b ? "Working…" : go.dataset.label;
@@ -576,7 +622,7 @@ function paintAuth(view){
     }
     box.innerHTML =
       '<h3>Account sign-in ' + closeBtn + '</h3>' +
-      '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google OAuth or email/password) reaches the auth server.</p>' +
+      '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google/Facebook OAuth or email/password) reaches the auth server.</p>' +
       '<div class="priv-status' + (authConfigured() ? ' ok' : '') + '"><div class="priv-ico">' + (authConfigured() ? '🔐' : '📴') + '</div><div><div class="priv-s" style="margin:0">' + status + '</div></div></div>' +
       '<p class="lock-err" id="authErr" style="display:none"></p>' +
       body;
@@ -631,14 +677,14 @@ function paintAuth(view){
   }
 
   if(acc && acc.email){
-    const google = acc.provider === "google";
+    const providerLabel = authProviderLabel(acc.provider);
     const providers = Array.isArray(acc.providers) && acc.providers.length
       ? acc.providers : (acc.provider ? [acc.provider] : []);
     const hasPassword = !providers.length || providers.indexOf("email") >= 0;
     box.innerHTML =
       '<h3>FinPilot account ' + closeBtn + '</h3>' +
       '<div class="priv-status ok"><div class="priv-ico">✅</div><div><div class="priv-t">' + esc(acc.email) + '</div>' +
-      '<div class="priv-s">' + (google ? "Google account" : "Email account") + '. The refresh token is stored inside your encrypted vault. Signing out leaves your data untouched.</div></div></div>' +
+      '<div class="priv-s">' + esc(providerLabel) + ' account. The refresh token is stored inside your encrypted vault. Signing out leaves your data untouched.</div></div></div>' +
       '<p class="lock-err" id="authErr" style="display:none"></p>' +
       '<p class="auth-note" id="authNote" style="display:none"></p>' +
       '<button class="btn ghost" id="authVerify">Verify connection</button>' +
@@ -677,8 +723,9 @@ function paintAuth(view){
   const signup = authMode === "signup";
   box.innerHTML =
     '<h3>FinPilot account ' + closeBtn + '</h3>' +
-    '<p class="muted" style="line-height:1.5">Optional. Sign in with Google or email. Your transactions stay encrypted on this phone; only the sign-in exchange reaches the auth server.</p>' +
+    '<p class="muted" style="line-height:1.5">Optional. Sign in with Google, Facebook or email. Your transactions stay encrypted on this phone; only the sign-in exchange reaches the auth server.</p>' +
     '<button class="btn google" id="authGoogle" type="button">' + GOOGLE_ICON_SVG + '<span>Continue with Google</span></button>' +
+    '<button class="btn fb" id="authFacebook" type="button">' + FACEBOOK_ICON_SVG + '<span>Continue with Facebook</span></button>' +
     '<div class="auth-or"><span>or with email</span></div>' +
     '<div class="seg" id="authSeg">' +
       '<button data-m="signin" class="' + (signup ? '' : 'on') + '">Sign in</button>' +
@@ -697,18 +744,20 @@ function paintAuth(view){
     '<p class="muted" style="font-size:11px;line-height:1.55;margin-top:8px">Financial data is never sent to this server. Email confirmation may be required before the first sign-in.</p>';
 
   box.querySelectorAll("[data-close]").forEach(b=>b.onclick = ()=>$("authModal").remove());
-  $("authGoogle").onclick = async ()=>{
+  const modalOAuth = async (provider)=>{
     if(authBusy) return;
     setAuthBusy(true);
     suppressLockUntil = Date.now() + 600000;
     try{
-      await authStartGoogle("modal");
-      authNote("Opening Google sign-in… Finish in your browser, then come back.");
+      await authStartOAuth(provider, "modal");
+      authNote("Opening " + authOauthName(provider) + " sign-in… Finish in your browser, then come back.");
     }catch(e){
       setAuthBusy(false);
       authFail(authErrorText(e));
     }
   };
+  $("authGoogle").onclick = ()=>modalOAuth("google");
+  $("authFacebook").onclick = ()=>modalOAuth("facebook");
   $("authSeg").onclick = e=>{
     const b = e.target.closest("button[data-m]"); if(!b) return;
     const em = $("authEmail"); authDraftEmail = em ? em.value.trim() : authDraftEmail;

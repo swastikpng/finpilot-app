@@ -24,6 +24,7 @@ function hideLockOverlay(){
 
 /* ---------- welcome / login screen (shown only before a vault exists) ---------- */
 let welcomeBusy = false;
+let welcomeEmailMode = "signin";   /* signin | signup */
 
 function welcomeIsOpen(){
   const w = $("welcomeScreen");
@@ -37,24 +38,65 @@ function welcomeSetMsg(err, note){
 function welShow(id, on){
   const el = $(id); if(el) el.style.display = on ? "" : "none";
 }
-function welcomeSetBusy(b){
+function welcomeSetBusy(b, activeId){
   welcomeBusy = b;
-  ["welcomeGoogle","welcomeContinue","welcomeLocal","welcomeSwitch"].forEach(id=>{
+  ["welcomeGoogle","welcomeFacebook","welcomeEmailBtn","welcomeContinue","welcomeLocal","welcomeSwitch","welGo","welBack"].forEach(id=>{
     const el = $(id); if(el) el.disabled = b;
   });
+  const seg = $("welcomeSeg");
+  if(seg && seg.querySelectorAll){
+    seg.querySelectorAll("button").forEach(btn=>{ btn.disabled = b; });
+  }
+  const labels = { welcomeGoogle:"Opening Google…", welcomeFacebook:"Opening Facebook…" };
+  Object.keys(labels).forEach(id=>{
+    const el = $(id); if(!el) return;
+    if(!el.dataset.label) el.dataset.label = el.innerHTML;
+    el.innerHTML = (b && activeId === id) ? labels[id] : el.dataset.label;
+  });
+  const go = $("welGo");
+  if(go){
+    const label = welcomeEmailMode === "signup" ? "Create account" : "Sign in";
+    go.textContent = (b && activeId === "welGo") ? "Working…" : label;
+    go.dataset.label = label;
+  }
   const sp = $("welcomeSpinner"); if(sp) sp.style.display = b ? "block" : "none";
-  const g = $("welcomeGoogle");
-  if(g){
-    if(!g.dataset.label) g.dataset.label = g.innerHTML;
-    g.innerHTML = b ? "Opening Google…" : g.dataset.label;
+}
+function welcomeEmailModeSet(mode){
+  welcomeEmailMode = mode === "signup" ? "signup" : "signin";
+  const seg = $("welcomeSeg");
+  if(seg && seg.querySelectorAll){
+    seg.querySelectorAll("button[data-m]").forEach(b=>{
+      b.classList.toggle("on", b.dataset.m === welcomeEmailMode);
+    });
+  }
+  const wrap = $("welConfirmWrap");
+  if(wrap) wrap.style.display = welcomeEmailMode === "signup" ? "" : "none";
+  const pw = $("welPw");
+  if(pw) pw.setAttribute("autocomplete", welcomeEmailMode === "signup" ? "new-password" : "current-password");
+  const go = $("welGo");
+  if(go && !welcomeBusy){
+    go.textContent = welcomeEmailMode === "signup" ? "Create account" : "Sign in";
+    go.dataset.label = go.textContent;
   }
 }
-function resetWelcome(){
+function welcomeShowMain(){
   welShow("welcomeGoogle", true);
+  welShow("welcomeFacebook", true);
+  welShow("welcomeOr", true);
+  welShow("welcomeEmailBtn", true);
+  welShow("welcomeLocal", true);
+  welShow("welcomeEmailForm", false);
+  welShow("welcomeSigned", false);
   welShow("welcomeContinue", false);
   welShow("welcomeSwitch", false);
-  welShow("welcomeLocal", true);
-  welShow("welcomeSigned", false);
+}
+function welcomeEmailReset(){
+  ["welEmail","welPw","welPw2"].forEach(id=>{ const el = $(id); if(el) el.value = ""; });
+  welcomeEmailModeSet("signin");
+}
+function resetWelcome(){
+  welcomeEmailReset();
+  welcomeShowMain();
   const em = $("welcomeEmail"); if(em) em.textContent = "";
   welcomeSetMsg("", "");
   welcomeSetBusy(false);
@@ -76,18 +118,21 @@ function welcomeContinue(){
     : "Heads up: this browser cannot encrypt. You can still continue, but data stays readable on this device.";
   startSetup(warn);
 }
-async function welcomeGoogle(){
+async function welcomeOAuth(provider){
   if(welcomeBusy) return;
   welcomeSetMsg("", "");
-  welcomeSetBusy(true);
+  welcomeSetBusy(true, provider === "facebook" ? "welcomeFacebook" : "welcomeGoogle");
+  welcomeOAuthProvider = provider;
   try{
-    await authStartGoogle("welcome");
-    welcomeSetMsg("", "Opening Google sign-in… Finish in your browser, then come back.");
+    await authStartOAuth(provider, "welcome");
+    welcomeSetMsg("", "Opening " + authOauthName(provider) + " sign-in… Finish in your browser, then come back.");
   }catch(e){
     welcomeSetBusy(false);
     welcomeSetMsg(authErrorText(e), "");
   }
 }
+function welcomeGoogle(){ return welcomeOAuth("google"); }
+function welcomeFacebook(){ return welcomeOAuth("facebook"); }
 function welcomeAuthResult(result){
   welcomeSetBusy(false);
   if(!welcomeIsOpen()){
@@ -96,17 +141,94 @@ function welcomeAuthResult(result){
     return;
   }
   if(result && result.ok){
-    const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Google account";
+    const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Account";
     welShow("welcomeSigned", true);
     welShow("welcomeGoogle", false);
+    welShow("welcomeFacebook", false);
+    welShow("welcomeOr", false);
+    welShow("welcomeEmailBtn", false);
+    welShow("welcomeEmailForm", false);
     welShow("welcomeContinue", true);
     welShow("welcomeSwitch", true);
     welShow("welcomeLocal", false);
     welcomeSetMsg("", "");
     setTimeout(()=>{ const b = $("welcomeContinue"); if(b) b.focus(); }, 50);
   }else{
-    welcomeSetMsg((result && result.error) || "Google sign-in failed.", "");
-    welShow("welcomeGoogle", true);
+    welcomeSetMsg((result && result.error) || "Sign-in failed.", "");
+    if(!welcomeEmailOpen()) welcomeShowMain();
+  }
+}
+
+/* welcome screen email sign-in / create account */
+function welcomeEmailOpen(){
+  const f = $("welcomeEmailForm");
+  return !!(f && f.style.display !== "none");
+}
+function welcomeOpenEmail(){
+  if(welcomeBusy) return;
+  welcomeSetMsg("", "");
+  welShow("welcomeGoogle", false);
+  welShow("welcomeFacebook", false);
+  welShow("welcomeOr", false);
+  welShow("welcomeEmailBtn", false);
+  welShow("welcomeLocal", false);
+  welShow("welcomeContinue", false);
+  welShow("welcomeSwitch", false);
+  welShow("welcomeSigned", false);
+  welShow("welcomeEmailForm", true);
+  welcomeEmailModeSet("signin");
+  const em = $("welEmail"); if(em && em.focus) em.focus();
+}
+function welcomeCloseEmail(){
+  if(welcomeBusy) return;
+  welcomeSetMsg("", "");
+  welcomeEmailReset();
+  welcomeShowMain();
+  const b = $("welcomeEmailBtn"); if(b && b.focus) b.focus();
+}
+function welcomeEmailSeg(e){
+  const b = e.target && e.target.closest ? e.target.closest("button[data-m]") : null;
+  if(!b) return;
+  welcomeSetMsg("", "");
+  welcomeEmailModeSet(b.dataset.m);
+}
+async function welcomeEmailSubmit(){
+  if(welcomeBusy) return;
+  const emEl = $("welEmail"), pwEl = $("welPw");
+  if(!emEl || !pwEl) return;
+  const email = String(emEl.value || "").trim();
+  const pw = String(pwEl.value || "");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254)
+    return welcomeSetMsg("Enter a valid email address.", "");
+  if(pw.length < 8 || pw.length > 72)
+    return welcomeSetMsg("Password must be 8–72 characters.", "");
+  const signup = welcomeEmailMode === "signup";
+  if(signup){
+    const pw2 = $("welPw2") ? String($("welPw2").value || "") : "";
+    if(pw !== pw2) return welcomeSetMsg("Passwords do not match.", "");
+  }
+  welcomeSetMsg("", "");
+  welcomeSetBusy(true, "welGo");
+  try{
+    if(signup){
+      const r = await authSignUp(email, pw);
+      if(r.signedIn){
+        welcomeSetBusy(false);
+        welcomeAuthResult({ ok:true, email: email });
+        return;
+      }
+      welcomeSetBusy(false);
+      welcomeEmailModeSet("signin");
+      ["welPw","welPw2"].forEach(id=>{ const el = $(id); if(el) el.value = ""; });
+      welcomeSetMsg("", "Account created. Confirm " + email + " from your inbox, then sign in.");
+    }else{
+      const r = await authSignIn(email, pw);
+      welcomeSetBusy(false);
+      welcomeAuthResult({ ok:true, email: r.email || email });
+    }
+  }catch(e){
+    welcomeSetBusy(false);
+    welcomeSetMsg(authErrorText(e), "");
   }
 }
 function setLockError(msg){
@@ -245,7 +367,7 @@ async function useDemoPin(){
 /* ---------- session ---------- */
 async function enterApp(){
   normalizeState();
-  /* Browser fallback: a Google callback that arrived while the vault was locked. */
+  /* Browser fallback: an OAuth callback that arrived while the vault was locked. */
   if(authAttachPending()) save();
   state.settings.dark = !!prefs.dark;
   state.settings.accent = prefs.accent;
@@ -479,7 +601,7 @@ function renderPrivacyPage(){
       '<div class="priv-list">' +
         '<div>PIN on device<b>' + (plain ? 'Yes (screen lock only)' : 'No — only a random salt') + '</b></div>' +
         '<div>PIN length<b>' + ((meta && meta.pinLen === 6) ? '6 digits' : '4 digits (6 is stronger)') + '</b></div>' +
-        '<div>Data sent to a server<b>Google OAuth or email + password only (optional)</b></div>' +
+        '<div>Data sent to a server<b>Google/Facebook OAuth or email + password only (optional)</b></div>' +
         '<div>Analytics or trackers<b>None</b></div>' +
         '<div>Internet needed<b>Only if you sign in</b></div>' +
         '<div>Lock after wrong PINs<b>Yes — 5 tries, then cooldown</b></div>' +
@@ -527,6 +649,13 @@ function wireAll(){
     const b = e.target.closest("button[data-rec-id]"); if(b) deleteRecurring(b.dataset.recId);
   });
   $("welcomeGoogle").addEventListener("click", welcomeGoogle);
+  $("welcomeFacebook").addEventListener("click", welcomeFacebook);
+  $("welcomeEmailBtn").addEventListener("click", welcomeOpenEmail);
+  $("welBack").addEventListener("click", welcomeCloseEmail);
+  $("welGo").addEventListener("click", welcomeEmailSubmit);
+  $("welcomeSeg").addEventListener("click", welcomeEmailSeg);
+  $("welPw").addEventListener("keydown", e=>{ if(e.key === "Enter") welcomeEmailSubmit(); });
+  $("welPw2").addEventListener("keydown", e=>{ if(e.key === "Enter") welcomeEmailSubmit(); });
   $("welcomeContinue").addEventListener("click", welcomeContinue);
   $("welcomeLocal").addEventListener("click", welcomeContinue);
   $("welcomeSwitch").addEventListener("click", ()=>{

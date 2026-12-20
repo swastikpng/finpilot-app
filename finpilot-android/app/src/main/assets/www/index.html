@@ -350,13 +350,13 @@
         <h3>What FinPilot does with your data</h3>
         <div class="priv-list">
           <div>Stored on this device only<b>Yes</b></div>
-          <div>Cloud sync or account<b>Optional Google/email sign-in only</b></div>
+          <div>Cloud sync or account<b>Optional Google/Facebook/email sign-in only</b></div>
           <div>Network requests by default<b>Zero</b></div>
           <div>Analytics or trackers in the app<b>None</b></div>
           <div>Receipt photos<b>Optional, resized, no EXIF</b></div>
         </div>
         <p class="muted" style="margin-top:10px;line-height:1.55">Honest limits: if the phone is rooted or spyware has full access, no local app can protect the data. The PIN, auto-lock and encryption cover the realistic cases — a lost phone, a curious friend, a leaked backup file.</p>
-        <p class="muted" style="margin-top:8px;line-height:1.55">Account sign-in (Google or email) is optional: it talks only to the auth server FinPilot uses (or one you point it at). Google sign-in happens in your browser and only shares your name/email with the auth server to confirm who you are; email sign-in exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn sign-in off in Account settings.</p>
+        <p class="muted" style="margin-top:8px;line-height:1.55">Account sign-in (Google, Facebook or email) is optional: it talks only to the auth server FinPilot uses (or one you point it at). Google/Facebook sign-in happens in your browser and shares only your name/email with the auth server to confirm who you are; email sign-in exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn sign-in off in Account settings.</p>
         <p class="muted" style="margin-top:8px;line-height:1.55">Android ads: the Play build shows Google AdMob ads. AdMob may collect device identifiers, but your transactions, notes, balances and receipt photos are never sent to it. Prefer no ads? Use the private build or the in-app purchase once it exists.</p>
       </div>
 
@@ -375,7 +375,7 @@
           <div><div class="t" id="accountTitle">Local only</div><div class="s" id="accountSub">No account. Everything stays on this phone.</div></div>
           <button class="btn ghost sm" style="width:auto;padding:8px 14px" id="accountBtn" onclick="openAuth()">Sign in</button>
         </div>
-        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional Google or email account. Financial data is never uploaded — only the sign-in exchange reaches the auth server.</p>
+        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional Google, Facebook or email account. Financial data is never uploaded — only the sign-in exchange reaches the auth server.</p>
       </div>
       <div class="card">
         <h3>Recurring bills</h3>
@@ -486,6 +486,25 @@
       </div>
     </div>
     <button class="btn google" id="welcomeGoogle" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+    <button class="btn fb" id="welcomeFacebook" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.6 22v-7.1h2.4l.4-2.8h-2.8V10c0-.8.2-1.4 1.4-1.4h1.5V6.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2V15h2.4v7z"/></svg><span>Continue with Facebook</span></button>
+    <div class="auth-or" id="welcomeOr"><span>or with email</span></div>
+    <button class="btn ghost" id="welcomeEmailBtn" type="button">Continue with email</button>
+    <div class="welcome-email" id="welcomeEmailForm" style="display:none">
+      <div class="seg" id="welcomeSeg">
+        <button type="button" data-m="signin" class="on">Sign in</button>
+        <button type="button" data-m="signup">Create account</button>
+      </div>
+      <label for="welEmail">Email</label>
+      <input id="welEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" />
+      <label for="welPw">Password</label>
+      <input id="welPw" type="password" autocomplete="current-password" placeholder="8+ characters" />
+      <div id="welConfirmWrap" style="display:none">
+        <label for="welPw2">Confirm password</label>
+        <input id="welPw2" type="password" autocomplete="new-password" />
+      </div>
+      <button class="btn" id="welGo" type="button">Sign in</button>
+      <button class="btn ghost" id="welBack" type="button">Back</button>
+    </div>
     <button class="btn" id="welcomeContinue" type="button" style="display:none">Continue</button>
     <button class="btn ghost" id="welcomeLocal" type="button">Use without account</button>
     <button class="btn ghost" id="welcomeSwitch" type="button" style="display:none">Use a different account</button>
