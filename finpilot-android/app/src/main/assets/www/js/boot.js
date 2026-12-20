@@ -17,8 +17,97 @@ function showLockOverlay(){
 }
 function hideLockOverlay(){
   const l = $("lockScreen"); if(l) l.classList.remove("open");
+  const w = $("welcomeScreen"); if(w) w.classList.remove("open");
   const a = $("appRoot"); if(a) a.style.display = "";
   const m = $("mainContent"); if(m && m.focus){ try{ m.focus(); }catch(e){} }
+}
+
+/* ---------- welcome / login screen (shown only before a vault exists) ---------- */
+let welcomeBusy = false;
+
+function welcomeIsOpen(){
+  const w = $("welcomeScreen");
+  return !!(w && w.classList.contains("open"));
+}
+function welcomeSetMsg(err, note){
+  const e = $("welcomeErr"), n = $("welcomeNote");
+  if(e){ e.textContent = err || ""; e.style.display = err ? "block" : "none"; }
+  if(n){ n.textContent = note || ""; n.style.display = note ? "block" : "none"; }
+}
+function welShow(id, on){
+  const el = $(id); if(el) el.style.display = on ? "" : "none";
+}
+function welcomeSetBusy(b){
+  welcomeBusy = b;
+  ["welcomeGoogle","welcomeContinue","welcomeLocal","welcomeSwitch"].forEach(id=>{
+    const el = $(id); if(el) el.disabled = b;
+  });
+  const sp = $("welcomeSpinner"); if(sp) sp.style.display = b ? "block" : "none";
+  const g = $("welcomeGoogle");
+  if(g){
+    if(!g.dataset.label) g.dataset.label = g.innerHTML;
+    g.innerHTML = b ? "Opening Google…" : g.dataset.label;
+  }
+}
+function resetWelcome(){
+  welShow("welcomeGoogle", true);
+  welShow("welcomeContinue", false);
+  welShow("welcomeSwitch", false);
+  welShow("welcomeLocal", true);
+  welShow("welcomeSigned", false);
+  const em = $("welcomeEmail"); if(em) em.textContent = "";
+  welcomeSetMsg("", "");
+  welcomeSetBusy(false);
+}
+function showWelcome(){
+  const w = $("welcomeScreen"); if(!w) return;
+  resetWelcome();
+  w.classList.add("open");
+  const a = $("appRoot"); if(a) a.style.display = "none";
+  setTimeout(()=>{ const b = $("welcomeGoogle"); if(b) b.focus(); }, 60);
+}
+function closeWelcome(){
+  const w = $("welcomeScreen"); if(w) w.classList.remove("open");
+}
+function welcomeContinue(){
+  if(welcomeBusy) return;
+  closeWelcome();
+  const warn = cryptoAvailable() ? ""
+    : "Heads up: this browser cannot encrypt. You can still continue, but data stays readable on this device.";
+  startSetup(warn);
+}
+async function welcomeGoogle(){
+  if(welcomeBusy) return;
+  welcomeSetMsg("", "");
+  welcomeSetBusy(true);
+  try{
+    await authStartGoogle("welcome");
+    welcomeSetMsg("", "Opening Google sign-in… Finish in your browser, then come back.");
+  }catch(e){
+    welcomeSetBusy(false);
+    welcomeSetMsg(authErrorText(e), "");
+  }
+}
+function welcomeAuthResult(result){
+  welcomeSetBusy(false);
+  if(!welcomeIsOpen()){
+    if(result && result.ok){ renderAccountCard(); toast("Signed in as " + result.email); }
+    else if(result && result.error) toast(result.error);
+    return;
+  }
+  if(result && result.ok){
+    const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Google account";
+    welShow("welcomeSigned", true);
+    welShow("welcomeGoogle", false);
+    welShow("welcomeContinue", true);
+    welShow("welcomeSwitch", true);
+    welShow("welcomeLocal", false);
+    welcomeSetMsg("", "");
+    setTimeout(()=>{ const b = $("welcomeContinue"); if(b) b.focus(); }, 50);
+  }else{
+    welcomeSetMsg((result && result.error) || "Google sign-in failed.", "");
+    welShow("welcomeGoogle", true);
+  }
 }
 function setLockError(msg){
   const e = $("lockErr"); if(!e) return;
@@ -129,10 +218,14 @@ function buildInitialJson(){
     if(!raw) continue;
     try{
       const o = JSON.parse(raw);
-      if(o && Array.isArray(o.txns)) return JSON.stringify(sanitizeState(o));
+      if(o && Array.isArray(o.txns)){
+        state = sanitizeState(o);
+        authAttachPending();
+        return JSON.stringify(state);
+      }
     }catch(e){}
   }
-  state = seed(); normalizeState();
+  state = seed(); normalizeState(); authAttachPending();
   return JSON.stringify(state);
 }
 
@@ -152,6 +245,8 @@ async function useDemoPin(){
 /* ---------- session ---------- */
 async function enterApp(){
   normalizeState();
+  /* Browser fallback: a Google callback that arrived while the vault was locked. */
+  if(authAttachPending()) save();
   state.settings.dark = !!prefs.dark;
   state.settings.accent = prefs.accent;
   state.settings.currency = prefs.currency;
@@ -384,7 +479,7 @@ function renderPrivacyPage(){
       '<div class="priv-list">' +
         '<div>PIN on device<b>' + (plain ? 'Yes (screen lock only)' : 'No — only a random salt') + '</b></div>' +
         '<div>PIN length<b>' + ((meta && meta.pinLen === 6) ? '6 digits' : '4 digits (6 is stronger)') + '</b></div>' +
-        '<div>Data sent to a server<b>Email + password only (optional)</b></div>' +
+        '<div>Data sent to a server<b>Google OAuth or email + password only (optional)</b></div>' +
         '<div>Analytics or trackers<b>None</b></div>' +
         '<div>Internet needed<b>Only if you sign in</b></div>' +
         '<div>Lock after wrong PINs<b>Yes — 5 tries, then cooldown</b></div>' +
@@ -430,6 +525,14 @@ function wireAll(){
   });
   $("recurringList").addEventListener("click", e=>{
     const b = e.target.closest("button[data-rec-id]"); if(b) deleteRecurring(b.dataset.recId);
+  });
+  $("welcomeGoogle").addEventListener("click", welcomeGoogle);
+  $("welcomeContinue").addEventListener("click", welcomeContinue);
+  $("welcomeLocal").addEventListener("click", welcomeContinue);
+  $("welcomeSwitch").addEventListener("click", ()=>{
+    if(welcomeBusy) return;
+    authForgetPending();
+    resetWelcome();
   });
   $("fabAdd").addEventListener("click", openAdd);
   $("addModal").addEventListener("click", e=>{ if(e.target.id === "addModal") closeModal(); });
@@ -510,13 +613,9 @@ function boot(){
     const c = $("adPrivacyCard"); if(c) c.style.display = "";
   }
 
-  if(!cryptoAvailable()){
-    startSetup("Heads up: this browser cannot encrypt. You can still continue, but data stays readable on this device.");
-    $("lockDemo").style.display = "inline-block";
-    return;
-  }
-  if(hasVault()) startUnlock("Unlock FinPilot");
-  else startSetup();
+  if(hasVault()){ startUnlock("Unlock FinPilot"); }
+  else { showWelcome(); }
+  authResumeFromLocation();
 }
 
 function buildKeypad(){

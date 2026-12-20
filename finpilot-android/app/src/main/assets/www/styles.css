@@ -192,6 +192,15 @@ body.dark .priv-s{color:#cbd5e1}
 .lock .hint{display:none}
 .auth-note{color:#047857;font-size:12px;font-weight:700;line-height:1.45;margin-top:10px;display:none}
 body.dark .auth-note{color:#34d399}
+.btn.google{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#1f2937;border:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.btn.google:active{background:#f3f4f6}
+.btn.google svg{flex:0 0 auto}
+.auth-or{display:flex;align-items:center;gap:10px;margin:12px 0 2px;color:var(--muted);font-size:12px;font-weight:700}
+.auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border)}
+.welcome .welcome-card{width:100%;max-width:330px;margin-top:16px}
+.welcome .btn{display:flex;align-items:center;justify-content:center;gap:9px}
+.welcome .welcome-foot{font-size:11.5px;line-height:1.55;max-width:320px;text-align:center;margin-top:16px}
+.welcome .priv-status{text-align:left}
 
 /* ---------- v1.1.0 accessibility & platform polish ---------- */
 :root{color-scheme:light}

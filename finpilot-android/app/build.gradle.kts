@@ -36,8 +36,8 @@ android {
         applicationId = "com.finpilot.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.3.0"
     }
 
     buildFeatures {
@@ -103,6 +103,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.activity:activity-ktx:1.9.2")
+    /* Chrome Custom Tabs for Google OAuth (system browser, never in the WebView). */
+    implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("androidx.profileinstaller:profileinstaller:1.3.1")
     implementation("androidx.core:core-splashscreen:1.0.1")

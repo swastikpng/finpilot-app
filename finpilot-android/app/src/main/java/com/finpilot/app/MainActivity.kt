@@ -2,6 +2,7 @@ package com.finpilot.app
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
@@ -24,6 +25,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -39,6 +41,7 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import org.json.JSONObject
 import java.io.OutputStream
 
 /**
@@ -65,6 +68,8 @@ class MainActivity : AppCompatActivity() {
     private var pendingExportBytes: ByteArray? = null
     private var rendererRecovered = false
     private var adsInitialised = false
+    private var pageReady = false
+    private var pendingAuthCallback: String? = null
 
     private val createDocument =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
@@ -106,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         webView = findViewById(R.id.webView)
         adContainer = findViewById(R.id.adContainer)
         rendererRecovered = savedInstanceState?.getBoolean(KEY_RENDERER_RECOVERED) ?: false
+        captureAuthRedirect(intent)
 
         applyWindowInsets()
         setupWebView()
@@ -201,7 +207,15 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest
             ): Boolean {
                 // The app is a single local document; never follow external links.
+                // Google sign-in opens in a Custom Tab through Bridge.startGoogleAuth.
                 return true
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                if (url != null && url.startsWith(APP_URL)) {
+                    pageReady = true
+                    flushPendingAuthCallback()
+                }
             }
 
             override fun onRenderProcessGone(
@@ -220,7 +234,51 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+        webView.loadUrl(APP_URL)
+    }
+
+    /* ------------------------------------------------------- Google sign-in */
+
+    /**
+     * OAuth redirects return as finpilot://auth-callback?code=...
+     * Only that exact scheme + host is accepted; the PKCE verifier that can
+     * redeem the code never leaves the web app's memory.
+     */
+    private fun captureAuthRedirect(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (intent.action != Intent.ACTION_VIEW) return
+        if (AUTH_SCHEME.equals(data.scheme, ignoreCase = true) &&
+            AUTH_HOST.equals(data.host, ignoreCase = true)
+        ) {
+            pendingAuthCallback = data.toString()
+        }
+    }
+
+    private fun flushPendingAuthCallback() {
+        val url = pendingAuthCallback ?: return
+        if (!pageReady || isFinishing || isDestroyed) return
+        pendingAuthCallback = null
+        val js = "window.finpilotAuthCallback && window.finpilotAuthCallback(" +
+            JSONObject.quote(url) + ");"
+        webView.evaluateJavascript(js, null)
+    }
+
+    private fun deliverAuthError(code: String) {
+        val url = "$AUTH_REDIRECT_URI?error=$code"
+        if (!pageReady || isDestroyed) {
+            pendingAuthCallback = url
+            return
+        }
+        val js = "window.finpilotAuthCallback && window.finpilotAuthCallback(" +
+            JSONObject.quote(url) + ");"
+        webView.evaluateJavascript(js, null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureAuthRedirect(intent)
+        flushPendingAuthCallback()
     }
 
     /* ---------------------------------------------------------------- ads */
@@ -323,7 +381,7 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    /** The only JS-callable surface. File name is sanitised, payload capped. */
+    /** Narrow JS-callable surface: file export, system-bar theme, ad privacy, Google OAuth. */
     inner class Bridge {
         @JavascriptInterface
         fun saveFile(name: String, mime: String, base64: String): Boolean {
@@ -341,6 +399,43 @@ class MainActivity : AppCompatActivity() {
                     createDocument.launch(safeName)
                 } catch (_: Exception) {
                     pendingExportBytes = null
+                }
+            }
+            return true
+        }
+
+        /**
+         * Opens Supabase's Google authorize URL in a Chrome Custom Tab.
+         * Google blocks OAuth inside embedded WebViews, and this WebView never
+         * navigates away from the local app. The result comes back through the
+         * finpilot://auth-callback deep link and window.finpilotAuthCallback.
+         */
+        @JavascriptInterface
+        fun startGoogleAuth(url: String, redirectUri: String): Boolean {
+            if (redirectUri != AUTH_REDIRECT_URI || url.length > 4096) return false
+            val uri = try {
+                Uri.parse(url)
+            } catch (_: Exception) {
+                return false
+            }
+            if (!"https".equals(uri.scheme, ignoreCase = true) || uri.host.isNullOrEmpty()) {
+                return false
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                try {
+                    val intent = CustomTabsIntent.Builder()
+                        .setShowTitle(true)
+                        .build()
+                        .intent
+                    intent.data = uri
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    } catch (_: Exception) {
+                        deliverAuthError("no_browser")
+                    }
                 }
             }
             return true
@@ -384,6 +479,10 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "FinPilotAds"
         private const val KEY_RENDERER_RECOVERED = "renderer_recovered"
+        private const val APP_URL = "https://appassets.androidplatform.net/assets/www/index.html"
+        private const val AUTH_SCHEME = "finpilot"
+        private const val AUTH_HOST = "auth-callback"
+        private const val AUTH_REDIRECT_URI = "finpilot://auth-callback"
     }
 
     override fun onDestroy() {

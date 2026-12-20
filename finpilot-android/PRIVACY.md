@@ -1,6 +1,6 @@
 # FinPilot — Privacy Policy (draft)
 
-_Last updated: 16 December 2026_
+_Last updated: 20 December 2026_
 
 FinPilot is a personal finance app that works without an account and without a
 server. This policy explains exactly what stays on your phone and what does not.
@@ -19,26 +19,35 @@ metadata (EXIF/GPS) are removed in the process.
 ## What FinPilot sends
 
 **Your financial data never leaves the device.** The app does not sync, does not
-use analytics, and does not contact any server unless you choose to create an
-email account. There are no third-party scripts, fonts or trackers in the web
-app. The Android ads build separately loads ads from Google (see *Ads* below);
-that request contains no financial data.
+use analytics, and does not contact any server unless you choose to sign in
+with Google or create an email account. There are no third-party scripts, fonts
+or trackers in the web app. The Android ads build separately loads ads from
+Google (see *Ads* below); that request contains no financial data.
 
-## Optional email account
+## Optional Google or email account
 
-You can sign in with an email address and password. Authentication is handled by
-a Supabase project operated for FinPilot (you may also point the app at your own
-project). The auth server receives: your email address, your password at
-sign-up/sign-in (stored by Supabase as a hash), a new password if you use
-"Change password", and normal request metadata such as IP address and time. It
-**never** receives your transactions, balances, budgets, notes or photos. The
-session refresh token is stored inside your encrypted vault, and backups exclude
-it. Signing out removes it from the device.
+Sign-in is optional. You can continue with Google (OAuth in your device
+browser), or sign in with an email address and password. Authentication is
+handled by a Supabase project operated for FinPilot (you may also point the app
+at your own project).
 
-The operator of the auth server can see the email addresses of accounts created
-against it. Email login is optional: you can turn it off in **Account → Server
-settings**, and the app then makes no network requests. You can delete your
-account by contacting the support address below.
+- **Google sign-in:** Google receives the OAuth request and, after consent,
+  shares your basic Google profile (name, email address, profile picture URL)
+  with Supabase to create or access your account. Google's own privacy policy
+  applies to Google's processing.
+- **Email sign-in:** the auth server receives your email address, your password
+  at sign-up/sign-in (stored by Supabase as a hash), a new password if you use
+  "Change password", and normal request metadata such as IP address and time.
+- In both cases the auth server also receives normal request metadata (IP
+  address, time). It **never** receives your transactions, balances, budgets,
+  notes or photos. The session refresh token is stored inside your encrypted
+  vault, and backups exclude it. Signing out removes it from the device.
+
+The operator of the auth server can see the email addresses (and basic Google
+profile) of accounts created against it. Sign-in is optional: you can use the
+app without any account, or turn it off in **Account → Server settings**, and
+the app then makes no sign-in requests. You can delete your account by
+contacting the support address below.
 
 ## Backups and exports
 
@@ -68,20 +77,22 @@ declares no network permission and no data leaves the device at all.
 - **We do not sell data.** There is no analytics or crash-reporting SDK.
 - Google (AdMob/UMP) processes ad data under its own policy; consent choices are
   stored by the UMP SDK on the device.
-- Supabase processes email/password data for account authentication, retaining
-  the account until it is deleted.
+- Google (Google Identity/OAuth) processes the Google sign-in request under its
+  own policy when you choose to continue with Google.
+- Supabase processes Google profile / email data for account authentication,
+  retaining the account until it is deleted.
 - Financial data has no server-side copy, so there is no retention period — it
   lives on your device until you erase it.
 
 ## Your choices and rights
 
-- Turn email login off at any time in **Account → Server settings**; the app
-  then makes no network requests.
+- Turn account sign-in off at any time in **Account → Server settings**; the app
+  then makes no sign-in requests.
 - Change ad consent via the consent form (where applicable) or by clearing app
   data.
 - Erase all local data with **Privacy → Erase everything**, or uninstall the app.
-- Request deletion of your email account by contacting support; the account
-  record is removed from the auth project.
+- Request deletion of your Google/email account by contacting support; the
+  account record is removed from the auth project.
 ## Data deletion
 
 You can erase everything at any time from **Privacy → Erase everything**. That
