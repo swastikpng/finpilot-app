@@ -204,9 +204,6 @@ body.dark .auth-note{color:#34d399}
 .btn.google{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#1f2937;border:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .btn.google:active{background:#f3f4f6}
 .btn.google svg{flex:0 0 auto}
-.btn.fb{display:flex;align-items:center;justify-content:center;gap:9px;background:#1877f2;color:#fff;border:1px solid #1877f2}
-.btn.fb:active{background:#166fe5}
-.btn.fb svg{flex:0 0 auto}
 .auth-or{display:flex;align-items:center;gap:10px;margin:12px 0 2px;color:var(--muted);font-size:12px;font-weight:700}
 .auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border)}
 .welcome{justify-content:flex-start;overflow-y:auto}
@@ -597,13 +594,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
         <h3>What FinPilot does with your data</h3>
         <div class="priv-list">
           <div>Stored on this device only<b>Yes</b></div>
-          <div>Cloud sync or account<b>Optional Google/Facebook/email sign-in only</b></div>
+          <div>Cloud sync or account<b>Optional Google/email sign-in only</b></div>
           <div>Network requests by default<b>Zero</b></div>
           <div>Analytics or trackers in the app<b>None</b></div>
           <div>Receipt photos<b>Optional, resized, no EXIF</b></div>
         </div>
         <p class="muted" style="margin-top:10px;line-height:1.55">Honest limits: if the phone is rooted or spyware has full access, no local app can protect the data. The PIN, auto-lock and encryption cover the realistic cases — a lost phone, a curious friend, a leaked backup file.</p>
-        <p class="muted" style="margin-top:8px;line-height:1.55">Account sign-in (Google, Facebook or email) is optional: it talks only to the auth server FinPilot uses (or one you point it at). Google/Facebook sign-in happens in your browser and shares only your name/email with the auth server to confirm who you are; email sign-in exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn sign-in off in Account settings.</p>
+        <p class="muted" style="margin-top:8px;line-height:1.55">Account sign-in (Google or email) is optional: it talks only to FinPilot's built-in auth server. Google sign-in happens in your browser and shares only your name/email with the auth server to confirm who you are; email sign-in exchanges only email/password. Transactions, balances and photos are never uploaded. You can turn sign-in off in Account settings.</p>
         <p class="muted" style="margin-top:8px;line-height:1.55">Android ads: the Play build shows Google AdMob ads. AdMob may collect device identifiers, but your transactions, notes, balances and receipt photos are never sent to it. Prefer no ads? Use the private build or the in-app purchase once it exists.</p>
       </div>
 
@@ -622,7 +619,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
           <div><div class="t" id="accountTitle">Local only</div><div class="s" id="accountSub">No account. Everything stays on this phone.</div></div>
           <button class="btn ghost sm" style="width:auto;padding:8px 14px" id="accountBtn" onclick="openAuth()">Sign in</button>
         </div>
-        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional Google, Facebook or email account. Financial data is never uploaded — only the sign-in exchange reaches the auth server.</p>
+        <p class="muted" style="font-size:11.5px;line-height:1.5">Optional Google or email account. Financial data is never uploaded — only the sign-in exchange reaches the auth server.</p>
       </div>
       <div class="card">
         <h3>Recurring bills</h3>
@@ -733,7 +730,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var
       </div>
     </div>
     <button class="btn google" id="welcomeGoogle" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
-    <button class="btn fb" id="welcomeFacebook" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.6 22v-7.1h2.4l.4-2.8h-2.8V10c0-.8.2-1.4 1.4-1.4h1.5V6.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2V15h2.4v7z"/></svg><span>Continue with Facebook</span></button>
     <div class="auth-or" id="welcomeOr"><span>or with email</span></div>
     <button class="btn ghost" id="welcomeEmailBtn" type="button">Continue with email</button>
     <div class="welcome-email" id="welcomeEmailForm" style="display:none">
@@ -3024,11 +3020,11 @@ function wipeEverything(){
 
 </script>
 <script>
-/* ================= optional account: Google + Facebook + email (Supabase Auth) =================
+/* ================= optional account: Google + email (Supabase Auth) =================
    Rules that keep the privacy promise intact:
    1. Sign-in never runs by itself: no request until the user taps a button.
       Turning it off restores a strictly zero-network app.
-   2. Google + Facebook use OAuth 2.0 Authorization Code + PKCE in the system
+   2. Google uses OAuth 2.0 Authorization Code + PKCE in the system
       browser (Chrome Custom Tabs on Android). No client secret, no login inside
       the WebView, and the PKCE verifier stays in memory (browser fallback: the
       tab's sessionStorage only). Only the auth code exchange reaches Supabase.
@@ -3060,12 +3056,6 @@ const GOOGLE_ICON_SVG =
     '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
   '</svg>';
 
-const FACEBOOK_ICON_SVG =
-  '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" focusable="false">' +
-    '<circle cx="12" cy="12" r="12" fill="#1877F2"/>' +
-    '<path fill="#fff" d="M13.6 22v-7.1h2.4l.4-2.8h-2.8V10c0-.8.2-1.4 1.4-1.4h1.5V6.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2V15h2.4v7z"/>' +
-  '</svg>';
-
 let authCfg = null;
 let authOff = false;         /* user explicitly chose local-only */
 let authSession = null;      /* access token, memory only */
@@ -3076,7 +3066,7 @@ let authBusy = false;
 let authPkce = null;         /* active OAuth PKCE flow, never persisted in the Android app */
 let authPendingAccount = null; /* account signed in before the vault exists */
 let authPendingContext = ""; /* welcome | modal */
-let authPendingProvider = ""; /* google | facebook while the browser is open */
+let authPendingProvider = ""; /* google while the browser is open */
 
 /* ---------- config ---------- */
 function authLoad(){
@@ -3144,17 +3134,14 @@ function authErrorText(e){
   if(e.name === "AbortError") return "The server did not answer. Check your connection.";
   if(e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(String(e.message || "")))
     return "No connection. Sign-in needs internet.";
-  if(e.message === "not-configured") return "Add your auth server first.";
+  if(e.message === "not-configured") return "Account sign-in is off.";
   return String(e.message || "Something went wrong.").slice(0, 180);
 }
-function authOauthName(provider){
-  return String(provider || "").toLowerCase() === "facebook" ? "Facebook" : "Google";
+function authOauthName(){
+  return "Google";
 }
 function authProviderLabel(provider){
-  const p = String(provider || "").toLowerCase();
-  if(p === "google") return "Google";
-  if(p === "facebook") return "Facebook";
-  return "Email";
+  return String(provider || "").toLowerCase() === "google" ? "Google" : "Email";
 }
 function authOauthErrorText(code, desc, provider){
   const name = authOauthName(provider);
@@ -3381,11 +3368,10 @@ async function authProviderEnabled(provider){
   return true;
 }
 async function authGoogleEnabled(){ return authProviderEnabled("google"); }
-async function authFacebookEnabled(){ return authProviderEnabled("facebook"); }
 
 async function authStartOAuth(provider, context){
   const p = String(provider || "").toLowerCase();
-  if(p !== "google" && p !== "facebook") throw new Error("Unsupported sign-in provider.");
+  if(p !== "google") throw new Error("Unsupported sign-in provider.");
   if(!authConfigured()) throw new Error("not-configured");
   const name = authOauthName(p);
   const c = (typeof crypto !== "undefined") ? crypto : null;
@@ -3393,7 +3379,7 @@ async function authStartOAuth(provider, context){
     throw new Error(name + " login needs a secure browser context.");
   const bridge = authBridge();
   if(bridge && typeof bridge.startOAuth !== "function" &&
-     !(p === "google" && typeof bridge.startGoogleAuth === "function"))
+     typeof bridge.startGoogleAuth !== "function")
     throw new Error("Update FinPilot to use " + name + " sign-in.");
   const redirectUri = bridge ? AUTH_REDIRECT_URI : authWebRedirectUri();
   if(!redirectUri) throw new Error("Sign-in works in the Android app or on an https page.");
@@ -3431,7 +3417,6 @@ async function authStartOAuth(provider, context){
   return { pending:true };
 }
 function authStartGoogle(context){ return authStartOAuth("google", context); }
-function authStartFacebook(context){ return authStartOAuth("facebook", context); }
 
 function authParseCallback(raw){
   const out = {};
@@ -3584,8 +3569,8 @@ function authNote(msg){
 function setAuthBusy(b){
   authBusy = b;
   const go = $("authGo"), out = $("authOut"), reset = $("authReset"),
-        verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle"), fb = $("authFacebook");
-  [go, out, reset, verify, pw, google, fb].forEach(el=>{ if(el) el.disabled = b; });
+        verify = $("authVerify"), pw = $("pwGo"), google = $("authGoogle");
+  [go, out, reset, verify, pw, google].forEach(el=>{ if(el) el.disabled = b; });
   if(go){
     if(!go.dataset.label) go.dataset.label = go.textContent;
     go.textContent = b ? "Working…" : go.dataset.label;
@@ -3610,7 +3595,7 @@ function paintAuth(view){
         '<button class="btn ghost" data-close>Stay local-only</button>';
     box.innerHTML =
       '<h3>Account sign-in ' + closeBtn + '</h3>' +
-      '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google/Facebook OAuth or email/password) reaches the auth server.</p>' +
+      '<p class="muted" style="line-height:1.5;margin-bottom:8px">Optional. Your transactions, balances, notes and photos never leave this phone — only the sign-in exchange (Google OAuth or email/password) reaches the auth server.</p>' +
       '<div class="priv-status' + (authConfigured() ? ' ok' : '') + '"><div class="priv-ico">' + (authConfigured() ? '🔐' : '📴') + '</div><div><div class="priv-s" style="margin:0">' + status + '</div></div></div>' +
       '<p class="lock-err" id="authErr" style="display:none"></p>' +
       body;
@@ -3700,9 +3685,8 @@ function paintAuth(view){
   const signup = authMode === "signup";
   box.innerHTML =
     '<h3>FinPilot account ' + closeBtn + '</h3>' +
-    '<p class="muted" style="line-height:1.5">Optional. Sign in with Google, Facebook or email. Your transactions stay encrypted on this phone; only the sign-in exchange reaches the auth server.</p>' +
+    '<p class="muted" style="line-height:1.5">Optional. Sign in with Google or email. Your transactions stay encrypted on this phone; only the sign-in exchange reaches the auth server.</p>' +
     '<button class="btn google" id="authGoogle" type="button">' + GOOGLE_ICON_SVG + '<span>Continue with Google</span></button>' +
-    '<button class="btn fb" id="authFacebook" type="button">' + FACEBOOK_ICON_SVG + '<span>Continue with Facebook</span></button>' +
     '<div class="auth-or"><span>or with email</span></div>' +
     '<div class="seg" id="authSeg">' +
       '<button data-m="signin" class="' + (signup ? '' : 'on') + '">Sign in</button>' +
@@ -3734,7 +3718,6 @@ function paintAuth(view){
     }
   };
   $("authGoogle").onclick = ()=>modalOAuth("google");
-  $("authFacebook").onclick = ()=>modalOAuth("facebook");
   $("authSeg").onclick = e=>{
     const b = e.target.closest("button[data-m]"); if(!b) return;
     const em = $("authEmail"); authDraftEmail = em ? em.value.trim() : authDraftEmail;
@@ -3839,14 +3822,14 @@ function welShow(id, on){
 }
 function welcomeSetBusy(b, activeId){
   welcomeBusy = b;
-  ["welcomeGoogle","welcomeFacebook","welcomeEmailBtn","welcomeContinue","welcomeLocal","welcomeSwitch","welGo","welBack"].forEach(id=>{
+  ["welcomeGoogle","welcomeEmailBtn","welcomeContinue","welcomeLocal","welcomeSwitch","welGo","welBack"].forEach(id=>{
     const el = $(id); if(el) el.disabled = b;
   });
   const seg = $("welcomeSeg");
   if(seg && seg.querySelectorAll){
     seg.querySelectorAll("button").forEach(btn=>{ btn.disabled = b; });
   }
-  const labels = { welcomeGoogle:"Opening Google…", welcomeFacebook:"Opening Facebook…" };
+  const labels = { welcomeGoogle:"Opening Google…" };
   Object.keys(labels).forEach(id=>{
     const el = $(id); if(!el) return;
     if(!el.dataset.label) el.dataset.label = el.innerHTML;
@@ -3880,7 +3863,6 @@ function welcomeEmailModeSet(mode){
 }
 function welcomeShowMain(){
   welShow("welcomeGoogle", true);
-  welShow("welcomeFacebook", true);
   welShow("welcomeOr", true);
   welShow("welcomeEmailBtn", true);
   welShow("welcomeLocal", true);
@@ -3920,8 +3902,7 @@ function welcomeContinue(){
 async function welcomeOAuth(provider){
   if(welcomeBusy) return;
   welcomeSetMsg("", "");
-  welcomeSetBusy(true, provider === "facebook" ? "welcomeFacebook" : "welcomeGoogle");
-  welcomeOAuthProvider = provider;
+  welcomeSetBusy(true, "welcomeGoogle");
   try{
     await authStartOAuth(provider, "welcome");
     welcomeSetMsg("", "Opening " + authOauthName(provider) + " sign-in… Finish in your browser, then come back.");
@@ -3931,7 +3912,6 @@ async function welcomeOAuth(provider){
   }
 }
 function welcomeGoogle(){ return welcomeOAuth("google"); }
-function welcomeFacebook(){ return welcomeOAuth("facebook"); }
 function welcomeAuthResult(result){
   welcomeSetBusy(false);
   if(!welcomeIsOpen()){
@@ -3943,7 +3923,6 @@ function welcomeAuthResult(result){
     const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Account";
     welShow("welcomeSigned", true);
     welShow("welcomeGoogle", false);
-    welShow("welcomeFacebook", false);
     welShow("welcomeOr", false);
     welShow("welcomeEmailBtn", false);
     welShow("welcomeEmailForm", false);
@@ -3967,7 +3946,6 @@ function welcomeOpenEmail(){
   if(welcomeBusy) return;
   welcomeSetMsg("", "");
   welShow("welcomeGoogle", false);
-  welShow("welcomeFacebook", false);
   welShow("welcomeOr", false);
   welShow("welcomeEmailBtn", false);
   welShow("welcomeLocal", false);
@@ -4400,7 +4378,7 @@ function renderPrivacyPage(){
       '<div class="priv-list">' +
         '<div>PIN on device<b>' + (plain ? 'Yes (screen lock only)' : 'No — only a random salt') + '</b></div>' +
         '<div>PIN length<b>' + ((meta && meta.pinLen === 6) ? '6 digits' : '4 digits (6 is stronger)') + '</b></div>' +
-        '<div>Data sent to a server<b>Google/Facebook OAuth or email + password only (optional)</b></div>' +
+        '<div>Data sent to a server<b>Google OAuth or email + password only (optional)</b></div>' +
         '<div>Analytics or trackers<b>None</b></div>' +
         '<div>Internet needed<b>Only if you sign in</b></div>' +
         '<div>Lock after wrong PINs<b>Yes — 5 tries, then cooldown</b></div>' +
@@ -4448,7 +4426,6 @@ function wireAll(){
     const b = e.target.closest("button[data-rec-id]"); if(b) deleteRecurring(b.dataset.recId);
   });
   $("welcomeGoogle").addEventListener("click", welcomeGoogle);
-  $("welcomeFacebook").addEventListener("click", welcomeFacebook);
   $("welcomeEmailBtn").addEventListener("click", welcomeOpenEmail);
   $("welBack").addEventListener("click", welcomeCloseEmail);
   $("welGo").addEventListener("click", welcomeEmailSubmit);

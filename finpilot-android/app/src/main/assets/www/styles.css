@@ -195,9 +195,6 @@ body.dark .auth-note{color:#34d399}
 .btn.google{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:#1f2937;border:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .btn.google:active{background:#f3f4f6}
 .btn.google svg{flex:0 0 auto}
-.btn.fb{display:flex;align-items:center;justify-content:center;gap:9px;background:#1877f2;color:#fff;border:1px solid #1877f2}
-.btn.fb:active{background:#166fe5}
-.btn.fb svg{flex:0 0 auto}
 .auth-or{display:flex;align-items:center;gap:10px;margin:12px 0 2px;color:var(--muted);font-size:12px;font-weight:700}
 .auth-or:before,.auth-or:after{content:"";flex:1;height:1px;background:var(--border)}
 .welcome{justify-content:flex-start;overflow-y:auto}

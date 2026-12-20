@@ -1,15 +1,15 @@
 # Play Console — Data safety answers (draft)
 
-Use these answers for the **ads + optional Google/Facebook/email login** build
-(`versionName 1.4.1`, `targetSdk 36`). They describe what the app actually does;
+Use these answers for the **ads + optional Google/email login** build
+(`versionName 1.4.2`, `targetSdk 36`). They describe what the app actually does;
 re-check them if you change the ad or auth configuration.
 
 ## Data collected / shared
 
 | Data type | Collected | Shared | Purpose | Optional? |
 |-----------|-----------|--------|---------|-----------|
-| Email address | Yes (Google/Facebook sign-in or email account) | No (processor: Supabase) | Account management / authentication | Yes — login is optional |
-| Name, profile picture (Google/Facebook sign-in) | Yes (only if the user signs in with that provider) | No (processor: Supabase) | Account management / authentication | Yes — login is optional |
+| Email address | Yes (Google sign-in or email account) | No (processor: Supabase) | Account management / authentication | Yes — login is optional |
+| Name, profile picture (Google sign-in) | Yes (only if the user signs in with Google) | No (processor: Supabase) | Account management / authentication | Yes — login is optional |
 | Passwords | Yes, at email sign-in/sign-up | No | Authentication; Supabase stores a hash | Yes |
 | Device or other IDs (advertising ID) | Yes, by the AdMob SDK | Yes, with Google | Advertising / measurement | Ads build only; non-personalized by default |
 | App interactions (ad impressions/clicks) | Yes, by the AdMob SDK | Yes, with Google | Advertising / measurement | Ads build only |
@@ -30,7 +30,7 @@ re-check them if you change the ad or auth configuration.
 
 ## Permissions
 
-- `INTERNET` — AdMob and the optional Google/Facebook/email login.
+- `INTERNET` — AdMob and the optional Google/email login.
 - `ACCESS_NETWORK_STATE` — lets the Ads SDK skip requests while offline.
 - `AD_ID` — merged by the Google Mobile Ads SDK; used for advertising.
 

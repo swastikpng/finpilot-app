@@ -20,26 +20,22 @@ metadata (EXIF/GPS) are removed in the process.
 
 **Your financial data never leaves the device.** The app does not sync, does not
 use analytics, and does not contact any server unless you choose to sign in
-with Google or Facebook, or create an email account. There are no third-party
+with Google or create an email account. There are no third-party
 scripts, fonts or trackers in the web app. The Android ads build separately
 loads ads from Google (see *Ads* below); that request contains no financial
 data.
 
-## Optional Google, Facebook or email account
+## Optional Google or email account
 
-Sign-in is optional. You can continue with Google or Facebook (OAuth in your
-device browser), or sign in with an email address and password. Authentication
-is handled by FinPilot's built-in Supabase project (the app cannot be pointed
-at another server).
+Sign-in is optional. You can continue with Google (OAuth in your device
+browser), or sign in with an email address and password. Authentication is
+handled by FinPilot's built-in Supabase project (the app cannot be pointed at
+another server).
 
 - **Google sign-in:** Google receives the OAuth request and, after consent,
   shares your basic Google profile (name, email address, profile picture URL)
   with Supabase to create or access your account. Google's own privacy policy
   applies to Google's processing.
-- **Facebook sign-in:** Meta/Facebook receives the OAuth request and, after
-  consent, shares your basic Facebook profile (name, email address, profile
-  picture URL) with Supabase to create or access your account. Meta's own
-  privacy policy applies to Meta's processing.
 - **Email sign-in:** the auth server receives your email address, your password
   at sign-up/sign-in (stored by Supabase as a hash), a new password if you use
   "Change password", and normal request metadata such as IP address and time.
@@ -49,7 +45,7 @@ at another server).
   vault, and backups exclude it. Signing out removes it from the device.
 
 The operator of the auth server can see the email addresses (and basic
-Google/Facebook profile) of accounts created against it. Sign-in is optional:
+Google profile) of accounts created against it. Sign-in is optional:
 you can use the app without any account, or turn it off in **Account → Server
 settings**, and the app then makes no sign-in requests. You can delete your
 account by contacting the support address below.
@@ -84,9 +80,7 @@ declares no network permission and no data leaves the device at all.
   stored by the UMP SDK on the device.
 - Google (Google Identity/OAuth) processes the Google sign-in request under its
   own policy when you choose to continue with Google.
-- Meta (Facebook Login) processes the Facebook sign-in request under its own
-  policy when you choose to continue with Facebook.
-- Supabase processes Google/Facebook profile / email data for account
+- Supabase processes Google profile / email data for account
   authentication, retaining the account until it is deleted.
 - Financial data has no server-side copy, so there is no retention period — it
   lives on your device until you erase it.
@@ -98,7 +92,7 @@ declares no network permission and no data leaves the device at all.
 - Change ad consent via the consent form (where applicable) or by clearing app
   data.
 - Erase all local data with **Privacy → Erase everything**, or uninstall the app.
-- Request deletion of your Google/Facebook/email account by contacting support;
+- Request deletion of your Google/email account by contacting support;
   the account record is removed from the auth project.
 ## Data deletion
 

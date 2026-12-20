@@ -207,7 +207,7 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest
             ): Boolean {
                 // The app is a single local document; never follow external links.
-                // Google sign-in opens in a Custom Tab through Bridge.startGoogleAuth.
+                // Google sign-in opens in a Custom Tab through Bridge.startOAuth.
                 return true
             }
 
@@ -425,7 +425,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         /**
-         * Opens Supabase's Google/Facebook authorize URL in a Chrome Custom Tab.
+         * Opens Supabase's Google authorize URL in a Chrome Custom Tab.
          * OAuth providers block login inside embedded WebViews, and this WebView
          * never navigates away from the local app. The result comes back through
          * the finpilot://auth-callback deep link and window.finpilotAuthCallback.
@@ -433,7 +433,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun startOAuth(provider: String, url: String, redirectUri: String): Boolean {
             val p = provider.lowercase()
-            if (p != "google" && p != "facebook") return false
+            if (p != "google") return false
             if (redirectUri != AUTH_REDIRECT_URI || url.length > 4096) return false
             val uri = try {
                 Uri.parse(url)

@@ -9,6 +9,31 @@ replaced.
 
 ---
 
+## v1.4.2 addendum (20 December 2026)
+
+- **Facebook sign-in removed** from the web app and Android wrapper: welcome
+  screen button, account modal button, `FACEBOOK_ICON_SVG`,
+  `authFacebookEnabled`, `authStartFacebook`, `authFacebook` handler, `.btn.fb`
+  styles, provider labels and the `startOAuth` bridge allowlist (now `google`
+  only). Supabase's Facebook provider is disabled.
+- **Server settings simplified (1.4.1)**: the "Use my own Supabase project"
+  option and custom URL/key form were removed; only the built-in auth server
+  status and Turn off/Turn on account sign-in remain. Legacy stored custom
+  configs are ignored and deleted on load.
+- **Optional account sign-in (1.3.0–1.4.2)**: Google OAuth 2.0 Authorization
+  Code + PKCE via Chrome Custom Tabs and the `finpilot://auth-callback` deep
+  link; email/password through Supabase Auth. No provider SDK,
+  `google-services.json` or client secret in the app. The owner confirmed
+  Google sign-in works on a real Android device after fixing the Supabase Site
+  URL and Redirect URLs. AdMob and email sign-in runtime are still
+  device-unverified.
+- **Welcome/login screen** on first launch with Continue with Google, Continue
+  with email and Use without account.
+- Auth/welcome/account-modal test suites updated: Facebook helpers/UI/buttons
+  are absent and `authStartOAuth("facebook", …)` is rejected as unsupported.
+
+---
+
 ## v1.2.0 addendum (20 December 2026)
 
 ### A. Bugs found and fixed in v1.2.0
@@ -145,7 +170,7 @@ All six suites pass with **0 failures and 0 page errors** (see §7 and the v1.2.
 
 | Item | Status | Reason |
 |------|--------|--------|
-| Google Sign-In | Not implemented | Needs Google Cloud OAuth client + Supabase provider config + Custom Tabs; changes backend settings. |
+| Google Sign-In | Implemented in 1.3.0+ (was not implemented in 1.2.0) | Needs Google Cloud OAuth client + Supabase provider config + Custom Tabs; now done via Supabase OAuth PKCE — see the v1.4.2 addendum. |
 | Cloud sync | Intentionally absent | Privacy-first design: an account is identity only. Encrypted-blob backup could be added later without uploading the key. |
 | Interstitial / rewarded ads | Not added | Banner-only keeps ads non-intrusive; interstitials need frequency policy and extra consent review. |
 | "Remove ads" purchase | Not implemented | Needs Play Billing products and a console account. |

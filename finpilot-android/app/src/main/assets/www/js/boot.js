@@ -40,14 +40,14 @@ function welShow(id, on){
 }
 function welcomeSetBusy(b, activeId){
   welcomeBusy = b;
-  ["welcomeGoogle","welcomeFacebook","welcomeEmailBtn","welcomeContinue","welcomeLocal","welcomeSwitch","welGo","welBack"].forEach(id=>{
+  ["welcomeGoogle","welcomeEmailBtn","welcomeContinue","welcomeLocal","welcomeSwitch","welGo","welBack"].forEach(id=>{
     const el = $(id); if(el) el.disabled = b;
   });
   const seg = $("welcomeSeg");
   if(seg && seg.querySelectorAll){
     seg.querySelectorAll("button").forEach(btn=>{ btn.disabled = b; });
   }
-  const labels = { welcomeGoogle:"Opening Google…", welcomeFacebook:"Opening Facebook…" };
+  const labels = { welcomeGoogle:"Opening Google…" };
   Object.keys(labels).forEach(id=>{
     const el = $(id); if(!el) return;
     if(!el.dataset.label) el.dataset.label = el.innerHTML;
@@ -81,7 +81,6 @@ function welcomeEmailModeSet(mode){
 }
 function welcomeShowMain(){
   welShow("welcomeGoogle", true);
-  welShow("welcomeFacebook", true);
   welShow("welcomeOr", true);
   welShow("welcomeEmailBtn", true);
   welShow("welcomeLocal", true);
@@ -121,8 +120,7 @@ function welcomeContinue(){
 async function welcomeOAuth(provider){
   if(welcomeBusy) return;
   welcomeSetMsg("", "");
-  welcomeSetBusy(true, provider === "facebook" ? "welcomeFacebook" : "welcomeGoogle");
-  welcomeOAuthProvider = provider;
+  welcomeSetBusy(true, "welcomeGoogle");
   try{
     await authStartOAuth(provider, "welcome");
     welcomeSetMsg("", "Opening " + authOauthName(provider) + " sign-in… Finish in your browser, then come back.");
@@ -132,7 +130,6 @@ async function welcomeOAuth(provider){
   }
 }
 function welcomeGoogle(){ return welcomeOAuth("google"); }
-function welcomeFacebook(){ return welcomeOAuth("facebook"); }
 function welcomeAuthResult(result){
   welcomeSetBusy(false);
   if(!welcomeIsOpen()){
@@ -144,7 +141,6 @@ function welcomeAuthResult(result){
     const em = $("welcomeEmail"); if(em) em.textContent = result.email || "Account";
     welShow("welcomeSigned", true);
     welShow("welcomeGoogle", false);
-    welShow("welcomeFacebook", false);
     welShow("welcomeOr", false);
     welShow("welcomeEmailBtn", false);
     welShow("welcomeEmailForm", false);
@@ -168,7 +164,6 @@ function welcomeOpenEmail(){
   if(welcomeBusy) return;
   welcomeSetMsg("", "");
   welShow("welcomeGoogle", false);
-  welShow("welcomeFacebook", false);
   welShow("welcomeOr", false);
   welShow("welcomeEmailBtn", false);
   welShow("welcomeLocal", false);
@@ -601,7 +596,7 @@ function renderPrivacyPage(){
       '<div class="priv-list">' +
         '<div>PIN on device<b>' + (plain ? 'Yes (screen lock only)' : 'No — only a random salt') + '</b></div>' +
         '<div>PIN length<b>' + ((meta && meta.pinLen === 6) ? '6 digits' : '4 digits (6 is stronger)') + '</b></div>' +
-        '<div>Data sent to a server<b>Google/Facebook OAuth or email + password only (optional)</b></div>' +
+        '<div>Data sent to a server<b>Google OAuth or email + password only (optional)</b></div>' +
         '<div>Analytics or trackers<b>None</b></div>' +
         '<div>Internet needed<b>Only if you sign in</b></div>' +
         '<div>Lock after wrong PINs<b>Yes — 5 tries, then cooldown</b></div>' +
@@ -649,7 +644,6 @@ function wireAll(){
     const b = e.target.closest("button[data-rec-id]"); if(b) deleteRecurring(b.dataset.recId);
   });
   $("welcomeGoogle").addEventListener("click", welcomeGoogle);
-  $("welcomeFacebook").addEventListener("click", welcomeFacebook);
   $("welcomeEmailBtn").addEventListener("click", welcomeOpenEmail);
   $("welBack").addEventListener("click", welcomeCloseEmail);
   $("welGo").addEventListener("click", welcomeEmailSubmit);
