@@ -35,14 +35,26 @@ analytics.
 • PIN lock (4 or 6 digits), auto-lock and lock-on-app-leave
 • Encrypted backups with a separate password
 • Panic wipe — erase everything instantly
-• Optional email login, used only for authentication; financial data is never
-  uploaded
+• Optional Google, Facebook or email login, used only for authentication;
+  financial data is never uploaded
 • Ads are non-personalized by default and never appear inside your data screens
 
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.2.0)
+## What's new (1.4.0)
+
+- New welcome/login screen on first launch: optional Continue with Google,
+  Continue with Facebook, Continue with email (sign in or create account), or
+  Use without account
+- Google/Facebook sign-in opens your browser; no provider password is ever
+  shared with FinPilot
+- Create an account with email + password (confirmation may be required)
+- Your transactions, budgets, notes and receipt photos stay encrypted on this
+  device
+- Signed release APK and AAB from CI with non-personalized AdMob banner
+
+## Earlier (1.2.0)
 
 - Android 16 support (targetSdk 36) with edge-to-edge layout
 - Correct local dates: "today", streaks, charts and auto-bills no longer shift

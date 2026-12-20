@@ -8,10 +8,13 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.3.0** (versionCode 6), `compileSdk`/`targetSdk` **36**,
-minSdk 24. What's new in 1.3.0: welcome/login screen with Google sign-in
-(Supabase OAuth PKCE via Chrome Custom Tabs + deep link) alongside the
-optional email account.
+Current release: **1.4.0** (versionCode 7), `compileSdk`/`targetSdk` **36**,
+minSdk 24. What's new in 1.4.0: welcome/login screen with **Continue with
+Google**, **Continue with Facebook** and **Continue with email** (sign in or
+create account) alongside "Use without account"; the same three options appear
+in More → Account → Sign in. Google/Facebook run Supabase OAuth PKCE via Chrome
+Custom Tabs + `finpilot://auth-callback` deep link; no provider SDK or client
+secret is in the app.
 
 ## Build
 
@@ -19,7 +22,7 @@ Requirements: JDK 17 + Android SDK 36 + Gradle 8.11.1 (CI uses these).
 
 ```bash
 # 1. copy the current web app + CSP into assets
-#    account build (Google + email sign-in allowed):
+#    account build (Google + Facebook + email sign-in allowed):
 FINPILOT_AUTH_ORIGIN="https://*.supabase.co" node sync-web.cjs
 #    or the strictly offline build:
 # node sync-web.cjs
@@ -79,38 +82,44 @@ requests **non-personalized** ads (`npa=1`).
 See `ADMOB_VERIFICATION.md` for the integration checklist and `BUILD_REPORT.md`
 for the latest build results.
 
-## Google + email sign-in
+## Google + Facebook + email sign-in
 
-FinPilot offers an optional Google or email account through Supabase Auth (see
-`../finpilot-app/README.md`). The checked-in assets allow
+FinPilot offers an optional Google, Facebook or email account through Supabase
+Auth (see `../finpilot-app/README.md`). The checked-in assets allow
 `connect-src https://*.supabase.co` so sign-in works out of the box. Only the
 sign-in exchange reaches the auth server; financial data never leaves the
 WebView. The refresh token is stored inside the encrypted vault.
 
-How the Android wrapper handles Google sign-in:
+How the Android wrapper handles OAuth sign-in:
 
 - First launch (no vault yet) shows the welcome/login screen: **Continue with
-  Google**, or **Use without account** → PIN setup. A signed-in account is held
-  in memory and sealed into the vault when the PIN is created.
-- **Continue with Google** (also in More → Account) calls the
-  `FinPilotBridge.startGoogleAuth(url, redirectUri)` JS bridge. `MainActivity`
-  opens Supabase's authorize URL in a **Chrome Custom Tab** — Google blocks
-  OAuth inside embedded WebViews, and the WebView still never navigates away
-  from `appassets.androidplatform.net`.
+  Google**, **Continue with Facebook**, **Continue with email**, or **Use
+  without account** → PIN setup. A signed-in account is held in memory and
+  sealed into the vault when the PIN is created.
+- Google/Facebook buttons (welcome screen and More → Account) call the
+  `FinPilotBridge.startOAuth(provider, url, redirectUri)` JS bridge.
+  `MainActivity` opens Supabase's authorize URL in a **Chrome Custom Tab** —
+  providers block OAuth inside embedded WebViews, and the WebView still never
+  navigates away from `appassets.androidplatform.net`.
 - The web app generates an OAuth 2.0 PKCE verifier + S256 challenge; the
   verifier stays in memory. Supabase returns to
   `finpilot://auth-callback?code=…`, matched by an intent filter on
   `MainActivity` (`launchMode="singleTask"`). `onNewIntent` forwards only that
   exact scheme + host to `window.finpilotAuthCallback(url)`, which exchanges
   the code via `POST /auth/v1/token?grant_type=pkce`.
-- No Google SDK, `google-services.json` or client secret is needed in the app.
-- The flow requires the Supabase project to have the Google provider enabled
-  and `finpilot://auth-callback` in **Authentication → URL Configuration →
-  Redirect URLs**. For the shared project, Google is still disabled as of
-  2026-12-20; the app shows a clear message ("Google sign-in is not enabled on
-  this auth server yet…") until the owner completes the steps in
-  `../finpilot-app/README.md` or `GOOGLE_AUTH_SETUP.md`. Email sign-in and
-  local-only mode work regardless.
+- No Google/Facebook SDK, `google-services.json` or client secret is needed in
+  the app.
+- Current shared-project status (2026-12-20): **Google is enabled** and the
+  authorize redirect reaches Google's real sign-in page (no
+  `invalid_client`/`redirect_uri_mismatch`); **device round trip pending**.
+  **Facebook is misconfigured in Supabase** (its client ID is the Google client
+  ID, so Facebook shows "Invalid App ID") — the owner must paste a real Meta
+  App ID/Secret (see `GOOGLE_AUTH_SETUP.md` Part C). **Email is enabled** with
+  Confirm email on, so new sign-ups need inbox confirmation before first
+  sign-in. All sign-in also requires the Supabase provider to be enabled and
+  `finpilot://auth-callback` in **Authentication → URL Configuration → Redirect
+  URLs**; a disabled provider shows a clear in-app message instead of a broken
+  page. Local-only mode works regardless.
 
 For a strict no-network build, run `node sync-web.cjs` without
 `FINPILOT_AUTH_ORIGIN`; the CSP blocks the auth calls and users stay local-only.
@@ -121,9 +130,17 @@ For a strict no-network build, run `node sync-web.cjs` without
 - [x] Production App ID + Banner unit ID set in `gradle.properties`; other
       formats stay disabled until real unit IDs are added (a new unit can take
       up to an hour to serve).
-- [ ] Enable Google in Supabase + add `finpilot://auth-callback` to Redirect
-      URLs (see `GOOGLE_AUTH_SETUP.md`); the shared project still has Google
-      provider disabled.
+- [x] Enable Google in Supabase + add `finpilot://auth-callback` to Redirect
+      URLs (authorize probe passes 2026-12-20; real-device test still pending —
+      see `GOOGLE_AUTH_SETUP.md`).
+- [ ] Fix Facebook in Supabase: create a Meta app, add the Supabase callback
+      URL as Valid OAuth Redirect URI, and paste the real App ID + App Secret
+      (the shared project currently has the Google client ID in the Facebook
+      slot, so Facebook replies "Invalid App ID").
+- [ ] Check the Google OAuth consent screen: publish it (or add Test users once
+      the app leaves Testing) so accounts other than test users are not denied.
+- [ ] Decide on email confirmation: turn Confirm email off for instant sign-up
+      or add custom SMTP (the shared project currently requires confirmation).
 - [x] `compileSdk`/`targetSdk` 35 (Play requirement).
 - [x] Release minification + resource shrinking.
 - [x] Google UMP consent flow, non-personalized default.
@@ -131,10 +148,11 @@ For a strict no-network build, run `node sync-web.cjs` without
 - [ ] Add a 512×512 store icon and a feature graphic.
 - [ ] Host a privacy policy URL (see `PRIVACY.md`).
 - [ ] Complete Data safety / Ads / Content rating forms (`DATA_SAFETY.md`).
-- [ ] Test on a real device: welcome screen → Continue with Google → browser →
-      back to app; "Use without account" → PIN setup; add a transaction; export
-      a backup and restore it; lock/unlock; background the app; rotate; kill
-      and relaunch; sign out/in with email.
+- [ ] Test on a real device: welcome screen → Continue with Google / Facebook
+      / email → browser → back to app; create account via email (confirmation
+      note); "Use without account" → PIN setup; add a transaction; export a
+      backup and restore it; lock/unlock; background the app; rotate; kill and
+      relaunch; sign out/in with email.
 
 ## Security checklist (already in code)
 
@@ -148,12 +166,15 @@ For a strict no-network build, run `node sync-web.cjs` without
   content never allowed, multiple windows off, WebView debugging off in **all**
   builds.
 - Navigation away from the local app is blocked; the only external screen is a
-  Chrome Custom Tab opened for Google OAuth, and its `finpilot://auth-callback`
-  return is validated (exact scheme + host) before reaching the web app.
+  Chrome Custom Tab opened for Google/Facebook OAuth, and its
+  `finpilot://auth-callback` return is validated (exact scheme + host) before
+  reaching the web app.
 - Narrow JS bridge (`FinPilotBridge`): `saveFile` (name sanitised, payload
   capped at 8 MB, written through the Storage Access Framework, no storage
-  permission), `setDarkMode`, `showPrivacyOptions`, and `startGoogleAuth`
-  (https authorize URL only, fixed redirect URI).
+  permission), `setDarkMode`, `showPrivacyOptions`, and `startOAuth` (provider
+  allowlist `google`/`facebook`, `https` authorize URL on
+  `/auth/v1/authorize` with matching `provider` param, fixed redirect URI;
+  `startGoogleAuth` is kept for older cached assets).
 - Receipt photos are picked via `GetContent` (`image/*`), then resized and
   re-encoded by the web app, so EXIF/GPS never reaches the vault.
 - WebView is destroyed on exit; renderer crashes recover instead of killing the
