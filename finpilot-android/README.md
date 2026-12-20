@@ -8,13 +8,12 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.1.0** (versionCode 4), `compileSdk`/`targetSdk` **35**,
+Current release: **1.2.0** (versionCode 5), `compileSdk`/`targetSdk` **36**,
 minSdk 24.
 
 ## Build
 
-Requirements: JDK 17 + Android SDK 35 + Gradle 8.7 (Android Studio Ladybug or
-newer works too).
+Requirements: JDK 17 + Android SDK 36 + Gradle 8.11.1 (CI uses these).
 
 ```bash
 # 1. copy the current web app + CSP into assets
@@ -51,18 +50,32 @@ Never publish with the public test key; create a private upload key for Play.
 
 ## Ads (AdMob)
 
-Open `gradle.properties` and replace the defaults (Google test IDs):
+Test and production configurations are separate:
+
+- **debug** builds always use Google's official test App ID + test unit IDs
+  (hardcoded in `app/build.gradle.kts`) — safe for development, no live ads.
+- **release** builds use the production App ID and only the ad unit IDs set in
+  `gradle.properties`:
 
 ```properties
-admobAppId=ca-app-pub-XXXXXXXX~YYYYYYYY
-admobBannerId=ca-app-pub-XXXXXXXX/ZZZZZZZZ
+admobAppId=ca-app-pub-1699479194961692~1440222408   # production App ID
+admobBannerId=                                      # blank = disabled
+admobInterstitialId=                                # blank = disabled
+admobRewardedId=                                    # blank = disabled
+admobNativeId=                                      # blank = disabled
 ```
 
-The manifest placeholder and `BuildConfig.ADMOB_BANNER_ID` pick these up. The
-app uses a Google UMP consent form, requests ads only when
-`ConsentInformation.canRequestAds()` is true, and always requests
-**non-personalized** ads (`npa=1`). Replace the test IDs before shipping, or no
-real revenue is generated.
+Create real ad units in AdMob → Apps → FinPilot → Ad units and paste the
+`ca-app-pub-.../...` IDs. A format is enabled only when its ID is non-blank; no
+placeholder or test ID is ever requested in release. Supported formats: Banner
+(attached below the WebView), Interstitial, Rewarded and Native
+(`AdManager.kt`, loaders only — nothing is shown automatically, and never over
+financial forms/transaction actions). The app uses a Google UMP consent form,
+requests ads only when `ConsentInformation.canRequestAds()` is true, and always
+requests **non-personalized** ads (`npa=1`).
+
+See `ADMOB_VERIFICATION.md` for the integration checklist and `BUILD_REPORT.md`
+for the latest build results.
 
 ## Email login
 
@@ -78,7 +91,8 @@ For a strict no-network build, run `node sync-web.cjs` without
 ## Before publishing
 
 - [ ] Create a private upload keystore (do not ship the public test key).
-- [ ] Replace the test AdMob IDs (see above).
+- [ ] Add real production ad unit IDs in `gradle.properties` (App ID already
+      set; unit IDs blank = ads disabled in release).
 - [x] `compileSdk`/`targetSdk` 35 (Play requirement).
 - [x] Release minification + resource shrinking.
 - [x] Google UMP consent flow, non-personalized default.

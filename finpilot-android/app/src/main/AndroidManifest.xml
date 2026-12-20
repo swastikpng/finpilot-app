@@ -33,8 +33,9 @@
             </intent-filter>
         </activity>
 
-        <!-- AdMob App ID. Default is Google's test ID; override with
-             -PadmobAppId=... (see gradle.properties). -->
+        <!-- AdMob App ID is resolved per build type in app/build.gradle.kts:
+             debug = Google test App ID, release = production App ID from
+             gradle.properties (admobAppId). -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />

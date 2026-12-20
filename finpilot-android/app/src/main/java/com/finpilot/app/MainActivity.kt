@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -225,54 +226,91 @@ class MainActivity : AppCompatActivity() {
     /* ---------------------------------------------------------------- ads */
 
     private fun setupAdsWithConsent() {
+        // No ad unit configured for this build type -> never touch ads/consent.
+        if (!AdConfig.hasAnyUnit) {
+            adContainer.visibility = View.GONE
+            return
+        }
         val params = ConsentRequestParameters.Builder()
             .setTagForUnderAgeOfConsent(false)
             .build()
         val consent: ConsentInformation = UserMessagingPlatform.getConsentInformation(this)
 
-        consent.requestConsentInfoUpdate(
-            this,
-            params,
-            {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+        try {
+            consent.requestConsentInfoUpdate(
+                this,
+                params,
+                {
+                    try {
+                        UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                            if (consent.canRequestAds()) initAds()
+                        }
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "Consent form failed", t)
+                        if (consent.canRequestAds()) initAds()
+                    }
+                },
+                {
+                    // Consent update failed (offline first launch, for example).
                     if (consent.canRequestAds()) initAds()
                 }
-            },
-            {
-                // Consent update failed (offline first launch, for example).
-                if (consent.canRequestAds()) initAds()
-            }
-        )
+            )
+        } catch (t: Throwable) {
+            Log.w(TAG, "Consent update failed", t)
+            if (consent.canRequestAds()) initAds()
+        }
     }
 
+    /** Initialises the SDK exactly once, only after UMP consent allows ads. */
     private fun initAds() {
         if (adsInitialised || isFinishing) return
         adsInitialised = true
-        MobileAds.initialize(this) {
-            val banner = AdView(this)
-            banner.setAdSize(AdSize.BANNER)
-            banner.adUnitId = BuildConfig.ADMOB_BANNER_ID
-            banner.adListener = object : AdListener() {
-                override fun onAdLoaded() {
-                    adContainer.visibility = View.VISIBLE
-                }
-
-                override fun onAdFailedToLoad(error: LoadAdError) {
+        try {
+            MobileAds.initialize(this) {
+                try {
+                    if (!isFinishing) loadBanner()
+                } catch (t: Throwable) {
+                    Log.w(TAG, "Banner setup failed", t)
                     adContainer.visibility = View.GONE
                 }
             }
-            // Non-personalised ads: no behaviour profiling for a finance app.
-            val extras = Bundle().apply { putString("npa", "1") }
-            val request = AdRequest.Builder()
-                .addNetworkExtrasBundle(
-                    com.google.ads.mediation.admob.AdMobAdapter::class.java,
-                    extras
-                )
-                .build()
-            banner.loadAd(request)
-            adContainer.addView(banner)
-            adView = banner
+        } catch (t: Throwable) {
+            Log.w(TAG, "MobileAds initialization failed", t)
+            adContainer.visibility = View.GONE
         }
+    }
+
+    /** Loads the banner below the WebView, if a banner unit ID is configured. */
+    private fun loadBanner() {
+        val unitId = AdConfig.bannerUnitId
+        if (unitId == null) {
+            adContainer.visibility = View.GONE
+            return
+        }
+        val banner = AdView(this)
+        banner.setAdSize(AdSize.BANNER)
+        banner.adUnitId = unitId
+        banner.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                adContainer.visibility = View.VISIBLE
+            }
+
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                Log.w(TAG, "Banner failed to load: ${error.message}")
+                adContainer.visibility = View.GONE
+            }
+        }
+        // Non-personalised ads: no behaviour profiling for a finance app.
+        val extras = Bundle().apply { putString("npa", "1") }
+        val request = AdRequest.Builder()
+            .addNetworkExtrasBundle(
+                com.google.ads.mediation.admob.AdMobAdapter::class.java,
+                extras
+            )
+            .build()
+        banner.loadAd(request)
+        adContainer.addView(banner)
+        adView = banner
     }
 
     override fun onResume() {
@@ -344,6 +382,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val TAG = "FinPilotAds"
         private const val KEY_RENDERER_RECOVERED = "renderer_recovered"
     }
 

@@ -3,14 +3,30 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-/* AdMob IDs: override with -PadmobAppId=... -PadmobBannerId=... or
-   local.properties (admobAppId=..., admobBannerId=...). Defaults are Google's
-   official test IDs, so no real ad is requested until you opt in. */
-fun adProp(name: String, fallback: String): String =
-    (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() } ?: fallback
+/* AdMob configuration (see gradle.properties for production values).
+ *
+ * Test vs production are kept strictly separate:
+ *  - debug   -> Google's official TEST App ID + TEST unit IDs (never live ads)
+ *  - release -> production App ID from gradle.properties and ONLY the ad unit
+ *               IDs configured there. A missing unit ID leaves that format
+ *               disabled — no placeholder/test ID is ever used in release.
+ */
+fun adProp(name: String): String = (project.findProperty(name) as String?)?.trim().orEmpty()
 
-val admobAppId = adProp("admobAppId", "ca-app-pub-3940256099942544~3347511713")
-val admobBannerId = adProp("admobBannerId", "ca-app-pub-3940256099942544/6300978111")
+val testAppId = "ca-app-pub-3940256099942544~3347511713"
+val testBannerId = "ca-app-pub-3940256099942544/6300978111"
+val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+val testRewardedId = "ca-app-pub-3940256099942544/5224354917"
+val testNativeId = "ca-app-pub-3940256099942544/2247696110"
+
+val productionAppId = adProp("admobAppId")
+require(productionAppId.isNotBlank()) {
+    "admobAppId must be set in gradle.properties (production AdMob App ID)"
+}
+val productionBannerId = adProp("admobBannerId")
+val productionInterstitialId = adProp("admobInterstitialId")
+val productionRewardedId = adProp("admobRewardedId")
+val productionNativeId = adProp("admobNativeId")
 
 android {
     namespace = "com.finpilot.app"
@@ -22,9 +38,6 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "1.2.0"
-
-        manifestPlaceholders["admobAppId"] = admobAppId
-        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
     }
 
     buildFeatures {
@@ -44,6 +57,13 @@ android {
         debug {
             isDebuggable = true
             signingConfig = signingConfigs.getByName("sideload")
+            // Test configuration: official Google test App ID + test unit IDs.
+            manifestPlaceholders["admobAppId"] = testAppId
+            buildConfigField("boolean", "ADS_TEST_MODE", "true")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$testBannerId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitialId\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"$testRewardedId\"")
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"$testNativeId\"")
         }
         release {
             isDebuggable = false
@@ -54,6 +74,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Production configuration: real App ID from gradle.properties and
+            // only the ad unit IDs explicitly configured there (blank = off).
+            manifestPlaceholders["admobAppId"] = productionAppId
+            buildConfigField("boolean", "ADS_TEST_MODE", "false")
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$productionBannerId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$productionInterstitialId\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"$productionRewardedId\"")
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"$productionNativeId\"")
         }
     }
 
@@ -79,7 +107,7 @@ dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.3.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("com.google.android.material:material:1.12.0")
-    /* Ads: replace the test IDs with your own before release (see gradle.properties). */
+    /* Ads: Google Mobile Ads SDK + UMP consent (single copy of each). */
     implementation("com.google.android.gms:play-services-ads:23.2.0")
     implementation("com.google.android.ump:user-messaging-platform:3.0.0")
 }

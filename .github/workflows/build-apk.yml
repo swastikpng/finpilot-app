@@ -48,9 +48,16 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Build signed release APK and AAB
+      - name: Build signed debug + release APK and release AAB
         working-directory: finpilot-android
-        run: gradle --no-daemon :app:assembleRelease :app:bundleRelease
+        run: gradle --no-daemon :app:assembleDebug :app:assembleRelease :app:bundleRelease
+
+      - name: Upload debug APK (Google test ads)
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinPilot-debug-apk
+          path: finpilot-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
