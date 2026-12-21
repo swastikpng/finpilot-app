@@ -1,4 +1,14 @@
 /* ================= charts ================= */
+function primaryRgb(){
+  const hex = String((typeof cssVar === "function" ? cssVar("--primary") : "") || "#4f46e5").trim();
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  const n = m ? parseInt(m[1],16) : 0x4f46e5;
+  return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+}
+function rgbaPrimary(a){
+  const c = primaryRgb();
+  return "rgba(" + c.r + "," + c.g + "," + c.b + "," + a + ")";
+}
 function setup(canvas){
   const dpr = window.devicePixelRatio||1;
   const w = canvas.clientWidth, h = parseInt(canvas.getAttribute("height"))||150;
@@ -41,7 +51,7 @@ function drawTrend(){
   const step = (w-pad*2)/(days-1);
   const pts = data.map((v,i)=>[pad+i*step, h-pad-(v/max)*(h-pad*2)]);
   const grad = ctx.createLinearGradient(0,0,0,h);
-  grad.addColorStop(0,"rgba(79,70,229,.35)"); grad.addColorStop(1,"rgba(79,70,229,0)");
+  grad.addColorStop(0, rgbaPrimary(.35)); grad.addColorStop(1, rgbaPrimary(0));
   ctx.beginPath(); ctx.moveTo(pts[0][0],h-pad);
   pts.forEach(p=>ctx.lineTo(p[0],p[1]));
   ctx.lineTo(pts[pts.length-1][0],h-pad); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
@@ -272,6 +282,8 @@ function renderCalendar(){
   state.txns.filter(t=>t.type==="expense" && monthKey(t.date)===thisMonth())
     .forEach(t=>spends[t.date]=(spends[t.date]||0)+t.amount);
   const max = Math.max(...Object.values(spends),1);
+  const pr = primaryRgb();
+  const lightAccent = (0.299*pr.r + 0.587*pr.g + 0.114*pr.b) > 165;
   const labels = ["S","M","T","W","T","F","S"];
   let html = labels.map(l=>`<div class="lbl">${l}</div>`).join("");
   for(let i=0;i<first;i++) html += `<div class="d" style="background:transparent"></div>`;
@@ -279,7 +291,7 @@ function renderCalendar(){
     const key = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const amt = spends[key]||0;
     const alpha = amt ? 0.15 + (amt/max)*0.85 : 0;
-    html += `<div class="d ${key===todayKey()?'today':''}" style="background:${amt?`rgba(79,70,229,${alpha})`:'var(--bg)'};color:${alpha>0.5?'#fff':'var(--muted)'}" title="${key}: ${fmtShort(amt)}">${d}</div>`;
+    html += `<div class="d ${key===todayKey()?'today':''}" style="background:${amt?`rgba(${pr.r},${pr.g},${pr.b},${alpha})`:'var(--bg)'};color:${alpha>0.5?(lightAccent?'#1f2937':'#fff'):'var(--muted)'}" title="${key}: ${fmtShort(amt)}">${d}</div>`;
   }
   $("calendar").innerHTML = `<div class="heat">${html}</div>`;
 }
