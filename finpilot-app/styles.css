@@ -1,8 +1,10 @@
 /* ==========================================================================
-   FinPilot — premium UI theme (v1.4.4)
-   v1.4.4 adds the bottom tab bar (sliding active pill + centre add button)
-   and the slide-out menu drawer. Existing selectors, ids and behaviour
-   hooks are kept so navigation, theme syncing and the lock flow are intact.
+   FinPilot — premium UI theme (v1.4.5)
+   v1.4.4 added the bottom tab bar (sliding active pill + centre add button)
+   and the slide-out menu drawer. v1.4.5 lowers the bar slightly and trims
+   the header/content top spacing and bottom clearance. Existing selectors,
+   ids and behaviour hooks are kept so navigation, theme syncing and the
+   lock flow are intact.
    ========================================================================== */
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -149,7 +151,7 @@ header{
   background:var(--header-bg);
   -webkit-backdrop-filter:blur(20px) saturate(160%);
   backdrop-filter:blur(20px) saturate(160%);
-  padding:calc(13px + env(safe-area-inset-top, 0px)) 16px 13px;
+  padding:calc(8px + env(safe-area-inset-top, 0px)) 16px 9px;
   border-bottom:1px solid var(--border);
   position:sticky;top:0;z-index:20;
 }
@@ -182,14 +184,14 @@ body.dark .theme-btn .ico-sun{display:block}
 body.dark .theme-btn .ico-moon{display:none}
 
 /* ---------- main / pages ---------- */
-main{flex:1;padding:16px 15px calc(128px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
+main{flex:1;padding:10px 15px calc(108px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
 .page{display:none}
 .page.active{display:block;animation:pageIn .28s cubic-bezier(.22,.8,.36,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ---------- bottom navigation (floating tab bar with sliding pill + center add) ---------- */
 #nav{
-  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+  position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom, 0px));
   transform:translateX(-50%);
   width:min(calc(100% - 24px),456px);height:66px;z-index:30;
   display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;align-items:center;
