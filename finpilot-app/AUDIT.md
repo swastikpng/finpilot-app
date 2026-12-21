@@ -9,6 +9,28 @@ replaced.
 
 ---
 
+## v1.4.4 addendum (21 December 2026)
+
+- **Bottom navigation + slide-out menu**: the horizontal top tab strip was
+  replaced by a floating bottom bar (Home, Transactions, centre **+** add
+  button, Insights, More) with SVG icons, labels, a sliding active pill and
+  safe-area spacing. A slide-out drawer opened from the new header hamburger
+  lists all 8 sections (Home, Transactions, Budgets, Goals, Tools, Insights,
+  Privacy, More) and a Light / Dark theme switch. The header theme button,
+  drawer switch, More → Appearance toggle (`#setDark`) and `toggleDark()` stay
+  in sync. `#nav`, `.tab[data-page]`, `go()`, `#fabAdd`, `#darkBtn`,
+  `#setDark`, `renderAll()` and `syncNativeTheme()` hooks and all 8 pages are
+  preserved; secondary sections stay reachable and highlight "More" in the
+  bottom bar, with their own row active in the drawer.
+- **More page**: added an Explore card with Budgets, Goals, Tools and Privacy
+  shortcuts.
+- **Fixes**: switching pages resets the scroll position to the top (window
+  scroll included); chart canvases capture their logical height once in
+  `insights.js` `setup()`, so repeated renders or theme toggles no longer
+  compound their height. Light and dark themes verified in the real WebView.
+  Version `1.4.4` (versionCode 11).
+- See `../finpilot-android/BUILD_REPORT.md`.
+
 ## v1.4.3 addendum (21 December 2026)
 
 - **Premium UI redesign** (no feature or behaviour change): `styles.css`

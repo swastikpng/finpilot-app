@@ -1,6 +1,6 @@
 # AdMob Integration Verification Report — FinPilot 1.2.0
 
-> Re-verified on the 1.4.3 binaries (CI run 50725808557, source `758effb`): production/test AdMob ID separation and production App ID + Banner unit ID checks still pass. See `BUILD_REPORT.md` for the 1.4.3 artifact checks.
+> Re-verified on the 1.4.4 binaries (CI run 50729133871, source `7578e0b`): production/test AdMob ID separation and production App ID + Banner unit ID checks still pass. See `BUILD_REPORT.md` for the 1.4.4 artifact checks.
 
 - Date: 2026-12-20
 - App: `com.finpilot.app` · versionName `1.2.0` · versionCode `5`

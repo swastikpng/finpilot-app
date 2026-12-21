@@ -42,11 +42,25 @@ analytics.
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.4.3)
+## What's new (1.4.4)
+
+- New bottom navigation bar with icons and labels, plus a raised centre +
+  button to add a transaction from anywhere
+- Slide-out menu (top-left button) with every section — Budgets, Goals,
+  Tools, Privacy and more — and a Light / Dark theme switch
+- Switch between Light and Dark theme from the menu, the header button or
+  More → Appearance; screens, sheets and charts follow the chosen theme
+- Page changes start at the top, and charts keep the right size when you
+  switch themes
+- Same features as before: login screen on first launch (Google, email, or
+  use without account), PIN lock, encrypted local vault, budgets, goals,
+  insights, tools and encrypted backups
+
+## Earlier (1.4.3)
 
 - Premium new look across the whole app in light and dark mode: refreshed
-  balance/hero cards, cleaner transactions and insights, restyled navigation,
-  dialogs and bottom sheets, and a new welcome/login and PIN screen
+  balance/hero cards, cleaner transactions and insights, restyled dialogs and
+  bottom sheets, and a new welcome/login and PIN screen
 - Your chosen accent colour now tints highlights, charts and calendar too
 - Same features as before: login screen on first launch (Google, email, or
   use without account), PIN lock, encrypted local vault, budgets, goals,

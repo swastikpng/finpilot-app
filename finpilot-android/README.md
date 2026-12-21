@@ -8,13 +8,20 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.4.3** (versionCode 10), `compileSdk`/`targetSdk` **36**,
-minSdk 24. What's new in 1.4.3: premium UI redesign (new light/dark palette
-and design tokens, accent-adaptive highlights/charts, glass header, pill nav,
-gradient hero cards, bottom sheet, centred dialogs, restyled PIN keypad and
-welcome card; native window background colours matched). No feature or flow
-changed — fresh installs still open the welcome/login screen first (Google,
-email, or "Use without account" → PIN setup), and an existing vault opens the
+Current release: **1.4.4** (versionCode 11), `compileSdk`/`targetSdk` **36**,
+minSdk 24. What's new in 1.4.4: a floating bottom navigation bar (Home,
+Transactions, centre **+** add button, Insights, More) with icons, labels and
+a sliding active pill; a slide-out menu (hamburger at top-left) with all eight
+sections — Home, Transactions, Budgets, Goals, Tools, Insights, Privacy,
+More — and a Light / Dark theme switch synced with the header button and the
+More page setting; Explore shortcuts on the More page; page changes scroll to
+the top and charts no longer stretch when the theme is toggled. 1.4.3 was a
+premium UI redesign (new light/dark palette and design tokens,
+accent-adaptive highlights/charts, glass header, gradient hero cards, bottom
+sheet, centred dialogs, restyled PIN keypad and welcome card; native window
+background colours matched). No feature or flow changed — fresh installs
+still open the welcome/login screen first (Google, email, or "Use without
+account" → PIN setup), and an existing vault opens the
 PIN lock screen. 1.4.2 removed Facebook sign-in completely — sign-in is Google
 or email only. 1.4.1 removed the "Use my own Supabase project" option from
 Server settings — the built-in auth server is fixed, and Server settings only
