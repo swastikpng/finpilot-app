@@ -22,6 +22,26 @@ function hideLockOverlay(){
   const m = $("mainContent"); if(m && m.focus){ try{ m.focus(); }catch(e){} }
 }
 
+/* ---------- slide-out navigation drawer ---------- */
+function openDrawer(){
+  const d = $("drawer"), b = $("drawerBackdrop"), m = $("menuBtn");
+  if(!d) return;
+  d.classList.add("open"); if(b) b.classList.add("open");
+  d.setAttribute("aria-hidden","false");
+  if(m) m.setAttribute("aria-expanded","true");
+  document.body.classList.add("drawer-open");
+  const c = $("drawerClose");
+  if(c && c.focus){ setTimeout(()=>{ try{ c.focus(); }catch(e){} }, 60); }
+}
+function closeDrawer(){
+  const d = $("drawer"), b = $("drawerBackdrop"), m = $("menuBtn");
+  if(!d || !d.classList.contains("open")) return;
+  d.classList.remove("open"); if(b) b.classList.remove("open");
+  d.setAttribute("aria-hidden","true");
+  if(m){ m.setAttribute("aria-expanded","false"); if(m.focus){ try{ m.focus(); }catch(e){} } }
+  document.body.classList.remove("drawer-open");
+}
+
 /* ---------- welcome / login screen (shown only before a vault exists) ---------- */
 let welcomeBusy = false;
 let welcomeEmailMode = "signin";   /* signin | signup */
@@ -372,6 +392,8 @@ async function enterApp(){
   hideLockOverlay();
   renderAll();
   renderAccountCard();
+  if(typeof moveNavInd === "function") moveNavInd();
+  if(typeof requestAnimationFrame === "function") requestAnimationFrame(moveNavInd);
   lastTouch = Date.now();
   LEGACY_KEYS.forEach(safeDel);
   if(!hasVault()) toast("Storage unavailable — changes will not be saved");
@@ -382,6 +404,7 @@ async function lockNow(reason){
   if(!state) return;
   await flushVault();
   state = null;
+  closeDrawer();
   cryptoKey = null;
   authSession = null;
   pendingPhoto = null;
@@ -404,6 +427,7 @@ function applyPrefsTheme(){
   document.documentElement.style.setProperty("--primary-dark", shade(prefs.accent, -18));
   document.body.classList.toggle("dark", !!prefs.dark);
   syncNativeTheme();
+  if(typeof syncThemeControls === "function") syncThemeControls();
 }
 function saveAutoLock(){
   const v = Number($("autoLockSel").value);
@@ -621,6 +645,15 @@ function wireAll(){
   $("nav").addEventListener("click", e=>{
     const b = e.target.closest(".tab"); if(b) go(b.dataset.page);
   });
+  $("menuBtn").addEventListener("click", openDrawer);
+  $("drawerClose").addEventListener("click", closeDrawer);
+  $("drawerBackdrop").addEventListener("click", closeDrawer);
+  $("drawer").addEventListener("click", e=>{
+    const tb = e.target.closest("[data-theme-set]");
+    if(tb){ toggleDark(tb.dataset.themeSet === "dark"); return; }
+    const b = e.target.closest(".tab");
+    if(b){ go(b.dataset.page); closeDrawer(); }
+  });
   /* Dynamic ids live in data-* attributes, never inside inline JS strings. */
   ["txList","recentList"].forEach(id=>{
     const el = $(id); if(!el) return;
@@ -721,7 +754,7 @@ function wireAll(){
   });
 
   let rz = null;
-  window.addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(renderAll, 150); });
+  window.addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(()=>{ renderAll(); if(typeof moveNavInd === "function") moveNavInd(); }, 150); });
 }
 
 /* ---------- boot ---------- */
@@ -774,6 +807,10 @@ document.addEventListener("keydown", e=>{
       e.preventDefault(); first.focus();
     }
     return;
+  }
+  if(e.key === "Escape"){
+    const d = $("drawer");
+    if(d && d.classList.contains("open")){ closeDrawer(); return; }
   }
   if(e.key !== "Escape") return;
   const open = [...document.querySelectorAll(".modal.open")].pop();

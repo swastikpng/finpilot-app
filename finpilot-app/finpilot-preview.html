@@ -8,8 +8,10 @@
 <title>FinPilot — Ultra Finance Manager</title>
 <style>
 /* ==========================================================================
-   FinPilot — premium UI theme (v1.4.3)
-   Visual styling only: every selector, id and behaviour hook is unchanged.
+   FinPilot — premium UI theme (v1.4.4)
+   v1.4.4 adds the bottom tab bar (sliding active pill + centre add button)
+   and the slide-out menu drawer. Existing selectors, ids and behaviour
+   hooks are kept so navigation, theme syncing and the lock flow are intact.
    ========================================================================== */
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -59,6 +61,9 @@
   --shadow-md:0 1px 2px rgba(15,23,42,.03), 0 12px 28px -20px rgba(15,23,42,.22);
   --shadow-lg:0 2px 4px rgba(15,23,42,.04), 0 24px 48px -24px rgba(15,23,42,.32);
   --toast-bg:rgba(15,23,42,.94);
+  --nav-bg:rgba(255,255,255,.88);
+  --nav-shadow:0 18px 40px -20px rgba(15,23,42,.38), 0 4px 12px -6px rgba(15,23,42,.12);
+  --drawer-shadow:28px 0 70px -32px rgba(15,23,42,.55);
 }
 
 body.dark{
@@ -90,6 +95,9 @@ body.dark{
   --shadow-md:inset 0 1px 0 rgba(255,255,255,.04), 0 16px 34px -22px rgba(0,0,0,.75);
   --shadow-lg:inset 0 1px 0 rgba(255,255,255,.05), 0 28px 56px -24px rgba(0,0,0,.85);
   --toast-bg:rgba(15,23,42,.96);
+  --nav-bg:rgba(13,20,36,.88);
+  --nav-shadow:0 20px 44px -18px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.06);
+  --drawer-shadow:28px 0 70px -28px rgba(0,0,0,.85);
   --primary-ink:#b4aef8;
   --primary-soft:#141a3a;
   --primary-ring:rgba(99,102,241,.36);
@@ -150,12 +158,14 @@ header{
   background:var(--header-bg);
   -webkit-backdrop-filter:blur(20px) saturate(160%);
   backdrop-filter:blur(20px) saturate(160%);
-  padding:calc(14px + env(safe-area-inset-top, 0px)) 16px 12px;
+  padding:calc(13px + env(safe-area-inset-top, 0px)) 16px 13px;
   border-bottom:1px solid var(--border);
   position:sticky;top:0;z-index:20;
 }
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top-l{display:flex;align-items:center;gap:9px;min-width:0}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand > div:last-child{min-width:0}
 .logo{
   width:38px;height:38px;border-radius:12px;flex-shrink:0;
   background:linear-gradient(145deg,var(--primary) 0%,var(--primary-dark) 100%);
@@ -164,42 +174,137 @@ header{
   box-shadow:0 8px 18px -8px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.14);
   border:1px solid rgba(255,255,255,.14);
 }
-.brand h1{font-size:18px;font-weight:800;letter-spacing:-.45px;line-height:1.1}
-.brand p{font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.brand h1{font-size:18px;font-weight:800;letter-spacing:-.45px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hbtns{display:flex;gap:8px;flex-shrink:0}
 .icon-btn{
-  width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+  width:40px;height:40px;border-radius:13px;border:1px solid var(--border);
   background:var(--card);color:var(--text-2);display:grid;place-items:center;
-  font-size:16px;cursor:pointer;box-shadow:var(--shadow-sm);
-  transition:background .15s ease, transform .12s ease, border-color .15s ease;
+  font-size:16px;cursor:pointer;box-shadow:var(--shadow-sm);flex-shrink:0;
+  transition:background .15s ease, transform .12s ease, border-color .15s ease, color .15s ease;
 }
-.icon-btn:active{background:var(--primary-soft);transform:scale(.94)}
+.icon-btn:active{background:var(--primary-soft);color:var(--primary-ink);transform:scale(.94)}
 .icon-btn svg{width:18px;height:18px;display:block}
-
-nav{
-  display:flex;gap:4px;overflow-x:auto;margin-top:12px;padding:4px;
-  background:var(--bg-2);border:1px solid var(--border);border-radius:16px;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;
-}
-nav::-webkit-scrollbar{display:none}
-.tab{
-  flex:0 0 auto;min-height:36px;padding:8px 14px;border-radius:12px;
-  font-size:12.5px;font-weight:700;letter-spacing:-.05px;white-space:nowrap;
-  color:var(--muted);background:transparent;border:1px solid transparent;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;
-  transition:color .18s ease, background .18s ease, box-shadow .18s ease;
-}
-.tab.active{
-  background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
-  color:var(--on-primary);border-color:transparent;
-  box-shadow:0 6px 14px -6px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.22);
-}
+.menu-btn{background:linear-gradient(180deg,var(--card),var(--card-2))}
+.theme-btn .ico-sun{display:none}
+body.dark .theme-btn .ico-sun{display:block}
+body.dark .theme-btn .ico-moon{display:none}
 
 /* ---------- main / pages ---------- */
-main{flex:1;padding:16px 15px calc(106px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
+main{flex:1;padding:16px 15px calc(128px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
 .page{display:none}
 .page.active{display:block;animation:pageIn .28s cubic-bezier(.22,.8,.36,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- bottom navigation (floating tab bar with sliding pill + center add) ---------- */
+#nav{
+  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+  transform:translateX(-50%);
+  width:min(calc(100% - 24px),456px);height:66px;z-index:30;
+  display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;align-items:center;
+  padding:6px 8px;border-radius:24px;
+  background:var(--nav-bg);border:1px solid var(--border);
+  box-shadow:var(--nav-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #nav{background:var(--card)}
+}
+#nav .nav-ind{
+  position:absolute;top:7px;left:0;height:52px;width:0;border-radius:17px;
+  background:var(--primary-soft);border:1px solid var(--primary-ring);
+  opacity:0;pointer-events:none;z-index:0;
+  transition:transform .34s cubic-bezier(.22,.9,.3,1), width .34s cubic-bezier(.22,.9,.3,1), opacity .2s ease;
+}
+#nav .tab{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-width:0;min-height:52px;padding:6px 2px;border:none;border-radius:16px;background:transparent;
+  color:var(--muted);font-size:10px;font-weight:700;letter-spacing:-.1px;line-height:1.1;
+  cursor:pointer;transition:color .2s ease, transform .12s ease;
+}
+#nav .tab svg{width:22px;height:22px;display:block;transition:transform .22s cubic-bezier(.22,.9,.3,1)}
+#nav .tab span{display:block;max-width:100%;white-space:nowrap}
+#nav .tab.active{color:var(--primary-ink)}
+#nav .tab.active svg{transform:translateY(-1px) scale(1.06)}
+#nav .tab:active{transform:scale(.94)}
+#nav .fab{
+  position:relative;z-index:2;justify-self:center;transform:translateY(-16px);
+  box-shadow:0 0 0 5px var(--bg), 0 14px 26px -10px var(--primary-glow), 0 10px 18px -8px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);
+}
+#nav .fab:active{transform:translateY(-16px) scale(.93)}
+
+/* ---------- slide-out navigation drawer ---------- */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:40;background:var(--overlay);opacity:0;visibility:hidden;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  transition:opacity .28s ease, visibility .28s ease;
+}
+.drawer-backdrop.open{opacity:1;visibility:visible}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;z-index:45;
+  width:min(84vw,320px);display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  background:var(--card);border-right:1px solid var(--border);
+  box-shadow:var(--drawer-shadow);transform:translateX(-104%);visibility:hidden;
+  transition:transform .32s cubic-bezier(.22,.85,.3,1), visibility .32s;
+  overflow-y:auto;overscroll-behavior:contain;
+}
+.drawer.open{transform:none;visibility:visible}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 14px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.drawer-head .brand h1{font-size:18px}
+.drawer-sec{
+  font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  padding:12px 8px 6px;
+}
+.drawer-nav{display:flex;flex-direction:column;gap:3px}
+.drawer .tab{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:10px 12px;
+  border-radius:14px;background:transparent;border:1px solid transparent;color:var(--text-2);
+  font-size:14px;font-weight:700;letter-spacing:-.1px;text-align:left;cursor:pointer;
+  transition:background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.drawer .tab svg{width:20px;height:20px;flex:0 0 auto;color:var(--muted);transition:color .16s ease}
+.drawer .tab span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer .tab:active{transform:scale(.985)}
+.drawer .tab.active{background:var(--primary-soft);border-color:var(--primary-ring);color:var(--primary-ink)}
+.drawer .tab.active svg{color:var(--primary-ink)}
+.theme-seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;
+  background:var(--field);border:1px solid var(--border);border-radius:16px;
+}
+.theme-opt{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 10px;
+  border:none;border-radius:12px;background:transparent;color:var(--muted);
+  font-size:13px;font-weight:700;cursor:pointer;
+  transition:background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.theme-opt svg{width:17px;height:17px;flex-shrink:0}
+.theme-opt.on{
+  background:var(--seg-on);color:var(--text);
+  box-shadow:0 1px 2px rgba(15,23,42,.08), 0 4px 10px -6px rgba(15,23,42,.25);
+}
+body.dark .theme-opt.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08)}
+.drawer-foot{
+  margin-top:auto;padding:18px 8px 2px;display:flex;align-items:flex-start;gap:8px;
+  color:var(--muted);font-size:11.5px;line-height:1.5;font-weight:600;
+}
+.drawer-foot svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:var(--success)}
+body.drawer-open{overflow:hidden}
+
+/* ---------- shortcuts (More page) ---------- */
+.shortcut-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shortcut{
+  display:flex;align-items:center;gap:10px;min-height:52px;padding:9px 11px;
+  border-radius:15px;border:1px solid var(--border);background:var(--card-2);
+  color:var(--text);font-size:13.5px;font-weight:700;letter-spacing:-.1px;text-align:left;cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, transform .12s ease;
+}
+.shortcut:active{background:var(--primary-soft);border-color:var(--primary-ring);transform:scale(.98)}
+.shortcut .ico{
+  width:34px;height:34px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;
+  background:var(--primary-soft);border:1px solid var(--primary-ring);color:var(--primary-ink);
+}
+.shortcut .ico svg{width:18px;height:18px}
 
 .card{
   position:relative;
@@ -699,7 +804,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 
 /* ---------- toast / fab / search ---------- */
 .toast{
-  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);
+  position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(16px);
   background:var(--toast-bg);color:#fff;padding:11px 18px;border-radius:18px;
   font-size:13px;font-weight:600;opacity:0;z-index:200;pointer-events:none;
   max-width:92vw;text-align:center;line-height:1.35;
@@ -710,16 +815,13 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 .fab{
-  position:fixed;right:calc(50% - 240px + 18px);bottom:calc(22px + env(safe-area-inset-bottom, 0px));
   width:58px;height:58px;border-radius:50%;
   background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
   color:var(--on-primary);border:1px solid rgba(255,255,255,.22);
   font-size:28px;font-weight:500;line-height:1;display:grid;place-items:center;padding-bottom:2px;
   box-shadow:0 16px 30px -10px var(--primary-glow), 0 8px 18px -8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3);
-  cursor:pointer;z-index:30;transition:transform .15s ease, box-shadow .15s ease;
+  cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;
 }
-.fab:active{transform:scale(.93)}
-@media(max-width:520px){.fab{right:18px}}
 
 .searchbox{position:relative;margin-bottom:12px}
 .searchbox input{padding-left:40px;background-color:var(--field);border-radius:14px}
@@ -842,6 +944,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
   }
 }
 
+@media (max-width:379px){
+  .brand p{display:none}
+  #nav .tab{font-size:9.5px}
+  .drawer{width:min(88vw,320px)}
+}
+
 @media (max-width:360px){
   .row3{grid-template-columns:1fr 1fr}
   .keypad{grid-template-columns:repeat(3,58px);gap:10px 14px}
@@ -850,6 +958,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
   .hero-row .g{width:100px}
   .kpi .v{font-size:17.5px}
   .brand p{display:none}
+  #nav{height:64px;grid-template-columns:1fr 1fr 62px 1fr 1fr;padding:6px 6px}
 }
 
 </style>
@@ -859,25 +968,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 <div class="app" id="appRoot">
   <header>
     <div class="top">
-      <div class="brand">
-        <div class="logo">₹</div>
-        <div><h1>FinPilot</h1><p>Smart money control</p></div>
+      <div class="top-l">
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" title="Open menu" aria-label="Open menu" aria-controls="drawer" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+        </button>
+        <div class="brand">
+          <div class="logo">₹</div>
+          <div><h1>FinPilot</h1><p>Smart money control</p></div>
+        </div>
       </div>
       <div class="hbtns">
-        <button class="icon-btn" id="lockBtn" title="Lock app" aria-label="Lock app">🔒</button>
-        <button class="icon-btn" id="darkBtn" title="Toggle theme" aria-label="Toggle dark mode">🌙</button>
+        <button class="icon-btn" id="lockBtn" title="Lock app" aria-label="Lock app"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+        <button class="icon-btn theme-btn" id="darkBtn" type="button" title="Toggle theme" aria-label="Switch to dark theme">
+          <svg class="ico-moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+          <svg class="ico-sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        </button>
       </div>
     </div>
-    <nav id="nav" aria-label="Main sections">
-      <button class="tab active" data-page="home">Home</button>
-      <button class="tab" data-page="transactions">Transactions</button>
-      <button class="tab" data-page="budgets">Budgets</button>
-      <button class="tab" data-page="goals">Goals</button>
-      <button class="tab" data-page="tools">Tools</button>
-      <button class="tab" data-page="insights">Insights</button>
-      <button class="tab" data-page="privacy">Privacy</button>
-      <button class="tab" data-page="more">More</button>
-    </nav>
   </header>
 
   <main id="mainContent" tabindex="-1">
@@ -1215,6 +1322,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
     <!-- MORE -->
     <section class="page" id="page-more">
       <div class="card">
+        <h3>Explore</h3>
+        <div class="shortcut-grid">
+          <button class="shortcut" type="button" onclick="go('budgets')"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6"/><circle cx="16.5" cy="13.5" r="1.2" fill="currentColor" stroke="none"/></svg></span>Budgets</button>
+          <button class="shortcut" type="button" onclick="go('goals')"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span>Goals</button>
+          <button class="shortcut" type="button" onclick="go('tools')"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span>Tools</button>
+          <button class="shortcut" type="button" onclick="go('privacy')"><span class="ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.4 2.9 7.6 7 9.8 4.1-2.2 7-5.4 7-9.8V6Z"/><path d="m9 12 2.1 2.1L15 10"/></svg></span>Privacy</button>
+        </div>
+      </div>
+      <div class="card">
         <h3>Account</h3>
         <div class="setting-row" style="border:none;padding-top:0">
           <div><div class="t" id="accountTitle">Local only</div><div class="s" id="accountSub">No account. Everything stays on this phone.</div></div>
@@ -1267,7 +1383,89 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
     </section>
   </main>
 
-  <button class="fab" id="fabAdd" title="Add transaction" aria-label="Add transaction">+</button>
+  <nav id="nav" aria-label="Main sections">
+    <span class="nav-ind" id="navInd" aria-hidden="true"></span>
+    <button class="tab active" data-page="home" aria-current="page">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.2V21h13V9.2"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-page="transactions">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L5 21V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6"/></svg>
+      <span>Transactions</span>
+    </button>
+    <button class="fab" id="fabAdd" type="button" title="Add transaction" aria-label="Add transaction">+</button>
+    <button class="tab" data-page="insights">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5h-4.9Z"/></svg>
+      <span>Insights</span>
+    </button>
+    <button class="tab" data-page="more">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="brand">
+        <div class="logo">₹</div>
+        <div><h1>FinPilot</h1><p>Smart money control</p></div>
+      </div>
+      <button class="icon-btn" id="drawerClose" type="button" title="Close menu" aria-label="Close menu">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-sec">Navigation</div>
+    <div class="drawer-nav">
+      <button class="tab active" data-page="home" aria-current="page">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.2V21h13V9.2"/><path d="M9.5 21v-6h5v6"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="tab" data-page="transactions">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L5 21V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6"/></svg>
+        <span>Transactions</span>
+      </button>
+      <button class="tab" data-page="budgets">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6"/><circle cx="16.5" cy="13.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <span>Budgets</span>
+      </button>
+      <button class="tab" data-page="goals">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <span>Goals</span>
+      </button>
+      <button class="tab" data-page="tools">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="3"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
+        <span>Tools</span>
+      </button>
+      <button class="tab" data-page="insights">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5h-4.9Z"/></svg>
+        <span>Insights</span>
+      </button>
+      <button class="tab" data-page="privacy">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.4 2.9 7.6 7 9.8 4.1-2.2 7-5.4 7-9.8V6Z"/><path d="m9 12 2.1 2.1L15 10"/></svg>
+        <span>Privacy</span>
+      </button>
+      <button class="tab" data-page="more">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+        <span>More</span>
+      </button>
+    </div>
+    <div class="drawer-sec">Theme</div>
+    <div class="theme-seg" role="group" aria-label="Theme">
+      <button type="button" class="theme-opt" data-theme-set="light" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+        <span>Light</span>
+      </button>
+      <button type="button" class="theme-opt" data-theme-set="dark" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        <span>Dark</span>
+      </button>
+    </div>
+    <div class="drawer-foot">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.4 2.9 7.6 7 9.8 4.1-2.2 7-5.4 7-9.8V6Z"/><path d="m9 12 2.1 2.1L15 10"/></svg>
+      <span>Your data stays encrypted on this device.</span>
+    </div>
+  </aside>
 </div>
 
 <!-- ADD TRANSACTION SHEET -->
@@ -1582,13 +1780,48 @@ function cssVar(name){ return getComputedStyle(document.body).getPropertyValue(n
 function go(page){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   const el = $("page-"+page); if(el) el.classList.add("active");
+  /* Secondary sections live in the slide-out menu / More page; keep "More" lit in the bottom bar. */
+  const parentMap = { budgets:"more", goals:"more", tools:"more", privacy:"more" };
+  const parent = parentMap[page] || page;
   document.querySelectorAll(".tab").forEach(t=>{
-    const on = t.dataset.page===page;
+    const inDrawer = !!(t.closest && t.closest(".drawer"));
+    const on = t.dataset.page === page || (!inDrawer && t.dataset.page === parent);
     t.classList.toggle("active", on);
-    if(on) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+    if(on && t.dataset.page === page) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
   });
   const m = document.querySelector("main"); if(m) m.scrollTop = 0;
+  /* The document itself scrolls (main grows with its content), so reset the page scroll too. */
+  if(typeof window !== "undefined" && typeof window.scrollTo === "function"){ try{ window.scrollTo(0, 0); }catch(e){} }
   renderPage(page);
+  moveNavInd();
+}
+/* Slide the active pill in the bottom navigation bar under the selected tab. */
+function moveNavInd(){
+  const nav = $("nav"), ind = $("navInd");
+  if(!nav || !ind) return;
+  const act = nav.querySelector ? nav.querySelector(".tab.active") : null;
+  if(!act || typeof nav.getBoundingClientRect !== "function"){ ind.style.opacity = "0"; return; }
+  const nr = nav.getBoundingClientRect(), ar = act.getBoundingClientRect();
+  if(!ar.width){ ind.style.opacity = "0"; return; }
+  ind.style.opacity = "1";
+  ind.style.width = ar.width + "px";
+  ind.style.transform = "translateX(" + (ar.left - nr.left - (nav.clientLeft || 0)) + "px)";
+}
+/* Keep the header theme button and the drawer Light/Dark switch in sync. */
+function syncThemeControls(){
+  const dark = document.body.classList.contains("dark");
+  const opts = document.querySelectorAll("[data-theme-set]");
+  if(opts && opts.forEach) opts.forEach(b=>{
+    const on = (b.dataset.themeSet === "dark") === dark;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const btn = $("darkBtn");
+  if(btn){
+    const label = dark ? "Switch to light theme" : "Switch to dark theme";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+  }
 }
 function renderAll(){
   if(!state) return;
@@ -2372,7 +2605,11 @@ function rgbaPrimary(a){
 }
 function setup(canvas){
   const dpr = window.devicePixelRatio||1;
-  const w = canvas.clientWidth, h = parseInt(canvas.getAttribute("height"))||150;
+  /* Capture the logical height once: canvas.height is overwritten with h*dpr below,
+     so re-reading the height attribute would compound the chart height on every render. */
+  if(!canvas.dataset.baseH) canvas.dataset.baseH = String(parseInt(canvas.getAttribute("height"))||150);
+  const h = parseInt(canvas.dataset.baseH)||150;
+  const w = canvas.clientWidth;
   canvas.width = w*dpr; canvas.height = h*dpr;
   canvas.style.height = h + "px";
   const ctx = canvas.getContext("2d");
@@ -3080,6 +3317,7 @@ function toggleDark(force){
   savePrefs();
   document.body.classList.toggle("dark", dark);
   syncNativeTheme();
+  if(typeof syncThemeControls === "function") syncThemeControls();
   $("setDark").checked = dark;
   save(); renderAll();
 }
@@ -4417,6 +4655,26 @@ function hideLockOverlay(){
   const m = $("mainContent"); if(m && m.focus){ try{ m.focus(); }catch(e){} }
 }
 
+/* ---------- slide-out navigation drawer ---------- */
+function openDrawer(){
+  const d = $("drawer"), b = $("drawerBackdrop"), m = $("menuBtn");
+  if(!d) return;
+  d.classList.add("open"); if(b) b.classList.add("open");
+  d.setAttribute("aria-hidden","false");
+  if(m) m.setAttribute("aria-expanded","true");
+  document.body.classList.add("drawer-open");
+  const c = $("drawerClose");
+  if(c && c.focus){ setTimeout(()=>{ try{ c.focus(); }catch(e){} }, 60); }
+}
+function closeDrawer(){
+  const d = $("drawer"), b = $("drawerBackdrop"), m = $("menuBtn");
+  if(!d || !d.classList.contains("open")) return;
+  d.classList.remove("open"); if(b) b.classList.remove("open");
+  d.setAttribute("aria-hidden","true");
+  if(m){ m.setAttribute("aria-expanded","false"); if(m.focus){ try{ m.focus(); }catch(e){} } }
+  document.body.classList.remove("drawer-open");
+}
+
 /* ---------- welcome / login screen (shown only before a vault exists) ---------- */
 let welcomeBusy = false;
 let welcomeEmailMode = "signin";   /* signin | signup */
@@ -4767,6 +5025,8 @@ async function enterApp(){
   hideLockOverlay();
   renderAll();
   renderAccountCard();
+  if(typeof moveNavInd === "function") moveNavInd();
+  if(typeof requestAnimationFrame === "function") requestAnimationFrame(moveNavInd);
   lastTouch = Date.now();
   LEGACY_KEYS.forEach(safeDel);
   if(!hasVault()) toast("Storage unavailable — changes will not be saved");
@@ -4777,6 +5037,7 @@ async function lockNow(reason){
   if(!state) return;
   await flushVault();
   state = null;
+  closeDrawer();
   cryptoKey = null;
   authSession = null;
   pendingPhoto = null;
@@ -4799,6 +5060,7 @@ function applyPrefsTheme(){
   document.documentElement.style.setProperty("--primary-dark", shade(prefs.accent, -18));
   document.body.classList.toggle("dark", !!prefs.dark);
   syncNativeTheme();
+  if(typeof syncThemeControls === "function") syncThemeControls();
 }
 function saveAutoLock(){
   const v = Number($("autoLockSel").value);
@@ -5016,6 +5278,15 @@ function wireAll(){
   $("nav").addEventListener("click", e=>{
     const b = e.target.closest(".tab"); if(b) go(b.dataset.page);
   });
+  $("menuBtn").addEventListener("click", openDrawer);
+  $("drawerClose").addEventListener("click", closeDrawer);
+  $("drawerBackdrop").addEventListener("click", closeDrawer);
+  $("drawer").addEventListener("click", e=>{
+    const tb = e.target.closest("[data-theme-set]");
+    if(tb){ toggleDark(tb.dataset.themeSet === "dark"); return; }
+    const b = e.target.closest(".tab");
+    if(b){ go(b.dataset.page); closeDrawer(); }
+  });
   /* Dynamic ids live in data-* attributes, never inside inline JS strings. */
   ["txList","recentList"].forEach(id=>{
     const el = $(id); if(!el) return;
@@ -5116,7 +5387,7 @@ function wireAll(){
   });
 
   let rz = null;
-  window.addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(renderAll, 150); });
+  window.addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(()=>{ renderAll(); if(typeof moveNavInd === "function") moveNavInd(); }, 150); });
 }
 
 /* ---------- boot ---------- */
@@ -5169,6 +5440,10 @@ document.addEventListener("keydown", e=>{
       e.preventDefault(); first.focus();
     }
     return;
+  }
+  if(e.key === "Escape"){
+    const d = $("drawer");
+    if(d && d.classList.contains("open")){ closeDrawer(); return; }
   }
   if(e.key !== "Escape") return;
   const open = [...document.querySelectorAll(".modal.open")].pop();

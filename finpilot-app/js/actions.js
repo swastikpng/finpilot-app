@@ -327,6 +327,7 @@ function toggleDark(force){
   savePrefs();
   document.body.classList.toggle("dark", dark);
   syncNativeTheme();
+  if(typeof syncThemeControls === "function") syncThemeControls();
   $("setDark").checked = dark;
   save(); renderAll();
 }

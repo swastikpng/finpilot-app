@@ -11,7 +11,11 @@ function rgbaPrimary(a){
 }
 function setup(canvas){
   const dpr = window.devicePixelRatio||1;
-  const w = canvas.clientWidth, h = parseInt(canvas.getAttribute("height"))||150;
+  /* Capture the logical height once: canvas.height is overwritten with h*dpr below,
+     so re-reading the height attribute would compound the chart height on every render. */
+  if(!canvas.dataset.baseH) canvas.dataset.baseH = String(parseInt(canvas.getAttribute("height"))||150);
+  const h = parseInt(canvas.dataset.baseH)||150;
+  const w = canvas.clientWidth;
   canvas.width = w*dpr; canvas.height = h*dpr;
   canvas.style.height = h + "px";
   const ctx = canvas.getContext("2d");

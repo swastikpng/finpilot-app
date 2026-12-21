@@ -218,13 +218,48 @@ function cssVar(name){ return getComputedStyle(document.body).getPropertyValue(n
 function go(page){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   const el = $("page-"+page); if(el) el.classList.add("active");
+  /* Secondary sections live in the slide-out menu / More page; keep "More" lit in the bottom bar. */
+  const parentMap = { budgets:"more", goals:"more", tools:"more", privacy:"more" };
+  const parent = parentMap[page] || page;
   document.querySelectorAll(".tab").forEach(t=>{
-    const on = t.dataset.page===page;
+    const inDrawer = !!(t.closest && t.closest(".drawer"));
+    const on = t.dataset.page === page || (!inDrawer && t.dataset.page === parent);
     t.classList.toggle("active", on);
-    if(on) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+    if(on && t.dataset.page === page) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
   });
   const m = document.querySelector("main"); if(m) m.scrollTop = 0;
+  /* The document itself scrolls (main grows with its content), so reset the page scroll too. */
+  if(typeof window !== "undefined" && typeof window.scrollTo === "function"){ try{ window.scrollTo(0, 0); }catch(e){} }
   renderPage(page);
+  moveNavInd();
+}
+/* Slide the active pill in the bottom navigation bar under the selected tab. */
+function moveNavInd(){
+  const nav = $("nav"), ind = $("navInd");
+  if(!nav || !ind) return;
+  const act = nav.querySelector ? nav.querySelector(".tab.active") : null;
+  if(!act || typeof nav.getBoundingClientRect !== "function"){ ind.style.opacity = "0"; return; }
+  const nr = nav.getBoundingClientRect(), ar = act.getBoundingClientRect();
+  if(!ar.width){ ind.style.opacity = "0"; return; }
+  ind.style.opacity = "1";
+  ind.style.width = ar.width + "px";
+  ind.style.transform = "translateX(" + (ar.left - nr.left - (nav.clientLeft || 0)) + "px)";
+}
+/* Keep the header theme button and the drawer Light/Dark switch in sync. */
+function syncThemeControls(){
+  const dark = document.body.classList.contains("dark");
+  const opts = document.querySelectorAll("[data-theme-set]");
+  if(opts && opts.forEach) opts.forEach(b=>{
+    const on = (b.dataset.themeSet === "dark") === dark;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const btn = $("darkBtn");
+  if(btn){
+    const label = dark ? "Switch to light theme" : "Switch to dark theme";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+  }
 }
 function renderAll(){
   if(!state) return;
