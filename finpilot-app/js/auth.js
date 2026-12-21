@@ -4,8 +4,11 @@
       Turning it off restores a strictly zero-network app.
    2. Google uses OAuth 2.0 Authorization Code + PKCE in the system
       browser (Chrome Custom Tabs on Android). No client secret, no login inside
-      the WebView, and the PKCE verifier stays in memory (browser fallback: the
-      tab's sessionStorage only). Only the auth code exchange reaches Supabase.
+      the WebView. The PKCE verifier lives in memory; a short-lived (10 minute)
+      copy is kept in app-private storage only so a sign-in still completes if
+      Android recreates the WebView while the browser is open, and it is
+      deleted as soon as the callback is handled. Only the auth code exchange
+      reaches Supabase.
    3. Email sends only email + password, and only when the user taps Sign in.
    4. The refresh token lives INSIDE the encrypted vault (state.account),
       never in plaintext localStorage. Access tokens live in memory only.
@@ -19,6 +22,8 @@
 
 const AUTH_CFG_KEY = "finpilot_authcfg";
 const AUTH_PKCE_TMP = "finpilot_auth_pkce_tmp";
+const AUTH_PKCE_NATIVE_TMP = "finpilot_auth_pkce_native_tmp";
+const AUTH_PKCE_MAX_AGE = 600000;
 const AUTH_REDIRECT_URI = "finpilot://auth-callback";
 
 const AUTH_DEFAULTS = {
@@ -58,6 +63,7 @@ function authLoad(){
   authCfg = (AUTH_DEFAULTS.url && AUTH_DEFAULTS.key)
     ? { url:AUTH_DEFAULTS.url, key:AUTH_DEFAULTS.key }
     : null;
+  authPkceCleanup();
 }
 function authConfigured(){ return !!(authCfg && authCfg.url && authCfg.key); }
 
@@ -347,6 +353,59 @@ async function authProviderEnabled(provider){
 }
 async function authGoogleEnabled(){ return authProviderEnabled("google"); }
 
+/* Short-lived PKCE copies. Android keeps one in app-private storage so the
+   flow survives the WebView being recreated while the browser is open; the
+   web fallback keeps one in sessionStorage for its full-page redirect. Both
+   expire after 10 minutes and are removed on every callback. */
+function authPkceClear(){
+  try{ sessionStorage.removeItem(AUTH_PKCE_TMP); }catch(e){}
+  try{ localStorage.removeItem(AUTH_PKCE_NATIVE_TMP); }catch(e){}
+}
+function authPkceSaveNative(){
+  try{ localStorage.setItem(AUTH_PKCE_NATIVE_TMP, JSON.stringify(authPkce)); }catch(e){}
+}
+function authPkceValid(saved, bridge){
+  if(!saved || typeof saved !== "object") return false;
+  if(typeof saved.verifier !== "string" || saved.verifier.length < 43) return false;
+  if(saved.provider !== "google") return false;
+  const age = Date.now() - Number(saved.createdAt || 0);
+  if(!(age >= -5000 && age < AUTH_PKCE_MAX_AGE)) return false;
+  if(bridge) return saved.redirectUri === AUTH_REDIRECT_URI;
+  return /^https?:\/\//i.test(String(saved.redirectUri || ""));
+}
+function authPkceRestore(bridge){
+  let raw = null;
+  try{
+    raw = bridge
+      ? localStorage.getItem(AUTH_PKCE_NATIVE_TMP)
+      : sessionStorage.getItem(AUTH_PKCE_TMP);
+  }catch(e){ raw = null; }
+  let saved = null;
+  try{ saved = JSON.parse(raw || "null"); }catch(e){ saved = null; }
+  if(!authPkceValid(saved, bridge)) return null;
+  return {
+    verifier: saved.verifier,
+    redirectUri: saved.redirectUri,
+    createdAt: Number(saved.createdAt),
+    context: saved.context === "welcome" ? "welcome" : "modal",
+    provider: "google"
+  };
+}
+function authPkceCleanup(){
+  const drop = (store, key)=>{
+    try{
+      const raw = store.getItem(key);
+      if(!raw) return;
+      let saved = null;
+      try{ saved = JSON.parse(raw); }catch(e){ saved = null; }
+      const age = Date.now() - Number(saved && saved.createdAt || 0);
+      if(!saved || !(age >= -5000 && age < AUTH_PKCE_MAX_AGE)) store.removeItem(key);
+    }catch(e){}
+  };
+  try{ drop(localStorage, AUTH_PKCE_NATIVE_TMP); }catch(e){}
+  try{ drop(sessionStorage, AUTH_PKCE_TMP); }catch(e){}
+}
+
 async function authStartOAuth(provider, context){
   const p = String(provider || "").toLowerCase();
   if(p !== "google") throw new Error("Unsupported sign-in provider.");
@@ -375,16 +434,19 @@ async function authStartOAuth(provider, context){
     "&code_challenge_method=s256";
 
   const ctx = context === "welcome" ? "welcome" : "modal";
+  authPkceClear();
   authPkce = { verifier, redirectUri, createdAt: Date.now(), context: ctx, provider: p };
   authPendingContext = ctx;
   authPendingProvider = p;
 
   if(bridge){
+    authPkceSaveNative();
     const started = authBridgeOpen(bridge, p, authorizeUrl, redirectUri);
     if(!started){
       authPkce = null;
       authPendingContext = "";
       authPendingProvider = "";
+      authPkceClear();
       throw new Error("Could not open the browser for " + name + " sign-in.");
     }
     return { pending:true };
@@ -451,7 +513,7 @@ async function authHandleCallback(raw){
     authPendingContext = "";
     authPendingProvider = "";
     authPkce = null;
-    try{ sessionStorage.removeItem(AUTH_PKCE_TMP); }catch(e){}
+    authPkceClear();
     authCallbackResult(ctx, result);
     return !!(result && result.ok);
   };
@@ -461,13 +523,10 @@ async function authHandleCallback(raw){
   if(!p.code) return finish({ ok:false, error: authOauthName(provider) + " sign-in was cancelled." });
 
   if(!authPkce){
-    /* Browser fallback only: the page reloads during a full-page redirect. */
-    try{
-      const saved = JSON.parse(sessionStorage.getItem(AUTH_PKCE_TMP) || "null");
-      if(saved && saved.verifier && Date.now() - Number(saved.createdAt || 0) < 600000){
-        authPkce = saved;
-      }
-    }catch(e){}
+    /* The page/WebView may have been recreated while the browser was open:
+       browser fallback restores from sessionStorage, Android from its short-lived
+       app-private copy. */
+    authPkce = authPkceRestore(!!authBridge());
   }
   if(!authPkce)
     return finish({ ok:false, error:"Sign-in expired — tap Continue with " + authOauthName(provider) + " again." });

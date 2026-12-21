@@ -1,10 +1,12 @@
 /* ==========================================================================
-   FinPilot — premium UI theme (v1.4.5)
+   FinPilot — premium UI theme (v1.4.6)
    v1.4.4 added the bottom tab bar (sliding active pill + centre add button)
-   and the slide-out menu drawer. v1.4.5 lowers the bar slightly and trims
-   the header/content top spacing and bottom clearance. Existing selectors,
-   ids and behaviour hooks are kept so navigation, theme syncing and the
-   lock flow are intact.
+   and the slide-out menu drawer. v1.4.5 tuned spacing. v1.4.6 moves to a
+   standard mobile layout: compact top app bar (menu + brand + round icon
+   actions) and a full-width docked bottom navigation bar that sits on the
+   bottom edge (safe-area aware) with the centre add button raised above it,
+   plus a sign-in reliability update. Existing selectors, ids and behaviour
+   hooks are kept so navigation, theme syncing and the lock flow stay intact.
    ========================================================================== */
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -146,30 +148,31 @@ canvas{width:100%;display:block}
 
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
 
-/* ---------- header ---------- */
+/* ---------- header (mobile top app bar) ---------- */
 header{
   background:var(--header-bg);
   -webkit-backdrop-filter:blur(20px) saturate(160%);
   backdrop-filter:blur(20px) saturate(160%);
-  padding:calc(8px + env(safe-area-inset-top, 0px)) 16px 9px;
+  padding:calc(7px + env(safe-area-inset-top, 0px)) 10px 7px;
   border-bottom:1px solid var(--border);
   position:sticky;top:0;z-index:20;
 }
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.top-l{display:flex;align-items:center;gap:9px;min-width:0}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px}
+.top-l{display:flex;align-items:center;gap:2px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand > div:last-child{min-width:0}
 .logo{
-  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  width:32px;height:32px;border-radius:10px;flex-shrink:0;
   background:linear-gradient(145deg,var(--primary) 0%,var(--primary-dark) 100%);
   display:grid;place-items:center;color:var(--on-primary);
-  font-weight:800;font-size:17px;letter-spacing:-.3px;
+  font-weight:800;font-size:15px;letter-spacing:-.3px;
   box-shadow:0 8px 18px -8px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.14);
   border:1px solid rgba(255,255,255,.14);
 }
-.brand h1{font-size:18px;font-weight:800;letter-spacing:-.45px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand h1{font-size:17.5px;font-weight:800;letter-spacing:-.45px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand p{font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbtns{display:flex;gap:8px;flex-shrink:0}
+header .brand p{display:none}
+.hbtns{display:flex;gap:2px;flex-shrink:0}
 .icon-btn{
   width:40px;height:40px;border-radius:13px;border:1px solid var(--border);
   background:var(--card);color:var(--text-2);display:grid;place-items:center;
@@ -178,33 +181,37 @@ header{
 }
 .icon-btn:active{background:var(--primary-soft);color:var(--primary-ink);transform:scale(.94)}
 .icon-btn svg{width:18px;height:18px;display:block}
-.menu-btn{background:linear-gradient(180deg,var(--card),var(--card-2))}
+header .icon-btn{width:42px;height:42px;border-radius:50%;border-color:transparent;background:transparent;box-shadow:none}
+header .icon-btn:active{background:var(--primary-soft);color:var(--primary-ink);transform:scale(.94)}
+.menu-btn{background:transparent}
 .theme-btn .ico-sun{display:none}
 body.dark .theme-btn .ico-sun{display:block}
 body.dark .theme-btn .ico-moon{display:none}
 
 /* ---------- main / pages ---------- */
-main{flex:1;padding:10px 15px calc(108px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
+main{flex:1;padding:10px 15px calc(88px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
 .page{display:none}
 .page.active{display:block;animation:pageIn .28s cubic-bezier(.22,.8,.36,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-/* ---------- bottom navigation (floating tab bar with sliding pill + center add) ---------- */
+/* ---------- bottom navigation (full-width docked bar with sliding pill + center add) ---------- */
 #nav{
-  position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom, 0px));
+  position:fixed;left:50%;bottom:0;
   transform:translateX(-50%);
-  width:min(calc(100% - 24px),456px);height:66px;z-index:30;
-  display:grid;grid-template-columns:1fr 1fr 68px 1fr 1fr;align-items:center;
-  padding:6px 8px;border-radius:24px;
-  background:var(--nav-bg);border:1px solid var(--border);
-  box-shadow:var(--nav-shadow);
+  width:100%;max-width:480px;height:calc(64px + env(safe-area-inset-bottom, 0px));z-index:30;
+  display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:center;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-radius:0;
+  background:var(--nav-bg);border:0;border-top:1px solid var(--border);
+  box-shadow:0 -10px 28px -22px rgba(15,23,42,.38);
   -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
 }
+body.dark #nav{box-shadow:0 -10px 28px -20px rgba(0,0,0,.75)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   #nav{background:var(--card)}
 }
 #nav .nav-ind{
-  position:absolute;top:7px;left:0;height:52px;width:0;border-radius:17px;
+  position:absolute;top:6px;left:0;height:52px;width:0;border-radius:16px;
   background:var(--primary-soft);border:1px solid var(--primary-ring);
   opacity:0;pointer-events:none;z-index:0;
   transition:transform .34s cubic-bezier(.22,.9,.3,1), width .34s cubic-bezier(.22,.9,.3,1), opacity .2s ease;
@@ -797,7 +804,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 
 /* ---------- toast / fab / search ---------- */
 .toast{
-  position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(16px);
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(16px);
   background:var(--toast-bg);color:#fff;padding:11px 18px;border-radius:18px;
   font-size:13px;font-weight:600;opacity:0;z-index:200;pointer-events:none;
   max-width:92vw;text-align:center;line-height:1.35;
@@ -951,5 +958,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
   .hero-row .g{width:100px}
   .kpi .v{font-size:17.5px}
   .brand p{display:none}
-  #nav{height:64px;grid-template-columns:1fr 1fr 62px 1fr 1fr;padding:6px 6px}
+  #nav{height:calc(62px + env(safe-area-inset-bottom, 0px));grid-template-columns:1fr 1fr 60px 1fr 1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px))}
 }
