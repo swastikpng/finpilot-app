@@ -18,9 +18,9 @@ Web assets synced with `FINPILOT_AUTH_ORIGIN=https://*.supabase.co` (Google/emai
 |---|---|---|---|
 | Release APK (production AdMob IDs + Google/email sign-in) | 3,511,588 | `FinPilot-1.4.7-release.apk` | `c8699c93247c1574d97e53c8464dc4898368f742809b400bf7961f651e84d2e5` |
 | Release AAB (production AdMob IDs + Google/email sign-in) | 5,660,810 | `FinPilot-1.4.7-release.aab` | `7970a4d843c856d5831f23f79af3a349da865ceac1907f0c723e34f4485f74e6` |
-| Debug APK (Google test ads) | see CI artifact `FinPilot-debug-apk` (zip 8,580,026) | `FinPilot-1.4.7-debug-testads.apk` once copied | — |
+| Debug APK (Google test ads) | 9,844,686 | `FinPilot-1.4.7-debug-testads.apk` | `922ef9e013c8a0e93c7526bf1640b47f70886982393bb63697cbf870cf185fe4` |
 
-Copies were placed in the project working folder and `/sdcard/Download/` (release APK + AAB), and the chat working folder (`FinPilot-1.4.7-release.apk`, `FinPilot-1.4.7-release.aab`). Previous deliverables (`FinPilot-1.4.6-*`, `1.4.5`, `1.4.4`, `1.4.3`, `1.4.2`, `1.4.1`, `1.4.0`, `1.3.0`, `1.2.0`, `1.1.0`, `FinPilot-debug.apk`, `artifacts-v120/`) were left untouched.
+Copies were placed in the project working folder, the chat working folder and `/sdcard/Download/` (release APK + AAB + debug APK). Previous deliverables (`FinPilot-1.4.6-*`, `1.4.5`, `1.4.4`, `1.4.3`, `1.4.2`, `1.4.1`, `1.4.0`, `1.3.0`, `1.2.0`, `1.1.0`, `FinPilot-debug.apk`, `artifacts-v120/`) were left untouched.
 
 ## What's new in 1.4.7
 
@@ -40,16 +40,17 @@ Spacing-only fine-tune of the 1.4.6 standard mobile layout — **no colour, font
 
 ## Checks performed on the downloaded artifacts
 
-- ZIP integrity (`unzip -tq`) on release APK and release AAB: OK.
-- `aapt2 dump badging` (release APK): `com.finpilot.app`, versionCode `14`, versionName `1.4.7`, minSdk `24`, compile/target SDK `36`; launchable `com.finpilot.app.MainActivity`. AAB manifest contains version string `1.4.7` and `com.finpilot.app`.
+- ZIP integrity (`unzip -tq`) on release APK, release AAB and debug APK: OK.
+- `aapt2 dump badging` (release APK): `com.finpilot.app`, versionCode `14`, versionName `1.4.7`, minSdk `24`, compile/target SDK `36`; launchable `com.finpilot.app.MainActivity`. Debug APK: same package, versionCode `14`, versionName `1.4.7`. AAB manifest contains version string `1.4.7` and `com.finpilot.app`.
 - Permission list identical to 1.4.6 (9 permissions): `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 - AdMob separation re-verified:
   - Release APK manifest (`aapt2 dump xmltree`): production App ID `ca-app-pub-1699479194961692~1440222408`; no test App ID. Release AAB manifest: production App ID present; no test App ID.
   - Release APK `classes.dex` and AAB `base/dex/classes.dex`: production Banner unit `ca-app-pub-1699479194961692/6191829513` present; 0 occurrences of test publisher ID `3940256099942544`.
+  - Debug APK manifest: test App ID `ca-app-pub-3940256099942544~3347511713`; no production App ID. Debug dex (`classes3.dex`): the four test unit IDs (`6300978111`, `1033173712`, `5224354917`, `2247696110`) present; 0 occurrences of production publisher ID `1699479194961692` across all four dex files.
 - Bridge dex strings present in release: `startOAuth`, `setDarkMode`, `showPrivacyOptions`, `saveFile`.
-- **Facebook removal still verified on artifacts:** release APK `classes.dex` and release AAB `base/dex/classes.dex` have **0 case-insensitive matches for `facebook`**.
+- **Facebook removal still verified on artifacts:** release APK `classes.dex`, release AAB `base/dex/classes.dex` and all four debug APK dex files have **0 case-insensitive matches for `facebook`**.
 - Bundled web assets: release APK `assets/www` and release AAB `base/assets/www` — `styles.css`, `js/*.js` and other files byte-identical to the source (only `index.html` differs by the injected CSP meta tag); `styles.css` in both APK and AAB identical to `finpilot-app/styles.css`. CSP present in `index.html` with `default-src 'none'`, `connect-src https://*.supabase.co`, `font-src 'none'`, `frame-src 'none'`.
-- `apksigner verify --print-certs`: release APK verifies (v2 scheme, `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`). Release AAB verified with `jarsigner -verify` (exit 0) and the same certificate via `keytool -printcert -jarfile`.
+- `apksigner verify --print-certs`: release and debug APKs verify (v2 scheme, `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`). Release AAB verified with `jarsigner -verify` (exit 0) and the same certificate via `keytool -printcert -jarfile`.
 
 ## Web/test verification (executed before push)
 
