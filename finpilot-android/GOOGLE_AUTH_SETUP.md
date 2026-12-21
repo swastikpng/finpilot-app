@@ -21,7 +21,7 @@ FinPilot v1.4.2 ships optional account sign-in with two providers:
 - Facebook sign-in was removed in 1.4.2 (no button, code or bridge allowlist)
   and the Supabase Facebook provider is disabled.
 
-## Current status of the shared project (checked 2026-12-20)
+## Current status of the shared project (checked 2026-12-21)
 
 `GET https://jqouhdxnnnlcbhjictcg.supabase.co/auth/v1/settings` (with the
 publishable key) returns `external.google = true`, `external.email = true`,
@@ -30,7 +30,7 @@ is on).
 
 | Provider | Status | What was observed |
 |---|---|---|
-| Google | **Enabled — works on a real Android device (owner-confirmed 2026-12-20)** | `/auth/v1/authorize?provider=google&redirect_to=finpilot://auth-callback…` → 302 to `accounts.google.com/o/oauth2/v2/auth` with client `1021971261414-2hnngbopnhev6p0q08lm1cns1ltd7isv.apps.googleusercontent.com` and `redirect_uri=https://jqouhdxnnnlcbhjictcg.supabase.co/auth/v1/callback` → Google's sign-in page. After fixing the Supabase **Site URL** (`.supabase.co`, not `.com`) and adding `finpilot://auth-callback` to **Redirect URLs**, the owner confirmed Google login works on the phone. |
+| Google | **Enabled — works on a real Android device (owner-confirmed 2026-12-20 on 1.4.2)** | `/auth/v1/authorize?provider=google&redirect_to=finpilot://auth-callback…` (no API-key header needed) returns 302 to `accounts.google.com/o/oauth2/v2/auth` with client `1021971261414-2hnngbopnhev6p0q08lm1cns1ltd7isv.apps.googleusercontent.com` and `redirect_uri=https://jqouhdxnnnlcbhjictcg.supabase.co/auth/v1/callback` → Google's sign-in page. After fixing the Supabase **Site URL** (`.supabase.co`, not `.com`) and adding `finpilot://auth-callback` to **Redirect URLs**, the owner confirmed Google login works on the phone. Since **1.4.6** the short-lived PKCE verifier copy is kept in app-private storage and deleted on every callback, so the flow also finishes if Android recreates the WebView while the browser is open (verified in the real WebView with the deep link + Supabase token endpoint). |
 | Email | **Enabled; confirmation required** | Email/password sign-in works for existing confirmed accounts. New sign-ups need the confirmation email before first sign-in because `mailer_autoconfirm = false`. The welcome screen shows "Account created. Confirm … from your inbox, then sign in." |
 | Facebook | **Removed from the app; disabled in Supabase** | No Facebook button, helper or `startOAuth` allowlist entry in 1.4.2; `external.facebook = false`. |
 
@@ -108,7 +108,7 @@ Supabase → **Authentication → Providers → Email** is enabled. With
 
 ## Part D — Verify on a real device
 
-1. Install `FinPilot-1.4.4-release.apk` (or the debug test-ads APK). Fresh
+1. Install `FinPilot-1.4.7-release.apk` (or the debug test-ads APK). Fresh
    install (or erase all data) → welcome/login screen appears with Google,
    email and "Use without account" (no Facebook button).
 2. **Google:** tap **Continue with Google** → Chrome Custom Tab opens → choose
@@ -151,9 +151,10 @@ Supabase → **Authentication → Providers → Email** is enabled. With
 | Google Cloud / browser error "Invalid redirect: Cannot contain whitespace" | Remove leading/trailing spaces or newlines from the Authorized redirect URI; paste it cleanly and Save. |
 | Google shows `redirect_uri_mismatch` | The Authorized redirect URI in Google Cloud must be exactly `https://<project-ref>.supabase.co/auth/v1/callback` (no trailing slash, correct project ref). |
 | Google shows `invalid_client` | Supabase's Google provider has the wrong Client ID/Secret (or the wrong client type). Re-paste the Web client ID + secret from Google Cloud. |
-| Google shows `access_denied` | User cancelled, or the OAuth consent screen is in Testing and the account is not a Test user. |
+| Google shows "Access blocked: FinPilot has not completed the Google verification process" or `Error 403: access_denied` right after choosing an account | The OAuth consent screen is in **Testing** and that Google account is not a **Test user**. Fix in Google Cloud Console → APIs & Services → OAuth consent screen: either **Publish app** (External / Production) or add the Gmail under Test users. No APK change needed. |
+| Google shows `access_denied` (returned to the app as "Google sign-in was cancelled.") | User cancelled, or the OAuth consent screen is in Testing and the account is not a Test user. |
 | After consent the browser stays on Supabase/your Site URL, or shows a localhost URL | Fix **Authentication → URL Configuration**: Site URL should be `https://jqouhdxnnnlcbhjictcg.supabase.co` and `finpilot://auth-callback` must be in Redirect URLs. No APK rebuild needed. |
-| App returns to welcome screen saying "Sign-in expired — tap Continue with Google again." | Android/WebView killed the app while the browser was open, so the in-memory PKCE verifier was lost. Just start again. |
+| App returns to welcome screen saying "Sign-in expired — tap Continue with Google again." | More than 10 minutes passed in the browser, or the verifier was cleared. Since 1.4.6 a WebView restart no longer loses the verifier; just start again and finish within 10 minutes. |
 | Email sign-up says "Confirm your email first — check your inbox." | Expected while Confirm email is on; click the link in the email, then sign in. |
 | Email sign-in fails | Check the Email provider is enabled in Supabase and the account is confirmed; an unconfirmed account cannot sign in. |
 

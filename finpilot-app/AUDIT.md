@@ -9,6 +9,65 @@ replaced.
 
 ---
 
+## v1.4.7 addendum (21 December 2026)
+
+- **Spacing fine-tune only** (no colour, font, icon, behaviour or auth/API
+  change): header padding `4px + safe-area 10px 6px`, `.top` min-height
+  40 px, header icon buttons 40 px, logo 30 px, title 17 px → header height
+  50.7 px on a 392 px viewport (was 56.7 px, i.e. 6 px higher, same status
+  bar/safe-area handling). First card still starts 10 px below the header
+  (y=60.7). The docked bottom bar stays 64 px + safe area flush to the bottom
+  edge; the tab icon+label group now starts 9.3 px from the tab top
+  (`#nav .tab{padding:9px 2px 3px}` vs 6 px centring before) so tabs sit 3 px
+  lower inside the bar. Tabs remain equal width (78.2 px each), FAB 58 px
+  raised 9.2 px above the bar, sliding pill aligned 78.2×52 px. All 8 pages
+  still have `scrollWidth` 392 (0 horizontal overflow) and content ends
+  ~38 px above the bar at full scroll; drawer 320 px / 8 rows, dark theme
+  body `rgb(7,11,21)` and nav `rgba(13,20,36,.88)` unchanged.
+- Version `1.4.7` (versionCode 14). See `../finpilot-android/BUILD_REPORT.md`.
+
+## v1.4.6 addendum (21 December 2026)
+
+- **Standard mobile layout**: header is now a compact top app bar (42 px
+  round icon buttons for menu, lock and theme; 32 px logo; single-line
+  "FinPilot" title; tagline hidden; total height 56.7 px on a 392 px
+  viewport). The bottom navigation is now a full-width docked bar sitting
+  flush on the bottom edge (64 px + safe area, top divider, no floating gap
+  or rounded corners), height 64 px, with the identical 4 tabs + raised 58 px
+  centre add button (9 px above the bar), the sliding active pill aligned
+  under the active tab, and 37.9 px content clearance above the bar at full
+  scroll. `main` bottom padding 88 px + safe area; toast raised to 84 px.
+  All 8 pages: `scrollWidth` 392 = viewport (0 horizontal overflow), drawer
+  320 px with 8 rows + Light/Dark switch, dark/light colors unchanged. Hooks
+  and ids untouched (`#nav`, `#navInd`, `#fabAdd`, `#menuBtn`, `#drawer`,
+  `#darkBtn`, `[data-theme-set]`, `go()`, `moveNavInd()`).
+- **Google sign-in reliability**: `auth.js` keeps the PKCE verifier in memory
+  as before, and on Android also writes a short-lived (10 minute) copy to
+  app-private `localStorage` (`finpilot_auth_pkce_native_tmp`) that is
+  validated (provider google, redirect `finpilot://auth-callback`, timestamp)
+  and deleted on every callback plus cleaned up at boot when stale. If
+  Android recreates the WebView while Chrome Custom Tabs is open, the
+  returning deep link still redeems the code instead of failing with
+  "Sign-in expired". Verified in VM tests and in the real WebView (authorize
+  → reload → callback with a bogus code reaches Supabase's token endpoint and
+  clears the copy). Web fallback still uses `sessionStorage` only.
+- Version `1.4.6` (versionCode 13). See `../finpilot-android/BUILD_REPORT.md`.
+
+## v1.4.5 addendum (21 December 2026)
+
+- **Layout spacing tightened** (visual only): floating bottom navigation bar
+  moved from 12 px to 6 px above the bottom edge (plus safe area); header
+  padding reduced from 13/13 px to 8/9 px; main top padding 16 → 10 px;
+  bottom content clearance 128 → 108 px so pages sit neatly above the bar.
+  On the 392×692 WebView: header 58 px (button top 8 px), first card starts
+  at 68 px, bar at y=621–687 px (5 px visible gap from the bottom edge), FAB
+  top at 611 px, and at full scroll the content ends 40 px above the bar.
+  All 8 pages still have 0 horizontal overflow (`scrollWidth` 392), light and
+  dark themes are unchanged (`rgb(244,245,250)` / `rgb(7,11,21)`), the drawer
+  opens/closes cleanly and chart heights stay 110/150 px after theme toggles.
+  Version `1.4.5` (versionCode 12).
+- See `../finpilot-android/BUILD_REPORT.md`.
+
 ## v1.4.4 addendum (21 December 2026)
 
 - **Bottom navigation + slide-out menu**: the horizontal top tab strip was

@@ -8,15 +8,30 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.4.4** (versionCode 11), `compileSdk`/`targetSdk` **36**,
-minSdk 24. What's new in 1.4.4: a floating bottom navigation bar (Home,
+Current release: **1.4.7** (versionCode 14), `compileSdk`/`targetSdk` **36**,
+minSdk 24. What's new in 1.4.7: vertical spacing fine-tune — the compact top
+app bar sits slightly higher (padding 4/6 px + safe area, 40 px round
+controls, 30 px logo, 17 px title → 50.7 px total on a 392 px viewport) and
+the tab icon+label groups sit 3 px lower inside the full-width docked bottom
+navigation bar, giving more air between header and tabs; colours, fonts,
+icons, layouts, navigation and auth are unchanged. 1.4.6 moved to the
+standard mobile layout: compact top app bar (hamburger, logo, single-line
+title, round ghost lock/theme buttons) and a full-width bottom navigation bar
+docked flush to the bottom edge (64 px + safe area, top divider, raised
+centre + button, sliding active pill, 88 px content clearance) instead of
+the earlier floating rounded bar. Google sign-in also survives WebView
+recreation since 1.4.6: a short-lived (10 min) app-private copy of the PKCE
+verifier is stored on Android, validated against the `finpilot://auth-callback`
+redirect and deleted on every callback, so a returning deep link still
+completes after Android restarts the WebView. 1.4.5
+trimmed layout spacing; 1.4.4 added the bottom navigation bar (Home,
 Transactions, centre **+** add button, Insights, More) with icons, labels and
-a sliding active pill; a slide-out menu (hamburger at top-left) with all eight
-sections — Home, Transactions, Budgets, Goals, Tools, Insights, Privacy,
-More — and a Light / Dark theme switch synced with the header button and the
-More page setting; Explore shortcuts on the More page; page changes scroll to
-the top and charts no longer stretch when the theme is toggled. 1.4.3 was a
-premium UI redesign (new light/dark palette and design tokens,
+a sliding active pill; the slide-out menu (hamburger at top-left) with all
+eight sections — Home, Transactions, Budgets, Goals, Tools, Insights,
+Privacy, More — and a Light / Dark theme switch synced with the header button
+and the More page setting; Explore shortcuts on the More page; page changes
+scroll to the top and charts no longer stretch when the theme is toggled.
+1.4.3 was a premium UI redesign (new light/dark palette and design tokens,
 accent-adaptive highlights/charts, glass header, gradient hero cards, bottom
 sheet, centred dialogs, restyled PIN keypad and welcome card; native window
 background colours matched). No feature or flow changed — fresh installs

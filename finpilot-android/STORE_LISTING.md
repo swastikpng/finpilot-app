@@ -42,7 +42,28 @@ analytics.
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.4.4)
+## What's new (1.4.7)
+
+- Header sits a little higher and the bottom navigation labels sit a little
+  lower, giving cleaner spacing between the header and the tabs
+- Same mobile-style layout: compact top header (menu, logo, title, lock and
+  theme buttons) and a full-width bottom navigation bar docked to the bottom
+  edge with Home, Transactions, a raised centre + button, Insights and More
+- Google sign-in finishes reliably even if Android restarts the app's WebView
+  while you are signing in in the browser
+- Switch between Light and Dark theme from the menu, the header button or
+  More → Appearance; every section is in the slide-out menu
+- Same features as before: login screen on first launch (Google, email, or
+  use without account), PIN lock, encrypted local vault, budgets, goals,
+  insights, tools and encrypted backups
+
+## Earlier (1.4.6)
+
+- New mobile-style layout: compact top header and a full-width bottom
+  navigation bar docked to the bottom edge, plus Google sign-in that survives
+  WebView restarts
+
+## Earlier (1.4.5)
 
 - New bottom navigation bar with icons and labels, plus a raised centre +
   button to add a transaction from anywhere

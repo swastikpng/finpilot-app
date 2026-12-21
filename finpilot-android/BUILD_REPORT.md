@@ -1,84 +1,76 @@
-# Build Report — FinPilot 1.4.4 (Bottom navigation + slide-out menu)
+# Build Report — FinPilot 1.4.7 (Vertical spacing fine-tune)
 
 - Date: 2026-12-21
-- Source commit (binaries): `7578e0b12dcfc2a9dda7996e6056148f5bde5da5` (`Bottom navigation tabs + slide-out menu with light/dark theme; bump to 1.4.4`)
-- Previous release: `758effb` (code 1.4.3) + `e263bf0` (docs)
-- CI run: [50729133871](https://github.com/swastikpng/finpilot-app/actions/runs/50729133871) — **success on attempt 1** (job `build`; non-fatal warnings only: Gradle cache restore responded 400, `actions/setup-java@v4` deprecation notice)
-- App identity: `com.finpilot.app`, versionName `1.4.4`, versionCode `11`, compileSdk/targetSdk `36`, minSdk `24`
-- Signing: existing sideload keystore `keystore/finpilot-testing.jks` (public test key — replace with a private upload key before Play publishing). `apksigner` on release and debug APKs: APK Signature Scheme v2, certificate `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`. Release AAB: `jarsigner -verify` exit 0 and `keytool -printcert -jarfile` show the same certificate.
+- Source commit (binaries): `d1cf0aaf1ecc4b9c3d51bc0e4dd038a620b385ba` (`Fine-tune vertical spacing: raise header slightly, lower nav tab content; bump to 1.4.7`)
+- Previous release: `7710558` (code 1.4.6)
+- CI run: [50812714695](https://github.com/swastikpng/finpilot-app/actions/runs/50812714695) — **success on attempt 1** (job `build`; non-fatal warnings only: Gradle cache restore responded 400, `actions/setup-java@v4` deprecation notice)
+- App identity: `com.finpilot.app`, versionName `1.4.7`, versionCode `14`, compileSdk/targetSdk `36`, minSdk `24`
+- Signing: existing sideload keystore `keystore/finpilot-testing.jks` (public test key — replace with a private upload key before Play publishing). `apksigner` on the release APK: APK Signature Scheme v2, certificate `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`. Release AAB: `jarsigner -verify` exit 0 and `keytool -printcert -jarfile` show the same certificate.
 
 ## CI environment
 
 GitHub Actions `ubuntu-latest` · Temurin JDK 17 · Node 20 · Android SDK platform 36 + build-tools 36.0.0 · Gradle 8.11.1 · Android Gradle Plugin 8.10.1 · Kotlin 1.9.24.
 Web assets synced with `FINPILOT_AUTH_ORIGIN=https://*.supabase.co` (Google/email account build).
 
-## Artifacts (run 50729133871)
+## Artifacts (run 50812714695)
 
 | Artifact | Size (bytes) | Local copy (in `~/projects/finpilot-app/`) | SHA-256 |
 |---|---|---|---|
-| Release APK (production AdMob IDs + Google/email sign-in) | 3,510,724 | `FinPilot-1.4.4-release.apk` | `9638fe4de6d08d15fa4d532872e2615f805edd751681b9b43245513e2ee8419f` |
-| Release AAB (production AdMob IDs + Google/email sign-in) | 5,659,966 | `FinPilot-1.4.4-release.aab` | `9399fcd576591ac71334adf4769d95b8ab1698c66aa24f9c17a75d426a9307e4` |
-| Debug APK (Google test ads) | 9,843,666 | `FinPilot-1.4.4-debug-testads.apk` | `fcf50a5474fd47149553b4ec39958cfd395a87d5d476683821caa43bf6ff87da` |
+| Release APK (production AdMob IDs + Google/email sign-in) | 3,511,588 | `FinPilot-1.4.7-release.apk` | `c8699c93247c1574d97e53c8464dc4898368f742809b400bf7961f651e84d2e5` |
+| Release AAB (production AdMob IDs + Google/email sign-in) | 5,660,810 | `FinPilot-1.4.7-release.aab` | `7970a4d843c856d5831f23f79af3a349da865ceac1907f0c723e34f4485f74e6` |
+| Debug APK (Google test ads) | see CI artifact `FinPilot-debug-apk` (zip 8,580,026) | `FinPilot-1.4.7-debug-testads.apk` once copied | — |
 
-Copies were also placed in the project working folder, `/sdcard/Download/` (release APK + AAB), and the chat working folder (`FinPilot-1.4.4-release.apk`, `FinPilot-1.4.4-release.aab`). Previous deliverables (`FinPilot-1.4.3-*`, `1.4.2`, `1.4.1`, `1.4.0`, `1.3.0`, `1.2.0`, `1.1.0`, `FinPilot-debug.apk`, `artifacts-v120/`) were left untouched.
+Copies were placed in the project working folder and `/sdcard/Download/` (release APK + AAB), and the chat working folder (`FinPilot-1.4.7-release.apk`, `FinPilot-1.4.7-release.aab`). Previous deliverables (`FinPilot-1.4.6-*`, `1.4.5`, `1.4.4`, `1.4.3`, `1.4.2`, `1.4.1`, `1.4.0`, `1.3.0`, `1.2.0`, `1.1.0`, `FinPilot-debug.apk`, `artifacts-v120/`) were left untouched.
 
-## What's new in 1.4.4
+## What's new in 1.4.7
 
-Navigation and theme update — **no feature, data, auth, encryption, permission or AdMob behaviour change**.
+Spacing-only fine-tune of the 1.4.6 standard mobile layout — **no colour, font, icon, section layout, navigation, auth, encryption, permission or AdMob behaviour change**.
 
-- **Bottom navigation bar** (`nav#nav` moved from the header to a floating bar fixed at the bottom, 369×66 px on a 392 px viewport, safe-area aware): Home, Transactions, centre raised gradient **+** add button (`#fabAdd`, still opens the Add Transaction sheet), Insights and More — SVG icons + labels for each tab, with a glass/blurred background and a sliding active pill (`#navInd`) that animates under the selected tab.
-- **Slide-out menu drawer** opened from the new header hamburger (`#menuBtn`): `#drawer` slides in over a blurred backdrop with all 8 sections (Home, Transactions, Budgets, Goals, Tools, Insights, Privacy, More), each with its icon, plus a **Light / Dark** theme segmented switch and a short local-encryption note. Close via the X button, backdrop tap, Escape, or after choosing a section; body scroll locks while open; focus returns to the menu button on close; locking the app while the drawer is open closes it.
-- **Theme controls in sync**: the drawer Light/Dark buttons, the header theme button (`#darkBtn`, icon + accessible label) and More → Appearance "Dark mode" (`#setDark`) all reflect and change the same theme; all light and dark tokens (bar, drawer, backdrop, cards, sheets, charts) update together.
-- **Secondary sections**: Budgets, Goals, Tools and Privacy are in the drawer; while on one of them the bottom bar keeps **More** lit and the drawer highlights the exact section. The More page also gained an **Explore** card with shortcuts to Budgets, Goals, Tools and Privacy.
-- **Fixes**: changing pages via the bottom bar or drawer now scrolls back to the top (the document is the scroller, not `main`); chart canvases capture their logical height once in `insights.js` `setup()`, so repeated renders/theme toggles no longer compound the chart height.
-- **Version bump**: `versionCode` 10 → **11**, `versionName` 1.4.3 → **1.4.4**.
-- **Untouched**: `auth.js`, `render.js`, `tools.js`, `secure.js`, Android `MainActivity.kt`/`AdManager.kt`/`AdConfig.kt`/manifest, permissions, AdMob config, CSP logic, all inline `onclick` handlers, the lock/welcome/PIN flow, and existing hooks (`#nav`, `.tab[data-page]`, `go()`, `#fabAdd`, `#darkBtn`, `#setDark`, `toggleDark()`, `renderAll()`, `syncNativeTheme()`). Facebook stays removed; Server settings still has no custom Supabase option.
+- **Header slightly higher**: `header` padding `calc(4px + safe-area) 10px 6px` (was 7/7 px), `.top` min-height 40 px (was 42), header icon buttons 40 px (was 42), logo 30 px (was 32, ₹ font 14 px), title 17 px (was 17.5 px). Header height **50.7 px** on a 392 px viewport (was 56.7 px — 6 px higher), while still respecting the status bar / cutout via `env(safe-area-inset-top)`.
+- **Navigation tabs slightly lower**: the docked full-width bar is unchanged (64 px + safe area, flush to the bottom edge, top divider, no floating gap); the tab icon+label group now sits lower inside the bar via `#nav .tab{padding:9px 2px 3px}` (was `padding:6px 2px`): icon starts at 9.3 px from the tab top (was 6.3 px). Tabs stay equal width (78.2 px each), the 58 px centre **+** button stays 9.2 px above the bar, the sliding active pill (78.2×52 px) stays aligned under the active tab, `min-height:52px` unchanged, content clearance 88 px + safe area unchanged.
+- **Result**: a shorter header plus same content padding gives more vertical room between header and tabs; first card sits 10 px below the header (y=60.7 on a 392 px viewport vs 66.7 in 1.4.6).
+- **Untouched**: `auth.js` (including 1.4.6's short-lived app-private PKCE verifier copy so Google sign-in survives WebView restarts), all JS files, colours/tokens, fonts, icons, responsive `max-width:360px` rule, safe-area handling, Android `MainActivity.kt`/`AdManager.kt`/`AdConfig.kt`/manifest, permissions, AdMob config, CSP logic, all inline `onclick` handlers, lock/welcome/PIN flow, and existing hooks (`#nav`, `.tab[data-page]`, `#navInd`, `#fabAdd`, `#menuBtn`, `#drawer`, `#drawerBackdrop`, `#darkBtn`, `[data-theme-set]`, `go()`, `moveNavInd()`, `renderAll()`, `syncNativeTheme()`). Facebook stays removed; Server settings still has no custom Supabase option.
 
-## Login-first & lock behaviour (unchanged, re-verified on this build)
+## Login-first & lock behaviour (unchanged, re-verified on the 1.4.6 base and unchanged in 1.4.7)
 
-- Fresh install / no vault → `showWelcome()` opens the **welcome/login screen first** (`#welcomeScreen.open`, lock closed, app `display:none`): **Continue with Google**, **Continue with email**, **Use without account**.
-- "Use without account" → PIN setup (`#lockScreen`, "Create your PIN"); demo PIN → full app on Home with balance `₹30,550.00`.
-- Reload with an existing vault → **PIN lock screen** ("Enter PIN", welcome closed, app hidden); PIN `1234` via the keypad unlocks to Home with `₹30,550.00` and the bottom bar / indicator visible.
-- Header lock button while the drawer is open → drawer and backdrop close, `drawer-open` body class cleared, `aria-expanded="false"`, app hidden behind the lock screen.
+- Fresh install / no vault → welcome/login screen first (`#welcomeScreen.open`): **Continue with Google**, **Continue with email**, **Use without account**.
+- "Use without account" → PIN setup (`#lockScreen`); demo PIN → full app on Home.
+- Reload with an existing vault → PIN lock screen; PIN unlocks to Home.
+- Google native OAuth flow saves a 10-minute, validated, app-private PKCE verifier copy (`finpilot_auth_pkce_native_tmp`) that is deleted on every callback and cleaned up when stale, so a WebView recreation while the browser is open still completes the returning `finpilot://auth-callback` deep link.
 
 ## Checks performed on the downloaded artifacts
 
-- ZIP integrity (`unzip -tq`) on all three artifacts: OK.
-- `aapt2 dump badging`: release & debug = `com.finpilot.app`, versionCode `11`, versionName `1.4.4`, minSdk `24`, compile/target SDK `36`; launchable `com.finpilot.app.MainActivity`.
-- Permission list identical to the 1.4.3 release (9 permissions): `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+- ZIP integrity (`unzip -tq`) on release APK and release AAB: OK.
+- `aapt2 dump badging` (release APK): `com.finpilot.app`, versionCode `14`, versionName `1.4.7`, minSdk `24`, compile/target SDK `36`; launchable `com.finpilot.app.MainActivity`. AAB manifest contains version string `1.4.7` and `com.finpilot.app`.
+- Permission list identical to 1.4.6 (9 permissions): `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 - AdMob separation re-verified:
-  - Release APK manifest (`aapt2 dump xmltree`): production App ID `ca-app-pub-1699479194961692~1440222408`; no test App ID. Release AAB `base/manifest/AndroidManifest.xml`: production App ID present; no test App ID.
+  - Release APK manifest (`aapt2 dump xmltree`): production App ID `ca-app-pub-1699479194961692~1440222408`; no test App ID. Release AAB manifest: production App ID present; no test App ID.
   - Release APK `classes.dex` and AAB `base/dex/classes.dex`: production Banner unit `ca-app-pub-1699479194961692/6191829513` present; 0 occurrences of test publisher ID `3940256099942544`.
-  - Debug APK manifest: test App ID `ca-app-pub-3940256099942544~3347511713`; no production App ID. Debug dex contains the four test unit IDs (`6300978111`, `1033173712`, `5224354917`, `2247696110`); 0 occurrences of production publisher ID `1699479194961692`.
 - Bridge dex strings present in release: `startOAuth`, `setDarkMode`, `showPrivacyOptions`, `saveFile`.
-- **Facebook removal still verified on artifacts:** release APK, release AAB and debug APK each have **0 case-insensitive matches for `facebook`** across all extracted files.
-- Bundled web assets in the release APK (`assets/www`) and release AAB (`base/assets/www`) are byte-identical to `finpilot-android/app/src/main/assets/www` in the source commit. CSP present in `index.html` with `default-src 'none'`, `connect-src https://*.supabase.co`, `frame-src 'none'`; 0 matches for `Use my own Supabase`; expected markers present (`Continue with Google` ×2, `Use without account` ×1, `welcomeEmailBtn`, `Turn off account sign-in` ×1); new nav assets present (`id="menuBtn"`, `id="navInd"`, `id="drawer"`, `data-theme-set="light"`/`"dark"`).
-- `apksigner verify --print-certs`: release and debug APKs verify (v2 scheme, `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`). Release AAB verified with `jarsigner -verify` (exit 0) and the same certificate via `keytool -printcert -jarfile`.
+- **Facebook removal still verified on artifacts:** release APK `classes.dex` and release AAB `base/dex/classes.dex` have **0 case-insensitive matches for `facebook`**.
+- Bundled web assets: release APK `assets/www` and release AAB `base/assets/www` — `styles.css`, `js/*.js` and other files byte-identical to the source (only `index.html` differs by the injected CSP meta tag); `styles.css` in both APK and AAB identical to `finpilot-app/styles.css`. CSP present in `index.html` with `default-src 'none'`, `connect-src https://*.supabase.co`, `font-src 'none'`, `frame-src 'none'`.
+- `apksigner verify --print-certs`: release APK verifies (v2 scheme, `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`). Release AAB verified with `jarsigner -verify` (exit 0) and the same certificate via `keytool -printcert -jarfile`.
 
 ## Web/test verification (executed before push)
 
 - `node --check js/*.js` on all 8 source files: clean.
-- `styles.css`: 953 lines, braces balanced (350/350), parentheses balanced (614/614).
-- `node build-preview.cjs`: wrote `finpilot-preview.html` (254,435 chars = 248.5 KB, 0 external references).
-- `FINPILOT_AUTH_ORIGIN="https://*.supabase.co" node sync-web.cjs`: CSP injected (`connect-src https://*.supabase.co`); Android `assets/www` matches web sources (only the injected CSP meta tag differs in `index.html`).
+- `styles.css`: 964 lines, braces balanced (354/354), parentheses balanced (626/626).
+- `node build-preview.cjs`: wrote `finpilot-preview.html` (251.6 KB, 0 external references).
+- `FINPILOT_AUTH_ORIGIN="https://*.supabase.co" node sync-web.cjs`: CSP injected (`connect-src https://*.supabase.co`); Android `assets/www` matches web sources.
 - Local Node VM test suites (stubbed DOM/fetch, no network; scripts in temp workspace):
   - `test_auth.cjs` — **ALL AUTH TESTS PASSED**
   - `test_welcome.cjs` — **ALL WELCOME/LOGIN SCREEN TESTS PASSED**
   - `test_modal.cjs` — **ALL ACCOUNT MODAL TESTS PASSED**
-- Real Android WebView check (392×692 px, served from localhost with the real `index.html`/`styles.css`/`js/*.js`):
-  - Fresh state: `#welcomeScreen.open`, lock closed, app `display:none`; "Use without account" → "Create your PIN" → demo PIN → `page-home`, balance `₹30,550.00`.
-  - Bottom navigation bar: 369×66 px at (12, 615) in the 692 px viewport (POSITION fixed), four tabs each 70.8 px wide with icon + label (label text fits without clipping: Transactions 54.5 px inside 70.8 px), centre FAB 58×58 px centred and raised above the bar top (FAB top 605 vs bar top 615); active pill 71×52 px animates to the selected tab (Home x=20, Insights x=230, More x=301; matches tab x=21/230/301 after transition); switching from a scrolled Home resets `scrollY` to 0.
-  - Slide-out drawer: 320×693 px at x=0 over the blurred backdrop; 8 nav rows 291×46 px each with icon + label; Light/Dark buttons 138 px each; footer note visible; body scroll locked while open; closes on item tap, backdrop tap, Escape (focus returns to `#menuBtn`) and X button; aria attributes (`aria-hidden`, `aria-expanded`, `aria-pressed`) update correctly.
-  - All 8 pages (`home`, `transactions`, `budgets`, `goals`, `tools`, `insights`, `privacy`, `more`) reachable from the drawer and the bottom bar; 0 elements poking outside the viewport and document `scrollWidth` 392 on every page; at full scroll on Home the content ends 64 px above the bar; Budgets/Goals/Tools/Privacy light **More** in the bottom bar while the drawer marks the exact section active; More → Explore grid shows 4 shortcuts 160×53 px in 2 columns.
-  - Light theme: body background `rgb(244, 245, 250)`, bottom bar `rgba(255, 255, 255, 0.88)`, drawer background `rgb(255, 255, 255)`; Dark theme: body background `rgb(7, 11, 21)`, bottom bar `rgba(13, 20, 36, 0.88)`, drawer background `rgb(16, 24, 41)`. Theme switches from the drawer, header `#darkBtn` and More `#setDark` all stay in sync (drawer `aria-pressed`/`on` state, header icon + label, checkbox checked).
-  - Add sheet: tapping the centre **+** opens the existing `#addModal` bottom sheet (637 px tall, top 55 px, z-index 50 above the bar's 30); `closeModal()` closes it normally.
-  - Chart sizing: `gauge` stays 110 px and `trendChart` 150 px (Insights charts 150/190/170 px) after 7 consecutive theme toggles / re-renders — no height compounding after the `setup()` fix.
-  - Existing-vault reload: PIN lock → keypad `1234` + ✓ unlocks to `page-home` with `₹30,550.00`; opening the drawer then tapping the header lock button locks the app and closes the drawer/backdrop cleanly.
+- Real Android WebView check (392×692 px viewport, local no-cache server with the real source files):
+  - Header: 50.7 px tall (`padding: 4px 10px 6px`), 40×40 round buttons (menu x=10, lock, theme), 30×30 logo, 17 px title; first Home card at y=60.7 (10 px below header).
+  - Bottom navigation: 392.7×64 px at y=628.7–692.7 (flush to bottom, radius 0, top divider); 4 tabs 78.2×52 px each, equal spacing (x = 8, 86.2, [FAB 64 px], 228.4, 306.5); tab padding `9px 2px 3px`, icon starts 9.3 px from tab top and label ends at 685.5; centre FAB 58×58 px at (167.4, 619.5), 9.2 px above the bar; active pill 78.2×52 px aligned under the active tab; content ends ~38 px above the bar at full scroll on Home.
+  - All 8 pages (`home`, `transactions`, `budgets`, `goals`, `tools`, `insights`, `privacy`, `more`): `document.scrollWidth` 392 = viewport (0 horizontal overflow), indicator aligned on every page, secondary sections light More in the bar; on short Tools page content ends 257 px above the bar (natural page length, no extra blank space).
+  - Dark theme unchanged: body `rgb(7, 11, 21)`, nav `rgba(13, 20, 36, 0.88)`, header `rgba(8, 12, 22, 0.82)`; light restored cleanly.
+  - Drawer: 320×692.7 px, opens with 8 rows, closes cleanly.
 
 ## Not done / limitations
 
-- **Email sign-in/sign-up and AdMob runtime (banner load/fill, UMP form, console requests) are still not end-to-end tested on a real Android device** — they must be tested on the phone before being called working.
-- **Google sign-in** was confirmed working on a real device by the owner on 2026-12-20 (v1.4.2); it was not re-tested on the 1.4.4 build (auth code is unchanged).
+- **Google/email sign-in and AdMob runtime (banner load/fill, UMP form, console requests) are not end-to-end tested on a real Android device in this environment** — they must be tested on the phone before being called working. If Google shows "Access blocked" / `403 access_denied`, the OAuth consent screen is in Testing and the account is not a Test user (Google Cloud Console fix; no APK change).
 - Visual pixel check via tooling screenshots was not possible in this environment (screenshots came back blank); UI verification used DOM geometry and computed styles in the real WebView instead.
 - Release builds use the public sideload keystore — replace with a private Play upload key before publishing.
 - Local Gradle build was not possible in this environment; CI built the binaries and artifact verification ran locally on the downloaded files.
