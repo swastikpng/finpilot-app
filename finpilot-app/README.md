@@ -196,14 +196,17 @@ A PIN is not a bank vault. If the vault file leaks, 4 digits fall in seconds and
 require 8+ characters, and the whole vault is never written in plaintext. A
 rooted phone or spyware with screen access is outside what any local app can fix.
 
-## Release 1.4.2 (Android)
+## Release 1.4.3 (Android)
 
 The Android package is built from this web app. The wrapper targets API 36,
 uses R8 + resource shrinking, ships a Google UMP consent flow, the
 welcome/login screen, Google/email sign-in (Custom Tabs +
 `finpilot://auth-callback` deep link), and produces a signed release APK and
-AAB from CI. 1.4.2 removes Facebook sign-in; Server settings has no custom
-Supabase project option. See:
+AAB from CI. 1.4.3 is a premium UI refresh of the web app (restyled screens,
+cards, navigation, dialogs, keypad and welcome card in light and dark mode)
+with no feature or flow changes — fresh installs still open the login screen
+first, and existing vaults open the PIN lock screen. 1.4.2 removed Facebook
+sign-in; Server settings has no custom Supabase project option. See:
 
 - `AUDIT.md` — bugs found/fixed, security review, test report, honest score
 - `TERMS.md` — terms and conditions draft

@@ -1,77 +1,83 @@
-# Build Report — FinPilot 1.4.2 (Facebook sign-in removed)
+# Build Report — FinPilot 1.4.3 (Premium UI redesign)
 
-- Date: 2026-12-20
-- Source commit (binaries): `15b99eaa5e6b4f09c94c40228da26545a20f34c4` (`Remove Facebook sign-in from web app and Android wrapper; bump to 1.4.2`)
-- Previous release: `421f0312d90e5b0c3b6f9b2b2e9e3497089d9584` (code 1.4.1) + `de9e554` (docs)
-- CI run: [50673588001](https://github.com/swastikpng/finpilot-app/actions/runs/50673588001) — **success on attempt 1** (created 2026-12-20T20:06:00Z, build job 20:06:06Z → 20:09:21Z; GitHub Actions cache restore/save emitted non-fatal warnings)
-- App identity: `com.finpilot.app`, versionName `1.4.2`, versionCode `9`, compileSdk/targetSdk `36`, minSdk `24`
-- Signing: existing sideload keystore `keystore/finpilot-testing.jks` (public test key — replace with a private upload key before Play publishing). APKs verified with `apksigner`: APK Signature Scheme v2, certificate `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`.
+- Date: 2026-12-21
+- Source commit (binaries): `758effb027dcea223cfdf8f36b0350140f05c204` (`Premium UI redesign for web app and Android wrapper; bump to 1.4.3`)
+- Previous release: `15b99ea` (code 1.4.2) + `43262f4` (docs)
+- CI run: [50725808557](https://github.com/swastikpng/finpilot-app/actions/runs/50725808557) — **success on attempt 1** (GitHub Actions cache restore/save emitted non-fatal warnings)
+- App identity: `com.finpilot.app`, versionName `1.4.3`, versionCode `10`, compileSdk/targetSdk `36`, minSdk `24`
+- Signing: existing sideload keystore `keystore/finpilot-testing.jks` (public test key — replace with a private upload key before Play publishing). `apksigner` on release and debug APKs: APK Signature Scheme v2, certificate `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`.
 
 ## CI environment
 
 GitHub Actions `ubuntu-latest` · Temurin JDK 17 · Node 20 · Android SDK platform 36 + build-tools 36.0.0 · Gradle 8.11.1 · Android Gradle Plugin 8.10.1 · Kotlin 1.9.24.
 Web assets synced with `FINPILOT_AUTH_ORIGIN=https://*.supabase.co` (Google/email account build).
 
-## Artifacts (run 50673588001)
+## Artifacts (run 50725808557)
 
 | Artifact | Size (bytes) | Local copy (in `~/projects/finpilot-app/`) | SHA-256 |
 |---|---|---|---|
-| Release APK (production AdMob IDs + Google/email sign-in) | 3,502,268 | `FinPilot-1.4.2-release.apk` | `077aec1b77d9d05e4713913bd1e1de3d163bd464ef1f61e028bdbff82e4a5e42` |
-| Release AAB (production AdMob IDs + Google/email sign-in) | 5,651,485 | `FinPilot-1.4.2-release.aab` | `1a7f5c203a852542500fab5afadd03e4160d2d7fbe159c826b70bc2b3c1444ab` |
-| Debug APK (Google test ads) | 9,832,582 | `FinPilot-1.4.2-debug-testads.apk` | `23e1f3a2f182c7814c5e70a9adb2bd7f07dfe19ceaddb2b7eca05db096ee6bc4` |
+| Release APK (production AdMob IDs + Google/email sign-in) | 3,507,184 | `FinPilot-1.4.3-release.apk` | `4662316c75063f92828d1a655257c8e2f4ba5f0bf29a31968c8d5856b682560b` |
+| Release AAB (production AdMob IDs + Google/email sign-in) | 5,656,402 | `FinPilot-1.4.3-release.aab` | `36f5cd943c15fb67c6c79197298da9d19f9e7b1caed0e9caadeaf1dc6a98909b` |
+| Debug APK (Google test ads) | 9,839,118 | `FinPilot-1.4.3-debug-testads.apk` | `75db7af05bc68ab90366ebdcbd063409d33771d593eb149a9e331d8a33602c12` |
 
-Previous deliverables (`FinPilot-1.4.1-*`, `FinPilot-1.4.0-*`, `FinPilot-1.3.0-*`, `FinPilot-1.2.0-*`, `FinPilot-1.1.0-*`, `FinPilot-debug.apk`, `artifacts-v120/`) were left untouched alongside the new 1.4.2 files.
+Copies were also placed in the project working folder, `/sdcard/Download/` (release APK + AAB), and the chat working folder (`FinPilot-1.4.3-release.apk`, `FinPilot-1.4.3-release.aab`). Previous deliverables (`FinPilot-1.4.2-*`, `1.4.1`, `1.4.0`, `1.3.0`, `1.2.0`, `1.1.0`, `FinPilot-debug.apk`, `artifacts-v120/`) were left untouched.
 
-## What's new in 1.4.2
+## What's new in 1.4.3
 
-- **Facebook sign-in completely removed** from the web app and Android wrapper:
-  - `finpilot-app/js/auth.js`: removed `FACEBOOK_ICON_SVG`, `authFacebookEnabled`, `authStartFacebook`, the Facebook branches of `authOauthName`/`authProviderLabel`, the `authFacebook` button and `onclick` handler, the `fb` entry in `setAuthBusy`, and all "Google + Facebook" / "Google/Facebook" comments and UI text. `authStartOAuth` now accepts only `google` and rejects any other provider as unsupported; `authOauthName()` returns `Google`; `authProviderLabel()` returns `Google` or `Email`.
-  - `finpilot-app/js/boot.js`: removed `welcomeFacebook` from the busy/show/hide id lists and labels, removed the `welcomeOAuth` provider branching and `welcomeFacebook()` function, removed the welcome-screen click wiring, and updated the privacy text to "Google OAuth or email + password only".
-  - `finpilot-app/index.html`: removed the "Continue with Facebook" welcome button; privacy/account texts now say Google or email only; removed the "or one you point it at" wording from the privacy page.
-  - `finpilot-app/styles.css`: removed the `.btn.fb` rules.
-  - `finpilot-android/.../MainActivity.kt`: `startOAuth` allowlist is now `google` only (`if (p != "google") return false`); comments updated (`startGoogleAuth` remains as the legacy alias for older cached assets).
-  - `finpilot-android/app/src/main/AndroidManifest.xml`: comments updated.
-- Version bump: `versionCode` 8 → **9**, `versionName` 1.4.1 → **1.4.2**.
-- Server settings has **no "Use my own Supabase project" option** (removed in 1.4.1): only the built-in auth server status and Turn off / Turn on account sign-in; legacy custom configs are ignored and removed on load.
-- Everything else from 1.4.0/1.4.1 remains: welcome/login screen with Continue with Google / Continue with email / Use without account; Google OAuth 2.0 PKCE in Chrome Custom Tabs + `finpilot://auth-callback` deep link; email sign-in/sign-up; no provider SDK or client secret in the app; production AdMob App ID + Banner unit in release, Google test IDs only in debug; single SDK/UMP with `npa=1`.
-- Docs updated: `finpilot-app/README.md`, `SECURITY.md`, `AUDIT.md`; `finpilot-android/README.md`, `PRIVACY.md`, `DATA_SAFETY.md`, `STORE_LISTING.md`, `GOOGLE_AUTH_SETUP.md`, `ADMOB_VERIFICATION.md`, this report.
+Pure UI/visual redesign — **no feature, flow, data, auth, encryption or AdMob behaviour change**.
 
-## Shared Supabase project status (checked 2026-12-20)
+- **`finpilot-app/styles.css` rewritten** (845 lines): new design tokens; refined light/dark palette; accent-derived tints (`--primary-soft/-ink/-ring/-glow/-balance-glow`) via `color-mix()` with static fallbacks so the user's chosen accent recolours highlights, rings and glows; translucent blurred sticky header; pill bottom nav; gradient hero balance card and emerald safe-to-spend card; serif quote card; elevated cards and KPI tiles; segmented controls; soft chips; gradient primary buttons and FAB; grabber-style bottom sheet; centred pop dialogs; ambient lock/welcome backgrounds; glass welcome card; restyled PIN keypad (compacted so the full lock/setup screen fits a 693 px-tall viewport without scrolling); visible focus rings, reduced-motion support, safe-area insets, small-screen (≤360 px) tweaks.
+- **`finpilot-app/js/insights.js`**: trend chart gradient and calendar heat cells now follow the selected accent colour (with readable text on light accents); share card keeps the brand indigo→violet palette.
+- **Native shell colours**: `values/colors.xml` `app_bg` → `#f4f5fa`, `values-night/colors.xml` `app_bg` → `#070b15` (brand stays `#4f46e5`), so the Android window background matches the new UI in light and dark mode.
+- **Version bump**: `versionCode` 9 → **10**, `versionName` 1.4.2 → **1.4.3**.
+- **Untouched**: `index.html` markup (all ids and inline `onclick` handlers), `boot.js`, `auth.js`, `render.js`, `actions.js`, `tools.js`, `core.js`, Android `MainActivity.kt`/`AdManager.kt`/`AdConfig.kt`/manifest, permissions, AdMob config, CSP logic. Facebook stays removed; Server settings still has no custom Supabase option.
 
-- `GET https://jqouhdxnnnlcbhjictcg.supabase.co/auth/v1/settings` (with the publishable key): `external = { google: true, email: true, facebook: false }`, `mailer_autoconfirm = false`.
-- **Google:** enabled; the owner confirmed **Google sign-in works on a real Android device** (2026-12-20) after fixing the Supabase **Site URL** to `https://jqouhdxnnnlcbhjictcg.supabase.co` (the `.com` typo caused the localhost redirect) and adding `finpilot://auth-callback` to **Redirect URLs**. No APK rebuild is needed for console changes.
-- **Facebook:** removed from the app and disabled in Supabase (`facebook: false`); no Meta setup needed.
-- **Email:** enabled, confirmation required (`mailer_autoconfirm = false`); new sign-ups need the inbox confirmation link before first sign-in.
+## Login-first behaviour (unchanged, re-verified)
+
+- Fresh install / no vault → `showWelcome()` opens the **welcome/login screen first** (`#welcomeScreen.open`, app hidden): **Continue with Google**, **Continue with email** (sign in / create account), **Use without account**. The full app and its data are not reachable until the user signs in or chooses "Use without account" and creates a PIN (`#lockScreen`, "Create your PIN").
+- Existing vault → `startUnlock()` shows the **PIN lock screen**; the correct PIN unlocks the full app.
+- Verified live in the real Android WebView (see below): fresh state shows the welcome screen; email button reveals the email form; "Use without account" opens PIN setup; demo PIN opens the full app on Home with balance `₹30,550.00` and all 8 pages working; reload with an existing vault shows the PIN lock screen and unlocks normally.
 
 ## Checks performed on the downloaded artifacts
 
 - ZIP integrity (`unzip -tq`) on all three artifacts: OK.
-- `aapt2 dump badging`: release & debug = `com.finpilot.app`, versionCode `9`, versionName `1.4.2`, compile/target SDK `36`; launchable `com.finpilot.app.MainActivity`.
-- Permission list identical to 1.4.1 release: `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
-- Release APK manifest: `MainActivity` `launchMode=2`; `VIEW`/`DEFAULT`/`BROWSABLE` intent filter with `<data scheme="finpilot" host="auth-callback">`; `com.google.android.gms.ads.APPLICATION_ID` = `ca-app-pub-1699479194961692~1440222408`; no test App ID. Release AAB manifest contains the production App ID and no test App ID.
+- `aapt2 dump badging`: release & debug = `com.finpilot.app`, versionCode `10`, versionName `1.4.3`, compile/target SDK `36`; launchable `com.finpilot.app.MainActivity`; AAB manifest contains production App ID and no test App ID.
+- Permission list identical to 1.4.2 release: `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 - AdMob separation re-verified:
-  - Release APK/AAB `classes.dex`: production Banner unit ID `ca-app-pub-1699479194961692/6191829513` + SDK placeholder `ca-app-pub-0000000000000000~0000000000`; no test IDs (`ca-app-pub-3940256099942544` absent).
-  - Debug APK: test App ID `ca-app-pub-3940256099942544~3347511713` in the manifest + four test unit IDs in dex (`1033173712`, `2247696110`, `5224354917`, `6300978111`); production IDs absent.
-- Bridge dex strings present in release: `startOAuth`, `startGoogleAuth`, `no_browser`, `finpilotAuthCallback`, `showPrivacyOptions`, `saveFile`.
-- **Facebook removal verified on artifacts:** release APK, release AAB and debug APK each have **0 case-insensitive matches for `facebook`** across all extracted files (web assets, DEX, manifest, resources) and 0 matches for `welcomeFacebook`, `authFacebook`, `authStartFacebook`, `FACEBOOK_ICON_SVG`, `1877F2`, `Continue with Facebook`.
-- Bundled web assets in release APK and release AAB are byte-identical to `finpilot-android/app/src/main/assets/www` in the source commit. They contain 0 matches for `Use my own Supabase`, `cfgCustom`, `cfgUrl`, `cfgKey`, `cfgSave`, `authSaveConfig`, `config-custom`, `Save my server`, and test ad IDs; expected markers are present (`built-in auth server is ready`, `Turn off account sign-in`, `Turn on account sign-in`, `Stay local-only`, `startOAuth`, `authStartOAuth`, `welcomeEmailBtn`, `Continue with Google`, `Continue with email`); CSP has `connect-src https://*.supabase.co` and `frame-src 'none'`.
-- `apksigner verify --print-certs`: release and debug APK verify (v2 scheme, same `CN=FinPilot Testing` cert as 1.4.0/1.4.1).
+  - Release APK manifest + AAB manifest: production App ID `ca-app-pub-1699479194961692~1440222408`; no test App ID.
+  - Release APK `classes*.dex`: production Banner unit `ca-app-pub-1699479194961692/6191829513`; 0 occurrences of test publisher ID `3940256099942544`.
+  - Debug APK manifest: test App ID `ca-app-pub-3940256099942544~3347511713`; dex contains the four test unit IDs (`1033173712`, `2247696110`, `5224354917`, `6300978111`); 0 occurrences of production publisher ID `1699479194961692`.
+- Bridge dex strings present in release: `startOAuth`, `setDarkMode`, `showPrivacyOptions`, `saveFile`.
+- **Facebook removal still verified on artifacts:** release APK, release AAB and debug APK each have **0 case-insensitive matches for `facebook`** across all extracted files.
+- Bundled web assets in release APK and release AAB are byte-identical to `finpilot-android/app/src/main/assets/www` in the source commit. They contain 0 matches for `Use my own Supabase`; expected markers are present (`Continue with Google`, `Use without account`, `welcomeEmailBtn`, `Turn off account sign-in`); CSP has `connect-src https://*.supabase.co` and `frame-src 'none'`.
+- `apksigner verify --print-certs`: release and debug APKs verify (v2 scheme, `CN=FinPilot Testing, O=FinPilot, C=IN`, cert SHA-256 `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`).
 
 ## Web/test verification (executed before push)
 
 - `node --check js/*.js` on all 8 source files: clean.
-- `node build-preview.cjs`: wrote `finpilot-preview.html` (206.6 KB), 0 external references, no Facebook references.
+- `styles.css`: braces balanced (307/307), parentheses balanced (535/535), 845 lines.
+- `node build-preview.cjs`: wrote `finpilot-preview.html` (229.6 KB), 0 external references.
 - `FINPILOT_AUTH_ORIGIN="https://*.supabase.co" node sync-web.cjs`: CSP injected (`connect-src https://*.supabase.co`); Android `assets/www` matches web sources (only injected CSP meta tag differs in `index.html`).
 - Local Node VM test suites (stubbed DOM/fetch, no network; scripts in temp workspace):
-  - `test_auth.cjs` — **ALL AUTH TESTS PASSED** (Google PKCE only; `authStartFacebook`/`authFacebookEnabled`/`FACEBOOK_ICON_SVG` undefined; `authStartOAuth("facebook", …)` rejected as unsupported; disabled provider; callbacks/cancel/no_browser; legacy bridge fallback; Google/Email labels).
-  - `test_welcome.cjs` — **ALL WELCOME/LOGIN SCREEN TESTS PASSED** (Google/email flows, validation/errors, sign-up confirmation note; no Facebook button or handler, `welcomeFacebook` undefined).
-  - `test_modal.cjs` — **ALL ACCOUNT MODAL TESTS PASSED** (Google + email sign-in, callbacks, provider controls; modal HTML has no Facebook; Server settings checks retained: no `Use my own Supabase` / `cfgUrl` / `cfgKey` / `cfgSave` / `cfgCustom`; Turn off → Turn on works with built-in URL; legacy saved custom `{url, key}` ignored and deleted on `authLoad()`; `{off:true}` respected).
+  - `test_auth.cjs` — **ALL AUTH TESTS PASSED**
+  - `test_welcome.cjs` — **ALL WELCOME/LOGIN SCREEN TESTS PASSED**
+  - `test_modal.cjs` — **ALL ACCOUNT MODAL TESTS PASSED**
+- Real Android WebView check (392 px wide, served from localhost with the real `boot.js`/`styles.css`/`insights.js`):
+  - Fresh state: `#welcomeScreen.open`, lock closed, app `display:none`; welcome card 340×210 px centred; Google, email and "Use without account" buttons all 307×46 px and visible; no horizontal overflow (`scrollWidth` 392 = `innerWidth` 392).
+  - Email button: email form shown, Google button hidden, inputs and Go/Back visible within viewport.
+  - "Use without account" → PIN setup: "Create your PIN", keypad 64 px round keys, 4 dots, full screen fits 693 px viewport (`scrollHeight` 693 = `clientHeight` 693, scrollTop 0), no horizontal overflow.
+  - Demo PIN → app opens on `page-home`, balance `₹30,550.00`.
+  - All 8 pages (`home`, `transactions`, `budgets`, `goals`, `tools`, `insights`, `privacy`, `more`) checked for elements poking outside the viewport: 0 offenders on every page; document `scrollWidth` 392 throughout.
+  - Dark mode: body bg `rgb(7, 11, 21)`, card bg `rgb(13, 18, 40)`, text `rgb(241, 245, 251)`.
+  - Accent switch (`#f59e0b`): `--primary`/`--primary-dark` update inline; derived `--primary-ink`, `--primary-soft`, `--balance-glow` resolve via `color-mix()`; restored to `#4f46e5` afterwards.
+  - Bottom sheet: opens with 28 px top radius and grabber, 393 px wide, no internal horizontal overflow.
+  - Existing-vault reload: `#lockScreen.open`, welcome closed, app hidden; PIN `1234` unlocks to `page-home` with balance `₹30,550.00`.
 
 ## Not done / limitations
 
-- **Email sign-in/sign-up and AdMob runtime are still not end-to-end tested on a real Android device:** inline banner load/fill, UMP consent form and AdMob console requests/impressions still need a phone test. Do not treat ads as "working" until then.
-- **Google sign-in** was confirmed working on a real Android device by the owner (2026-12-20); the other Google paths (refresh/verify connection, in-app sign-in while a vault exists, sign-out) are code-tested but not separately device-tested.
-- **Email** new sign-ups require inbox confirmation while `mailer_autoconfirm = false`; Supabase's built-in mailer is rate-limited.
+- **Email sign-in/sign-up and AdMob runtime (banner load/fill, UMP form, console requests) are still not end-to-end tested on a real Android device** — they must be tested on the phone before being called working.
+- **Google sign-in** was confirmed working on a real device by the owner on 2026-12-20 (v1.4.2); it was not re-tested on the 1.4.3 build (auth code is unchanged).
+- Visual pixel check via tooling screenshots was not possible in this environment (screenshots came back blank); UI verification used DOM geometry and computed styles in the real WebView instead.
 - Release builds use the public sideload keystore — replace with a private Play upload key before publishing.
 - Local Gradle build was not possible in this environment; CI built the binaries and artifact verification ran locally on the downloaded files.
 

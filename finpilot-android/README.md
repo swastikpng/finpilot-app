@@ -8,12 +8,17 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.4.2** (versionCode 9), `compileSdk`/`targetSdk` **36**,
-minSdk 24. What's new in 1.4.2: Facebook sign-in is completely removed
-(welcome screen, account modal, JS, CSS, bridge allowlist, docs) — sign-in is
-Google or email only. 1.4.1 removed the "Use my own Supabase project" option
-from Server settings — the built-in auth server is fixed, and Server settings
-only turns account sign-in off/on. 1.4.0 added the welcome/login screen with
+Current release: **1.4.3** (versionCode 10), `compileSdk`/`targetSdk` **36**,
+minSdk 24. What's new in 1.4.3: premium UI redesign (new light/dark palette
+and design tokens, accent-adaptive highlights/charts, glass header, pill nav,
+gradient hero cards, bottom sheet, centred dialogs, restyled PIN keypad and
+welcome card; native window background colours matched). No feature or flow
+changed — fresh installs still open the welcome/login screen first (Google,
+email, or "Use without account" → PIN setup), and an existing vault opens the
+PIN lock screen. 1.4.2 removed Facebook sign-in completely — sign-in is Google
+or email only. 1.4.1 removed the "Use my own Supabase project" option from
+Server settings — the built-in auth server is fixed, and Server settings only
+turns account sign-in off/on. 1.4.0 added the welcome/login screen with
 **Continue with Google**, **Continue with email** (sign in or create account)
 alongside "Use without account"; the same options appear in More → Account →
 Sign in. Google runs Supabase OAuth PKCE via Chrome Custom Tabs +

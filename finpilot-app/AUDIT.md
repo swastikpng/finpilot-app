@@ -9,6 +9,20 @@ replaced.
 
 ---
 
+## v1.4.3 addendum (21 December 2026)
+
+- **Premium UI redesign** (no feature or behaviour change): `styles.css`
+  rewritten with new design tokens, light/dark palette, accent-derived tints,
+  translucent blurred header, pill nav, gradient hero cards, bottom sheet and
+  centred dialogs, restyled PIN keypad/welcome card, dark-mode and small-screen
+  polish. `insights.js` trend chart and calendar heat cells follow the selected
+  accent colour. Native window background colours matched (`#f4f5fa` light,
+  `#070b15` dark). Version `1.4.3` (versionCode 10).
+- Login-first flow re-verified unchanged in the real WebView: fresh state opens
+  the welcome/login screen first; "Use without account" leads to PIN setup, then
+  the full app; an existing vault opens the PIN lock screen. See
+  `../finpilot-android/BUILD_REPORT.md`.
+
 ## v1.4.2 addendum (20 December 2026)
 
 - **Facebook sign-in removed** from the web app and Android wrapper: welcome

@@ -42,7 +42,17 @@ analytics.
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.4.2)
+## What's new (1.4.3)
+
+- Premium new look across the whole app in light and dark mode: refreshed
+  balance/hero cards, cleaner transactions and insights, restyled navigation,
+  dialogs and bottom sheets, and a new welcome/login and PIN screen
+- Your chosen accent colour now tints highlights, charts and calendar too
+- Same features as before: login screen on first launch (Google, email, or
+  use without account), PIN lock, encrypted local vault, budgets, goals,
+  insights, tools and encrypted backups
+
+## Earlier (1.4.2)
 
 - Facebook login removed — sign in with Google or email, or use the app
   without an account
