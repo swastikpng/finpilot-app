@@ -42,13 +42,18 @@ analytics.
 **Honest limits:** no app can protect data on a rooted or compromised phone, and
 a forgotten PIN cannot be recovered — keep a backup.
 
-## What's new (1.4.7)
+## What's new (1.5.0)
 
-- Header sits a little higher and the bottom navigation labels sit a little
-  lower, giving cleaner spacing between the header and the tabs
-- Same mobile-style layout: compact top header (menu, logo, title, lock and
-  theme buttons) and a full-width bottom navigation bar docked to the bottom
-  edge with Home, Transactions, a raised centre + button, Insights and More
+- Better fit on small phones (320–480 px): no horizontal scrolling, a 2×2
+  wallet grid, wrapping goal buttons, keyboard-aware forms and bottom sheets,
+  safe-area spacing and comfortable touch targets
+- New vaults start completely empty — no sample/demo records — with clear
+  empty-state guidance on every screen; existing vaults are untouched
+- Smoother charts and reduced motion support, plus status/navigation bar
+  backgrounds that match FinPilot's in-app Light and Dark themes
+- Same layout: compact top header (menu, logo, title, lock and theme buttons)
+  and a full-width bottom navigation bar docked to the bottom edge with Home,
+  Transactions, a raised centre + button, Insights and More
 - Google sign-in finishes reliably even if Android restarts the app's WebView
   while you are signing in in the browser
 - Switch between Light and Dark theme from the menu, the header button or

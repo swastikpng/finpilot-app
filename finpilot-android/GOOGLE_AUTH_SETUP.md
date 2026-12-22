@@ -108,7 +108,7 @@ Supabase → **Authentication → Providers → Email** is enabled. With
 
 ## Part D — Verify on a real device
 
-1. Install `FinPilot-1.4.7-release.apk` (or the debug test-ads APK). Fresh
+1. Install `FinPilot-1.5.0-release.apk` (or the debug test-ads APK). Fresh
    install (or erase all data) → welcome/login screen appears with Google,
    email and "Use without account" (no Facebook button).
 2. **Google:** tap **Continue with Google** → Chrome Custom Tab opens → choose

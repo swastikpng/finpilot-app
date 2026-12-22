@@ -8,17 +8,20 @@ Native shell around the FinPilot web app. It exists for three reasons:
 3. **File export that actually works** — encrypted backups and CSV are handed to
    Android's save dialog through a single JS bridge method.
 
-Current release: **1.4.7** (versionCode 14), `compileSdk`/`targetSdk` **36**,
-minSdk 24. What's new in 1.4.7: vertical spacing fine-tune — the compact top
-app bar sits slightly higher (padding 4/6 px + safe area, 40 px round
-controls, 30 px logo, 17 px title → 50.7 px total on a 392 px viewport) and
-the tab icon+label groups sit 3 px lower inside the full-width docked bottom
-navigation bar, giving more air between header and tabs; colours, fonts,
-icons, layouts, navigation and auth are unchanged. 1.4.6 moved to the
+Current release: **1.5.0** (versionCode 15), `compileSdk`/`targetSdk` **36**,
+minSdk 24. What's new in 1.5.0: real mobile layout/UX pass and demo removal —
+dynamic viewport + keyboard-aware sheets, safe-area/status-bar handling,
+no-overflow grids (2×2 wallets, wrapping goal actions), 44 px/40 px touch
+targets, tightened ≤360 px spacing without changing the FinPilot palette or
+dark theme, capped chart DPR, reduced-motion support and native edge-to-edge
+backdrop synced to the in-app Light/Dark choice. All demo code and sample data
+(`lockDemo`, `useDemoPin`, `seed`) are gone; new vaults start empty with guided
+empty states while existing vaults still load untouched. 1.4.7 fine-tuned
+header/nav spacing; 1.4.6 moved to the
 standard mobile layout: compact top app bar (hamburger, logo, single-line
 title, round ghost lock/theme buttons) and a full-width bottom navigation bar
 docked flush to the bottom edge (64 px + safe area, top divider, raised
-centre + button, sliding active pill, 88 px content clearance) instead of
+centre + button, sliding active pill, content clearance above the bar) instead of
 the earlier floating rounded bar. Google sign-in also survives WebView
 recreation since 1.4.6: a short-lived (10 min) app-private copy of the PKCE
 verifier is stored on Android, validated against the `finpilot://auth-callback`

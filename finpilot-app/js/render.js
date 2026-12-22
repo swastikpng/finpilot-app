@@ -12,9 +12,12 @@ function renderHome(){
 
   const s = safeToSpend();
   $("safeToSpend").textContent = fmtShort(Math.max(0, s.perDay));
-  $("safeSub").textContent = s.pool>=0
-    ? `${fmtShort(s.pool)} left • ${s.daysLeft} day(s)`
-    : `Over budget by ${fmtShort(-s.pool)}`;
+  const hasPlan = s.totalBudget > 0 || sum(mTx,"income") > 0;
+  $("safeSub").textContent = s.pool < 0
+    ? `Over budget by ${fmtShort(-s.pool)}`
+    : hasPlan
+      ? `${fmtShort(s.pool)} left • ${s.daysLeft} day(s)`
+      : "Add income or a budget to start planning";
 
   const today = todayKey();
   const todayExp = state.txns.filter(t=>t.date===today && t.type==="expense").reduce((a,t)=>a+t.amount,0);
@@ -52,10 +55,10 @@ function renderHome(){
         <div class="info"><div class="name">${esc(b.name)}</div><div class="sub">${b.days===0?"Due today":b.days===1?"Due tomorrow":"In "+b.days+" days"} • ${esc(b.next)}</div></div>
       </div>
       <div class="amt ${b.type==='income'?'pos':'neg'}">${b.type==='income'?'+':'−'}${fmt(b.amount)}</div>
-    </div>`).join("") : '<div class="empty">No upcoming bills.</div>';
+    </div>`).join("") : '<div class="empty">No upcoming bills. Add recurring bills from More.</div>';
 
   const recent = [...state.txns].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,5);
-  $("recentList").innerHTML = recent.length ? recent.map(txHTML).join("") : '<div class="empty">No transactions yet. Tap + to add.</div>';
+  $("recentList").innerHTML = recent.length ? recent.map(txHTML).join("") : '<div class="empty">No transactions yet. Tap + to add your first.</div>';
 
   $("dailyQuote").textContent = QUOTES[Math.floor(Date.now()/86400000)%QUOTES.length];
 
@@ -120,13 +123,17 @@ function renderTransactions(){
   $("txCount").textContent = `(${total})`;
   const summary = $("txSummary");
   if(summary){
-    summary.innerHTML = total
-      ? `<b>${total}</b> transaction${total===1?"":"s"} · <span class="neg">−${fmtShort(exp)}</span> spent · <span class="pos">+${fmtShort(inc)}</span> received` +
-        (total > shown.length ? ` · showing first ${shown.length}` : "")
-      : "No transactions match these filters.";
+    if(total){
+      summary.innerHTML = `<b>${total}</b> transaction${total===1?"":"s"} · <span class="neg">−${fmtShort(exp)}</span> spent · <span class="pos">+${fmtShort(inc)}</span> received` +
+        (total > shown.length ? ` · showing first ${shown.length}` : "");
+    } else {
+      summary.textContent = state.txns.length ? "No transactions match these filters." : "Your transactions will appear here.";
+    }
   }
   $("txList").innerHTML = shown.length ? shown.map(txHTML).join("") :
-    `<div class="empty">No matching transactions.<br><button class="btn ghost sm" style="max-width:220px;margin:12px auto 0" onclick="clearTxFilters()">Clear filters</button></div>`;
+    (state.txns.length
+      ? `<div class="empty">No matching transactions.<br><button class="btn ghost sm" style="max-width:220px;margin:12px auto 0" onclick="clearTxFilters()">Clear filters</button></div>`
+      : '<div class="empty">No transactions yet.<br><button class="btn sm" style="max-width:220px;margin:12px auto 0" onclick="openAdd()">Add transaction</button></div>');
   const more = $("txMore");
   if(more){
     more.style.display = total > shown.length ? "" : "none";
@@ -156,17 +163,18 @@ function renderBudgets(){
       </span></div>
       <div class="progress"><i class="${over?'over':(pct<80?'':'ok')}" style="width:${pct}%"></i></div>
     </div>`;
-  }).join("") : '<div class="empty">No budgets set.</div>';
+  }).join("") : '<div class="empty">No budgets set yet. Add one below.</div>';
 
   const totalBudget = entries.reduce((a,[,v])=>a+v,0);
   const totalSpent = Object.entries(spend).filter(([c])=>state.budgets[c]).reduce((a,[,v])=>a+v,0);
   const left = totalBudget - totalSpent;
-  $("budgetHealth").innerHTML = `
+  $("budgetHealth").innerHTML = totalBudget ? `
     <div class="kpi ${left<0?'bad':'good'}" style="margin-bottom:8px">
       <div class="v">${fmtShort(Math.abs(left))}</div>
       <div class="l">${left<0?'Over budget':'Left this month'}</div>
     </div>
-    <p class="muted">${totalBudget?Math.round(totalSpent/totalBudget*100):0}% of your monthly budget used.</p>`;
+    <p class="muted">${Math.round(totalSpent/totalBudget*100)}% of your monthly budget used.</p>` :
+    '<p class="muted">No budgets set yet. Add a monthly limit to see how your spending tracks.</p>';
 
   const sel = $("budgetCat");
   if(!sel.dataset.built){ sel.innerHTML = CATS.map(c=>`<option>${c}</option>`).join(""); sel.dataset.built="1"; }
@@ -178,6 +186,10 @@ function renderRule503020(){
   const mk = thisMonth();
   const inc = sum(monthTxns(mk),"income");
   const spend = spendByCat(mk);
+  if(inc <= 0){
+    $("rule503020").innerHTML = '<p class="muted">Add income this month to compare needs, wants and savings against the 50 / 30 / 20 rule.</p>';
+    return;
+  }
   let needs=0, wants=0;
   Object.entries(spend).forEach(([c,v])=>{ if(NEEDS.includes(c)) needs+=v; else if(WANTS.includes(c)) wants+=v; });
   const savings = Math.max(0, inc-needs-wants);
@@ -205,13 +217,13 @@ function renderGoals(){
       <div class="goal-top"><span>${esc(g.name)} ${pct>=100?'<span class="badge good">DONE</span>':''}</span><span class="muted">${fmtShort(g.saved)} / ${fmtShort(g.target)}</span></div>
       <div class="progress"><i class="${pct>=100?'ok':''}" style="width:${pct}%"></i></div>
       <div class="muted" style="margin-top:4px">${eta}</div>
-      <div style="display:flex;gap:8px;margin-top:8px">
+      <div class="goal-actions">
         <button class="btn sm ghost" style="margin:0" data-goal-action="add" data-goal-id="${esc(g.id)}" data-amt="500">+₹500</button>
         <button class="btn sm ghost" style="margin:0" data-goal-action="add" data-goal-id="${esc(g.id)}" data-amt="1000">+₹1,000</button>
         <button class="btn sm danger" style="margin:0" data-goal-action="delete" data-goal-id="${esc(g.id)}">Delete</button>
       </div>
     </div>`;
-  }).join("") : '<div class="empty">No goals yet.</div>';
+  }).join("") : '<div class="empty">No goals yet. Add your first savings goal below.</div>';
   renderRoundup();
 }
 
@@ -262,7 +274,7 @@ function renderMore(){
 }
 
 /* Recurring bills are stored in the vault and materialised once per month.
-   The list is editable here; before v1.2.0 the seed bills could not be changed. */
+   The list is fully editable: add or remove a bill at any time. */
 function renderRecurring(){
   const list = $("recurringList"); if(!list) return;
   list.innerHTML = state.recurring.length ? state.recurring.map(r=>`
@@ -285,6 +297,7 @@ function healthScore(){
   const mk = thisMonth();
   const mTx = monthTxns(mk);
   const inc = sum(mTx,"income"), exp = sum(mTx,"expense");
+  if(!state.txns.length && !Object.keys(state.budgets).length && !state.goals.length) return 0;
   const rate = inc>0 ? Math.max(0, Math.min(1,(inc-exp)/inc)) : 0;
   const savingsPart = Math.min(40, rate/0.3*40);
   const budgetCats = Object.keys(state.budgets);
@@ -303,10 +316,12 @@ function healthScore(){
   return Math.round(Math.min(100, Math.max(0, savingsPart+budgetPart+goalsPart+streakPart)));
 }
 function gradeOf(s){
+  if(!s) return "—";
   if(s>=90) return "A+"; if(s>=80) return "A"; if(s>=70) return "B";
   if(s>=60) return "C"; if(s>=50) return "D"; return "E";
 }
 function gradeMsg(s){
+  if(!s) return "Add transactions, a budget or a goal to see your score.";
   if(s>=85) return "Excellent! You're a money pro. 🎉";
   if(s>=70) return "Good job — keep building the habit.";
   if(s>=55) return "Decent. Cut one big expense to improve.";
@@ -346,7 +361,9 @@ function safeToSpend(){
 
 /* ================= gamification ================= */
 function noSpendStreak(){
-  const days = new Set(state.txns.filter(t=>t.type==="expense").map(t=>t.date));
+  const expenses = state.txns.filter(t=>t.type==="expense");
+  if(!expenses.length) return 0;
+  const days = new Set(expenses.map(t=>t.date));
   let streak = 0;
   const d = new Date();
   for(let i=0;i<400;i++){

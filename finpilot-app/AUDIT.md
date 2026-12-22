@@ -9,6 +9,25 @@ replaced.
 
 ---
 
+## v1.5.0 addendum (22 December 2026)
+
+- **Real mobile layout/UX pass + demo removal**: see `finpilot-android/
+  BUILD_REPORT.md` for the full artifact/verification record. Added `100dvh`
+  fallbacks and `interactive-widget=resizes-content`, safe-area-aware main
+  padding/sheets, `overflow-x:clip` with `min-width:0` children, 2×2 wallet
+  grid, wrapping goal action buttons, 44 px header controls, 40 px chips/
+  segments/swatches/close buttons, 50×30 switches, keyboard-friendly sheets,
+  capped chart DPR, reduced-motion handling and a native edge-to-edge
+  background that follows the in-app Light/Dark theme.
+- **Demo functionality/data removed**: `#lockDemo`, `useDemoPin()`, `seed()`
+  sample transactions/budgets/goals/bills/subscriptions and demo copy deleted.
+  Fresh vaults start empty (`emptyState()`); existing vaults load unchanged;
+  Home/Transactions/Budgets/Goals/Insights/Forecast/MoM/rule screens show
+  guided empty states, and streak/personality no longer report bogus values
+  with zero transactions.
+- Version `1.5.0` (versionCode 15). All ids, handlers and auth/encryption flows
+  preserved.
+
 ## v1.4.7 addendum (21 December 2026)
 
 - **Spacing fine-tune only** (no colour, font, icon, behaviour or auth/API

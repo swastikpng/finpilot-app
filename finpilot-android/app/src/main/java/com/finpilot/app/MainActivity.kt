@@ -3,6 +3,7 @@ package com.finpilot.app
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
@@ -454,7 +455,13 @@ class MainActivity : AppCompatActivity() {
         fun startGoogleAuth(url: String, redirectUri: String): Boolean =
             startOAuth("google", url, redirectUri)
 
-        /** Mirror the web app's theme into the system bar icon colours. */
+        /**
+         * Mirror the web app's theme into the system bar icon colours and the
+         * native edge-to-edge backdrop. The in-app Light/Dark switch can differ
+         * from the system theme, so the padding area behind the status/nav bars
+         * must follow the app's own --bg (#f4f5fa / #070b15) to avoid stray
+         * bright/dark strips when the WebView is at the top or bottom edge.
+         */
         @JavascriptInterface
         fun setDarkMode(dark: Boolean) {
             runOnUiThread {
@@ -462,6 +469,10 @@ class MainActivity : AppCompatActivity() {
                     val controller = WindowCompat.getInsetsController(window, window.decorView)
                     controller.isAppearanceLightStatusBars = !dark
                     controller.isAppearanceLightNavigationBars = !dark
+                    val bg = Color.parseColor(if (dark) "#070b15" else "#f4f5fa")
+                    root.setBackgroundColor(bg)
+                    webView.setBackgroundColor(bg)
+                    adContainer.setBackgroundColor(bg)
                 } catch (_: Exception) {
                 }
             }

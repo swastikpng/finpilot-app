@@ -97,40 +97,16 @@ function esc(v){
   });
 }
 
-function seed(){
-  const now = new Date();
-  const d = (day, mo=now.getMonth(), yy=now.getFullYear()) => dateKey(new Date(yy, mo, day));
+/* Every new vault starts empty. Financial records are only ever created by
+   the user — the app never pre-fills sample transactions, budgets or goals. */
+function emptyState(){
   return {
-    txns: [
-      {id:uid(), type:"income", amount:35000, category:"Salary", note:"Monthly salary", date:d(1), wallet:"Bank", mood:"happy", planned:"planned", worth:5, tags:"work"},
-      {id:uid(), type:"expense", amount:1200, category:"Food", note:"Groceries", date:d(3), wallet:"UPI", mood:"neutral", planned:"planned", worth:4, tags:"family"},
-      {id:uid(), type:"expense", amount:450, category:"Transport", note:"Fuel", date:d(4), wallet:"Cash", mood:"neutral", planned:"planned", worth:3, tags:""},
-      {id:uid(), type:"expense", amount:2000, category:"Bills", note:"Electricity", date:d(6), wallet:"Bank", mood:"stressed", planned:"planned", worth:2, tags:""},
-      {id:uid(), type:"expense", amount:800, category:"Entertainment", note:"Movie night", date:d(8), wallet:"Card", mood:"happy", planned:"impulse", worth:5, tags:"friends"},
-      {id:uid(), type:"expense", amount:1500, category:"Shopping", note:"Clothes", date:d(10), wallet:"Card", mood:"excited", planned:"impulse", worth:3, tags:""},
-      {id:uid(), type:"expense", amount:300, category:"Food", note:"Snacks", date:d(11), wallet:"Cash", mood:"bored", planned:"impulse", worth:2, tags:""},
-      {id:uid(), type:"income", amount:35000, category:"Salary", note:"Monthly salary", date:d(1, now.getMonth()-1), wallet:"Bank", mood:"happy", planned:"planned", worth:5, tags:"work"},
-      {id:uid(), type:"expense", amount:12000, category:"Rent", note:"Rent", date:d(2, now.getMonth()-1), wallet:"Bank", mood:"neutral", planned:"planned", worth:4, tags:""},
-      {id:uid(), type:"expense", amount:3200, category:"Food", note:"Groceries", date:d(5, now.getMonth()-1), wallet:"UPI", mood:"neutral", planned:"planned", worth:4, tags:"family"},
-      {id:uid(), type:"expense", amount:1800, category:"Bills", note:"Internet", date:d(7, now.getMonth()-1), wallet:"Bank", mood:"stressed", planned:"planned", worth:2, tags:""},
-      {id:uid(), type:"expense", amount:2400, category:"Shopping", note:"Shoes", date:d(9, now.getMonth()-1), wallet:"Card", mood:"excited", planned:"impulse", worth:3, tags:""}
-    ],
-    budgets: {Food:4000, Transport:1500, Bills:3000, Entertainment:2000, Shopping:3000, Rent:12000},
-    goals: [
-      {id:uid(), name:"Emergency Fund", target:100000, saved:35000},
-      {id:uid(), name:"New Phone", target:30000, saved:12000}
-    ],
-    recurring: [
-      {id:uid(), name:"Rent", amount:12000, category:"Rent", type:"expense", day:2},
-      {id:uid(), name:"Internet", amount:1800, category:"Bills", type:"expense", day:7},
-      {id:uid(), name:"Salary", amount:35000, category:"Salary", type:"income", day:1}
-    ],
-    subscriptions: [
-      {id:uid(), name:"Netflix", amount:649, cycle:"monthly"},
-      {id:uid(), name:"Spotify", amount:119, cycle:"monthly"},
-      {id:uid(), name:"Cloud Storage", amount:1300, cycle:"yearly"}
-    ],
-    wallets: {Cash:2000, Bank:50000, UPI:5000, Card:0},
+    txns: [],
+    budgets: {},
+    goals: [],
+    recurring: [],
+    subscriptions: [],
+    wallets: {Cash:0, Bank:0, UPI:0, Card:0},
     settings: {currency:"₹", dark:false, accent:"#4f46e5"},
     applied: {},
     challengeDone: "",
@@ -141,10 +117,10 @@ function seed(){
 
 /* No plaintext is ever read from localStorage here any more: the only way a
    state object appears is after the vault is decrypted with the user's PIN. */
-function load(){ if(!state) state = seed(); normalizeState(); }
+function load(){ if(!state) state = emptyState(); normalizeState(); }
 
 function normalizeState(){
-  if(!state || typeof state !== "object") state = seed();
+  if(!state || typeof state !== "object") state = emptyState();
   if(!Array.isArray(state.txns)) state.txns = [];
   if(!Array.isArray(state.goals)) state.goals = [];
   if(!Array.isArray(state.recurring)) state.recurring = [];

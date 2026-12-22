@@ -2,21 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="light dark" />
 <meta name="referrer" content="no-referrer" />
 <title>FinPilot — Ultra Finance Manager</title>
 <style>
 /* ==========================================================================
-   FinPilot — premium UI theme (v1.4.7)
-   v1.4.4 added the bottom tab bar (sliding active pill + centre add button)
-   and the slide-out menu drawer. v1.4.5 tuned spacing. v1.4.6 moved to a
-   standard mobile layout: compact top app bar and a full-width docked bottom
-   navigation bar. v1.4.7 fine-tunes vertical rhythm only: the header sits a
-   little higher (smaller top/bottom padding and 40 px controls) and the nav
-   item content sits slightly lower inside the docked bar, giving more air
-   between header and tabs. No colour, font, icon or behaviour change; all
-   existing selectors, ids and hooks are kept.
+   FinPilot — premium UI theme (v1.5.0)
+   Built on the standard mobile layout from v1.4.6/1.4.7: a compact sticky top
+   app bar plus a full-width docked bottom navigation bar (sliding active pill
+   + centre add button) and a slide-out drawer. v1.5.0 hardens the layout for
+   small Android phones (320–480 px): dynamic viewport units with fallbacks,
+   safe-area and keyboard-aware sheets, 44 px touch targets, fluid type,
+   no-overflow grids, clearer empty states and lighter paint/animation work.
+   All existing selectors, ids, hooks and colour tokens are kept.
    ========================================================================== */
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -132,7 +131,11 @@ body.dark{
 }
 
 /* ---------- base ---------- */
-html{background:transparent}
+html{
+  background:transparent;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
 body{
   font-family:"Inter","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   background-color:var(--bg);
@@ -141,8 +144,10 @@ body{
     radial-gradient(560px 360px at 110% 6%, rgba(139,92,246,.08), transparent 70%);
   background-repeat:no-repeat;
   color:var(--text);
-  min-height:100vh;
+  min-height:100vh;min-height:100svh;min-height:100dvh;
   line-height:1.45;
+  overflow-x:hidden;
+  overflow-x:clip;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
@@ -154,44 +159,52 @@ body.dark{
 ::selection{background:var(--primary);color:var(--on-primary)}
 button{font-family:inherit;touch-action:manipulation}
 a,button,input,select,textarea{touch-action:manipulation}
-canvas{width:100%;display:block}
+canvas{width:100%;display:block;max-width:100%}
+img{max-width:100%}
 
-.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
+.app{
+  max-width:480px;margin:0 auto;width:100%;
+  min-height:100vh;min-height:100svh;min-height:100dvh;
+  display:flex;flex-direction:column;position:relative;
+}
 
-/* ---------- header (mobile top app bar) ---------- */
+/* ---------- header (compact sticky mobile top app bar) ---------- */
 header{
   background:var(--header-bg);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  backdrop-filter:blur(20px) saturate(160%);
-  padding:calc(4px + env(safe-area-inset-top, 0px)) 10px 6px;
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  padding:calc(4px + env(safe-area-inset-top, 0px)) 10px 4px;
   border-bottom:1px solid var(--border);
   position:sticky;top:0;z-index:20;
 }
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  header{background:var(--bg)}
+}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .top-l{display:flex;align-items:center;gap:2px;min-width:0}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand > div:last-child{min-width:0}
 .logo{
-  width:30px;height:30px;border-radius:9px;flex-shrink:0;
+  width:32px;height:32px;border-radius:10px;flex-shrink:0;
   background:linear-gradient(145deg,var(--primary) 0%,var(--primary-dark) 100%);
   display:grid;place-items:center;color:var(--on-primary);
-  font-weight:800;font-size:14px;letter-spacing:-.3px;
+  font-weight:800;font-size:15px;letter-spacing:-.3px;
   box-shadow:0 8px 18px -8px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 4px rgba(0,0,0,.14);
   border:1px solid rgba(255,255,255,.14);
 }
-.brand h1{font-size:17px;font-weight:800;letter-spacing:-.45px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand h1{font-size:18px;font-weight:800;letter-spacing:-.45px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand p{font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .brand p{display:none}
 .hbtns{display:flex;gap:2px;flex-shrink:0}
 .icon-btn{
-  width:40px;height:40px;border-radius:13px;border:1px solid var(--border);
+  width:44px;height:44px;border-radius:13px;border:1px solid var(--border);
   background:var(--card);color:var(--text-2);display:grid;place-items:center;
   font-size:16px;cursor:pointer;box-shadow:var(--shadow-sm);flex-shrink:0;
   transition:background .15s ease, transform .12s ease, border-color .15s ease, color .15s ease;
 }
 .icon-btn:active{background:var(--primary-soft);color:var(--primary-ink);transform:scale(.94)}
-.icon-btn svg{width:18px;height:18px;display:block}
-header .icon-btn{width:40px;height:40px;border-radius:50%;border-color:transparent;background:transparent;box-shadow:none}
+.icon-btn svg{width:19px;height:19px;display:block}
+header .icon-btn{width:44px;height:44px;border-radius:50%;border-color:transparent;background:transparent;box-shadow:none}
 header .icon-btn:active{background:var(--primary-soft);color:var(--primary-ink);transform:scale(.94)}
 .menu-btn{background:transparent}
 .theme-btn .ico-sun{display:none}
@@ -199,10 +212,14 @@ body.dark .theme-btn .ico-sun{display:block}
 body.dark .theme-btn .ico-moon{display:none}
 
 /* ---------- main / pages ---------- */
-main{flex:1;padding:10px 15px calc(88px + env(safe-area-inset-bottom, 0px));overflow-y:auto}
+main{
+  flex:1;
+  padding:12px 15px calc(96px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px));
+}
 .page{display:none}
-.page.active{display:block;animation:pageIn .28s cubic-bezier(.22,.8,.36,1)}
-@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page.active{display:block;animation:pageIn .18s ease}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
 
 /* ---------- bottom navigation (full-width docked bar with sliding pill + center add) ---------- */
 #nav{
@@ -214,7 +231,7 @@ main{flex:1;padding:10px 15px calc(88px + env(safe-area-inset-bottom, 0px));over
   border-radius:0;
   background:var(--nav-bg);border:0;border-top:1px solid var(--border);
   box-shadow:0 -10px 28px -22px rgba(15,23,42,.38);
-  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
 }
 body.dark #nav{box-shadow:0 -10px 28px -20px rgba(0,0,0,.75)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -228,12 +245,12 @@ body.dark #nav{box-shadow:0 -10px 28px -20px rgba(0,0,0,.75)}
 }
 #nav .tab{
   position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-width:0;min-height:52px;padding:9px 2px 3px;border:none;border-radius:16px;background:transparent;
-  color:var(--muted);font-size:10px;font-weight:700;letter-spacing:-.1px;line-height:1.1;
+  min-width:0;min-height:52px;padding:8px 2px 4px;border:none;border-radius:16px;background:transparent;
+  color:var(--muted);font-size:clamp(9px,2.55vw,10px);font-weight:700;letter-spacing:-.1px;line-height:1.1;
   cursor:pointer;transition:color .2s ease, transform .12s ease;
 }
-#nav .tab svg{width:22px;height:22px;display:block;transition:transform .22s cubic-bezier(.22,.9,.3,1)}
-#nav .tab span{display:block;max-width:100%;white-space:nowrap}
+#nav .tab svg{width:22px;height:22px;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.22,.9,.3,1)}
+#nav .tab span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nav .tab.active{color:var(--primary-ink)}
 #nav .tab.active svg{transform:translateY(-1px) scale(1.06)}
 #nav .tab:active{transform:scale(.94)}
@@ -246,17 +263,17 @@ body.dark #nav{box-shadow:0 -10px 28px -20px rgba(0,0,0,.75)}
 /* ---------- slide-out navigation drawer ---------- */
 .drawer-backdrop{
   position:fixed;inset:0;z-index:40;background:var(--overlay);opacity:0;visibility:hidden;
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
-  transition:opacity .28s ease, visibility .28s ease;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  transition:opacity .24s ease, visibility .24s ease;
 }
 .drawer-backdrop.open{opacity:1;visibility:visible}
 .drawer{
   position:fixed;top:0;left:0;bottom:0;z-index:45;
-  width:min(84vw,320px);display:flex;flex-direction:column;
+  width:min(86vw,320px);display:flex;flex-direction:column;
   padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(18px + env(safe-area-inset-bottom, 0px));
   background:var(--card);border-right:1px solid var(--border);
   box-shadow:var(--drawer-shadow);transform:translateX(-104%);visibility:hidden;
-  transition:transform .32s cubic-bezier(.22,.85,.3,1), visibility .32s;
+  transition:transform .28s cubic-bezier(.22,.85,.3,1), visibility .28s;
   overflow-y:auto;overscroll-behavior:contain;
 }
 .drawer.open{transform:none;visibility:visible}
@@ -268,7 +285,7 @@ body.dark #nav{box-shadow:0 -10px 28px -20px rgba(0,0,0,.75)}
 }
 .drawer-nav{display:flex;flex-direction:column;gap:3px}
 .drawer .tab{
-  display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:10px 12px;
+  display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 12px;
   border-radius:14px;background:transparent;border:1px solid transparent;color:var(--text-2);
   font-size:14px;font-weight:700;letter-spacing:-.1px;text-align:left;cursor:pointer;
   transition:background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
@@ -317,7 +334,7 @@ body.drawer-open{overflow:hidden}
 .shortcut .ico svg{width:18px;height:18px}
 
 .card{
-  position:relative;
+  position:relative;min-width:0;
   background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
   border:1px solid var(--border);
   border-radius:var(--radius);
@@ -325,8 +342,8 @@ body.drawer-open{overflow:hidden}
   margin-bottom:14px;
   box-shadow:var(--shadow-md);
 }
-h3{font-size:13.5px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin-bottom:10px;color:var(--text)}
-.card > h3{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+h3{font-size:14px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin-bottom:10px;color:var(--text)}
+.card > h3{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-width:0}
 .card > h3::before{
   content:"";width:4px;height:15px;border-radius:99px;flex:0 0 auto;
   background:linear-gradient(180deg,var(--primary),var(--primary-2));
@@ -338,7 +355,7 @@ h3{font-size:13.5px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin
   content:"";width:4px;height:15px;border-radius:99px;flex:0 0 auto;
   background:linear-gradient(180deg,var(--primary),var(--primary-2));
 }
-.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.muted{color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .pos{color:var(--success)}
 .neg{color:var(--danger)}
 .divider{height:1px;background:var(--border);margin:14px 0}
@@ -351,7 +368,7 @@ h3{font-size:13.5px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin
     radial-gradient(55% 95% at 0% 100%, rgba(168,85,247,.30) 0%, transparent 65%),
     linear-gradient(150deg,#0c1228 0%,#141b3a 52%,#0d1330 100%);
   color:#fff;border:1px solid rgba(255,255,255,.10);
-  border-radius:24px;padding:19px 18px 18px;overflow:hidden;
+  border-radius:24px;padding:18px 16px 16px;overflow:hidden;
   box-shadow:0 24px 44px -22px rgba(9,14,36,.75), 0 10px 24px -14px var(--primary-glow), inset 0 1px 0 rgba(255,255,255,.14);
 }
 .balance-card::before{
@@ -367,54 +384,53 @@ h3{font-size:13.5px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin
 .balance-card > *{position:relative;z-index:1}
 .balance-card .lbl{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(226,232,240,.72)}
 .balance-card .amt{
-  font-size:35px;font-weight:800;letter-spacing:-1.2px;line-height:1.15;
-  margin:8px 0 16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  font-size:clamp(30px,9.2vw,35px);font-weight:800;letter-spacing:-1.2px;line-height:1.15;
+  margin:8px 0 15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
   text-shadow:0 2px 14px rgba(0,0,0,.28);
 }
-.balance-card .row{display:flex;gap:8px}
+.balance-card .row{display:flex;gap:7px}
 .balance-card .mini{
   flex:1;min-width:0;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.11);
-  border-radius:14px;padding:9px 10px 8px;font-size:10.5px;font-weight:600;letter-spacing:.01em;
-  color:rgba(226,232,240,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border-radius:14px;padding:8px 9px;font-size:10px;font-weight:600;letter-spacing:0;
+  color:rgba(226,232,240,.72);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .balance-card .mini b{
-  display:block;font-size:14.5px;margin-top:4px;font-weight:800;letter-spacing:-.2px;
+  display:block;font-size:clamp(12px,3.7vw,14.5px);margin-top:4px;font-weight:800;letter-spacing:-.2px;
   font-variant-numeric:tabular-nums;color:#fff;overflow:hidden;text-overflow:ellipsis;
 }
 .balance-card .pos{color:#6ee7b7}
 .balance-card .neg{color:#fda4af}
 
 .safe-card{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
   background-color:#064e3b;
   background-image:
     radial-gradient(80% 130% at 100% 0%, rgba(52,211,153,.46) 0%, transparent 62%),
     linear-gradient(140deg,#053b2e 0%,#065f46 55%,#047857 100%);
   color:#fff;border:1px solid rgba(255,255,255,.10);
-  border-radius:24px;padding:17px 18px;overflow:hidden;
+  border-radius:24px;padding:16px 16px;overflow:hidden;
   box-shadow:0 20px 38px -22px rgba(4,60,45,.7), 0 8px 20px -12px rgba(16,185,129,.35), inset 0 1px 0 rgba(255,255,255,.14);
 }
 .safe-card::after{
   content:"";position:absolute;width:170px;height:170px;right:-70px;bottom:-100px;border-radius:50%;
   border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 24px rgba(255,255,255,.035);pointer-events:none;
 }
-.safe-l{position:relative;z-index:1;min-width:0}
+.safe-l{position:relative;z-index:1;min-width:0;flex:1}
 .safe-card .safe-l > .muted:first-child{
   font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
   color:rgba(209,250,229,.78);
 }
 .safe-card .safe-v{
-  font-size:29px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:5px 0 4px;
+  font-size:clamp(25px,7.8vw,29px);font-weight:800;letter-spacing:-.8px;line-height:1.15;margin:5px 0 4px;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
 .safe-card .safe-l > .muted{color:rgba(209,250,229,.74);font-size:11.5px;line-height:1.45}
 .safe-ring{
-  width:56px;height:56px;flex-shrink:0;border-radius:50%;position:relative;z-index:1;
+  width:54px;height:54px;flex-shrink:0;border-radius:50%;position:relative;z-index:1;
   background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
-  display:grid;place-items:center;font-size:24px;
+  display:grid;place-items:center;font-size:23px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 10px 20px -10px rgba(0,0,0,.45);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
 }
 
 .quote-card{
@@ -437,18 +453,19 @@ h3{font-size:13.5px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin
 .quote-card > .muted{position:relative}
 
 /* ---------- kpis ---------- */
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpis > *{min-width:0}
 .kpi{
   background:linear-gradient(180deg,var(--card),var(--card-2));
-  border:1px solid var(--border);border-radius:18px;padding:14px 14px 13px;
-  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  border:1px solid var(--border);border-radius:18px;padding:13px 12px 12px;
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;min-width:0;
 }
 .kpi::after{
-  content:"";position:absolute;left:14px;top:0;width:26px;height:3px;border-radius:0 0 4px 4px;
+  content:"";position:absolute;left:12px;top:0;width:26px;height:3px;border-radius:0 0 4px 4px;
   background:linear-gradient(90deg,var(--primary),var(--primary-2));opacity:.9;
 }
-.kpi .v{font-size:19px;font-weight:800;letter-spacing:-.45px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.kpi .l{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:4px;line-height:1.35}
+.kpi .v{font-size:clamp(16px,5vw,19px);font-weight:800;letter-spacing:-.45px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .l{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:4px;line-height:1.35;overflow-wrap:anywhere}
 .kpi.good .v{color:var(--success)}
 .kpi.bad .v{color:var(--danger)}
 .kpi.warn .v{color:var(--warn)}
@@ -456,26 +473,27 @@ h3{font-size:13.5px;font-weight:800;letter-spacing:-.15px;line-height:1.3;margin
 .kpi.bad::after{background:var(--danger)}
 .kpi.warn::after{background:var(--warn)}
 .card .kpi{background:var(--card-2);box-shadow:none}
-.row3 .kpi{padding:12px 11px}
-.row3 .kpi .v{font-size:16px;letter-spacing:-.3px}
+.row3 .kpi{padding:12px 10px}
+.row3 .kpi .v{font-size:clamp(14px,4.2vw,16px);letter-spacing:-.3px}
 
 /* ---------- transactions ---------- */
 .tx{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:11px 4px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:11px 2px;border-bottom:1px solid var(--border);
 }
 .tx:last-child{border-bottom:none}
-.tx .l{display:flex;gap:11px;align-items:center;min-width:0;flex:1}
+.tx .l{display:flex;gap:10px;align-items:center;min-width:0;flex:1}
 .tx .ico{
   width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:17px;
   background:linear-gradient(150deg,var(--primary-soft),var(--card-2));
   border:1px solid var(--border);flex-shrink:0;overflow:hidden;
 }
 .tx .ico img{width:100%;height:100%;object-fit:cover}
-.tx .info{min-width:0}
+.tx .info{min-width:0;flex:1}
 .tx .name{font-size:14px;font-weight:700;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
-.tx .amt{font-weight:800;font-size:14px;letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tx .sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.tx > div:last-child{flex-shrink:0;max-width:48%;text-align:right}
+.tx .amt{font-weight:800;font-size:clamp(12.5px,3.8vw,14px);letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px;line-height:1.6}
 
 /* ---------- forms ---------- */
@@ -484,38 +502,40 @@ label{
   color:var(--muted);margin:12px 0 6px;
 }
 input,select,textarea{
-  width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:13px;
-  font-size:15px;background-color:var(--field);color:var(--text);outline:none;font-family:inherit;
+  width:100%;min-width:0;padding:12px 13px;border:1px solid var(--border);border-radius:13px;
+  font-size:15px;line-height:1.3;background-color:var(--field);color:var(--text);outline:none;font-family:inherit;
   transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
   -webkit-appearance:none;appearance:none;
 }
+input,select{min-height:46px}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:.78}
 input:focus,select:focus,textarea:focus{border-color:var(--primary);background-color:var(--card);box-shadow:0 0 0 3.5px var(--primary-ring)}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-input[type=file]{padding:10px 12px;font-size:13px;color:var(--muted)}
+input[type=file]{padding:9px 12px;font-size:13px;line-height:1.35;color:var(--muted)}
 input[type=file]::file-selector-button{
   border:1px solid transparent;background:var(--primary-soft);color:var(--primary-ink);
-  font-weight:700;border-radius:9px;padding:7px 11px;margin-right:10px;font-family:inherit;font-size:12px;cursor:pointer;
+  font-weight:700;border-radius:9px;padding:8px 12px;margin-right:10px;font-family:inherit;font-size:12px;cursor:pointer;
 }
 select{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237C8AA0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px;
   padding-right:36px;
 }
-input[type=date]{min-height:46px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+input[type=date]{min-height:46px;display:flex;align-items:center}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2 > *,.row3 > *{min-width:0}
 .row2 label,.row3 label{margin-top:0}
-.row3 input,.row3 select{font-size:14px;padding:11px 10px}
-.row3 select{padding-right:28px;background-position:right 10px center}
+.row3 input,.row3 select{font-size:14px;padding:11px 9px}
+.row3 select{padding-right:26px;background-position:right 9px center}
 
 .seg{
   display:flex;background:var(--field);border:1px solid var(--border);
   border-radius:14px;padding:3px;margin-bottom:6px;gap:3px;
 }
 .seg button{
-  flex:1;min-height:36px;padding:8px 10px;border:none;border-radius:11px;
+  flex:1;min-height:40px;padding:8px 10px;border:none;border-radius:11px;
   font-size:13px;font-weight:700;background:transparent;color:var(--muted);cursor:pointer;
   transition:background .18s ease, color .18s ease, box-shadow .18s ease;
 }
@@ -566,7 +586,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 /* ---------- chips ---------- */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .chip{
-  min-height:36px;padding:8px 13px;border-radius:999px;border:1px solid var(--border);
+  min-height:40px;padding:9px 14px;border-radius:999px;border:1px solid var(--border);
   font-size:12px;font-weight:600;background:var(--card-2);color:var(--text-2);cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.2;
   transition:background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease;
@@ -592,25 +612,28 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 .progress > i.ok{background:linear-gradient(90deg,#047857,#34d399)}
 .goal-row{margin-bottom:15px}
 .goal-row:last-child{margin-bottom:0}
-.goal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;font-weight:700;letter-spacing:-.1px}
-.goal-top .muted{font-weight:600;font-size:11.5px;display:inline-flex;align-items:center;gap:6px}
+.goal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;font-weight:700;letter-spacing:-.1px;flex-wrap:wrap}
+.goal-top > *{min-width:0}
+.goal-top .muted{font-weight:600;font-size:11.5px;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.goal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.goal-actions .btn{flex:1 1 78px;min-width:0;margin:0;padding-left:8px;padding-right:8px}
 
 /* ---------- switch ---------- */
-.switch{position:relative;width:46px;height:27px;flex-shrink:0;margin:0}
+.switch{position:relative;width:50px;height:30px;flex-shrink:0;margin:0}
 .switch input{opacity:0;width:0;height:0;position:absolute;padding:0;border:0}
 .slider{
   position:absolute;inset:0;background:var(--border-strong);border-radius:999px;cursor:pointer;
   transition:background .2s ease;box-shadow:inset 0 1px 2px rgba(15,23,42,.14);
 }
 .slider:before{
-  content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;
+  content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;
   transition:transform .2s cubic-bezier(.3,.7,.4,1);box-shadow:0 1px 3px rgba(15,23,42,.25);
 }
 .switch input:checked + .slider{
   background:linear-gradient(135deg,#059669,#10b981);
   box-shadow:inset 0 1px 2px rgba(0,0,0,.1), 0 4px 10px -4px rgba(16,185,129,.45);
 }
-.switch input:checked + .slider:before{transform:translateX(19px)}
+.switch input:checked + .slider:before{transform:translateX(20px)}
 
 /* ---------- setting rows / insights ---------- */
 .setting-row{
@@ -669,14 +692,13 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 .bdg .n{font-size:9.5px;color:var(--muted);font-weight:700;line-height:1.2;letter-spacing:.01em}
 .bdg.on .n{color:var(--text-2)}
 
-.wallet-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
-.wallet-row::-webkit-scrollbar{display:none}
+.wallet-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 0 4px}
 .wallet{
-  min-width:132px;background:linear-gradient(160deg,var(--card-2),var(--card));
+  min-width:0;background:linear-gradient(160deg,var(--card-2),var(--card));
   border:1px solid var(--border);border-radius:16px;padding:12px 13px;box-shadow:var(--shadow-sm);
 }
-.wallet .n{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.wallet .v{font-size:16.5px;font-weight:800;margin-top:5px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.wallet .n{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+.wallet .v{font-size:clamp(15px,4.6vw,16.5px);font-weight:800;margin-top:5px;letter-spacing:-.3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 .streak-pill{
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
@@ -705,7 +727,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 .tool-tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}
 .tool-tabs::-webkit-scrollbar{display:none}
 .tt{
-  flex:0 0 auto;min-height:38px;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:700;
+  flex:0 0 auto;min-height:40px;padding:9px 14px;border-radius:12px;font-size:12.5px;font-weight:700;
   white-space:nowrap;background:var(--card);border:1px solid var(--border);color:var(--muted);cursor:pointer;
   box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;
   transition:all .16s ease;
@@ -744,7 +766,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 .badge.good{background:var(--success-soft);color:var(--success)}
 .swatches{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
 .sw{
-  width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid transparent;
+  width:40px;height:40px;border-radius:50%;cursor:pointer;border:2px solid transparent;
   box-shadow:0 2px 6px rgba(15,23,42,.18);transition:transform .12s ease, box-shadow .15s ease;
 }
 .sw:active{transform:scale(.92)}
@@ -773,7 +795,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 .priv-list > div:last-child{border-bottom:none}
 .priv-list b{color:var(--text);font-weight:700;text-align:right}
 .auth-note{color:var(--success);font-size:12px;font-weight:700;line-height:1.5;margin-top:10px;display:none}
-#lockDemo,#lockLen,#lockReset{font-size:12.5px;min-height:42px;padding:9px 14px;border-radius:12px}
+#lockLen,#lockReset{font-size:12.5px;min-height:44px;padding:9px 14px;border-radius:12px}
 
 /* ---------- modal / sheet ---------- */
 .modal{
@@ -782,11 +804,13 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
   display:none;align-items:flex-end;justify-content:center;z-index:50;
 }
 .modal.open{display:flex}
-.modal.dyn{padding:18px}
+.modal.dyn{padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px))}
 .sheet{
   background:var(--card);width:100%;max-width:480px;border-radius:28px 28px 0 0;
-  padding:20px 18px calc(28px + env(safe-area-inset-bottom, 0px));
-  max-height:92vh;overflow-y:auto;border-top:1px solid var(--border);
+  padding:20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scroll-padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+  border-top:1px solid var(--border);
   box-shadow:0 -24px 60px -24px rgba(0,0,0,.55);animation:up .3s cubic-bezier(.22,.8,.36,1);
 }
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
@@ -796,7 +820,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 }
 .modal.dyn .sheet{
   border-radius:24px !important;border:1px solid var(--border);padding:22px !important;
-  background:linear-gradient(180deg,var(--card),var(--card-2));max-height:88vh;
+  background:linear-gradient(180deg,var(--card),var(--card-2));max-height:88vh;max-height:88dvh;
   box-shadow:var(--shadow-lg);animation:pop .22s cubic-bezier(.22,.8,.36,1);
 }
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
@@ -806,7 +830,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 }
 .sheet h3 .x{
   background:var(--card-2);border:1px solid var(--border);border-radius:50%;
-  width:32px;height:32px;min-width:32px;font-size:14px;color:var(--muted);cursor:pointer;
+  width:40px;height:40px;min-width:40px;font-size:15px;color:var(--muted);cursor:pointer;
   display:grid;place-items:center;transition:background .15s ease, color .15s ease;
 }
 .sheet h3 .x:active{background:var(--primary-soft);color:var(--primary-ink)}
@@ -843,7 +867,7 @@ body.dark .seg button.on{box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba
 /* ---------- lock & welcome ---------- */
 .lock{
   position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;
-  justify-content:flex-start;overflow-y:auto;
+  justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:calc(22px + env(safe-area-inset-top, 0px)) 24px calc(22px + env(safe-area-inset-bottom, 0px));
   background-color:var(--bg);
   background-image:
@@ -933,8 +957,8 @@ body.dark .keypad button:not([data-k="✓"]):active{background:var(--primary-sof
 .tx[role="button"]:hover{background:var(--card-2)}
 .tx[role="button"]:active{background:var(--primary-soft)}
 .mini-x{
-  width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card-2);
-  color:var(--muted);font-size:11px;line-height:1;cursor:pointer;margin-left:6px;vertical-align:middle;
+  width:36px;height:36px;min-width:36px;border-radius:50%;border:1px solid var(--border);background:var(--card-2);
+  color:var(--muted);font-size:13px;line-height:1;cursor:pointer;margin-left:6px;vertical-align:middle;
   flex-shrink:0;transition:all .15s ease;
 }
 .mini-x:hover{color:var(--danger);border-color:var(--danger-border);background:var(--danger-soft)}
@@ -956,18 +980,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 
 @media (max-width:379px){
   .brand p{display:none}
+  .brand h1{font-size:17px}
   #nav .tab{font-size:9.5px}
   .drawer{width:min(88vw,320px)}
+  .welcome{padding-left:16px;padding-right:16px}
 }
 
 @media (max-width:360px){
   .row3{grid-template-columns:1fr 1fr}
   .keypad{grid-template-columns:repeat(3,58px);gap:10px 14px}
   .keypad button{width:58px;height:58px;font-size:20px}
+  .balance-card{padding:15px 13px 13px;border-radius:20px}
   .balance-card .amt{font-size:30px}
+  .safe-card{padding:14px 13px;border-radius:20px}
   .hero-row .g{width:100px}
-  .kpi .v{font-size:17.5px}
+  .kpi .v{font-size:clamp(15px,5.2vw,17.5px)}
   .brand p{display:none}
+  main{padding:10px 10px calc(96px + env(safe-area-inset-bottom, 0px))}
+  .card{padding:14px 12px;border-radius:18px}
+  .kpi{padding:12px 10px 11px;border-radius:16px}
+  .btn{padding-left:12px;padding-right:12px}
+  .lock{padding-left:16px;padding-right:16px}
+  .welcome .welcome-card{padding:14px 13px 12px;border-radius:20px}
   #nav{height:calc(62px + env(safe-area-inset-bottom, 0px));grid-template-columns:1fr 1fr 60px 1fr 1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px))}
 }
 
@@ -1521,7 +1555,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
   <div class="keypad" id="keypad"></div>
   <p class="lock-err" id="lockErr" role="alert" style="display:none"></p>
   <div class="spinner" id="lockSpinner" style="display:none"></div>
-  <button class="btn ghost sm" id="lockDemo" style="max-width:230px;margin-top:12px;display:none">Use demo PIN 1234</button>
   <button class="btn ghost sm" id="lockLen" style="max-width:230px;margin-top:10px;display:none">Use 6 digits (stronger)</button>
   <button class="btn ghost sm" id="lockReset" style="max-width:230px;margin-top:10px;display:none">Forgot PIN? Reset app</button>
 </div>
@@ -1669,40 +1702,16 @@ function esc(v){
   });
 }
 
-function seed(){
-  const now = new Date();
-  const d = (day, mo=now.getMonth(), yy=now.getFullYear()) => dateKey(new Date(yy, mo, day));
+/* Every new vault starts empty. Financial records are only ever created by
+   the user — the app never pre-fills sample transactions, budgets or goals. */
+function emptyState(){
   return {
-    txns: [
-      {id:uid(), type:"income", amount:35000, category:"Salary", note:"Monthly salary", date:d(1), wallet:"Bank", mood:"happy", planned:"planned", worth:5, tags:"work"},
-      {id:uid(), type:"expense", amount:1200, category:"Food", note:"Groceries", date:d(3), wallet:"UPI", mood:"neutral", planned:"planned", worth:4, tags:"family"},
-      {id:uid(), type:"expense", amount:450, category:"Transport", note:"Fuel", date:d(4), wallet:"Cash", mood:"neutral", planned:"planned", worth:3, tags:""},
-      {id:uid(), type:"expense", amount:2000, category:"Bills", note:"Electricity", date:d(6), wallet:"Bank", mood:"stressed", planned:"planned", worth:2, tags:""},
-      {id:uid(), type:"expense", amount:800, category:"Entertainment", note:"Movie night", date:d(8), wallet:"Card", mood:"happy", planned:"impulse", worth:5, tags:"friends"},
-      {id:uid(), type:"expense", amount:1500, category:"Shopping", note:"Clothes", date:d(10), wallet:"Card", mood:"excited", planned:"impulse", worth:3, tags:""},
-      {id:uid(), type:"expense", amount:300, category:"Food", note:"Snacks", date:d(11), wallet:"Cash", mood:"bored", planned:"impulse", worth:2, tags:""},
-      {id:uid(), type:"income", amount:35000, category:"Salary", note:"Monthly salary", date:d(1, now.getMonth()-1), wallet:"Bank", mood:"happy", planned:"planned", worth:5, tags:"work"},
-      {id:uid(), type:"expense", amount:12000, category:"Rent", note:"Rent", date:d(2, now.getMonth()-1), wallet:"Bank", mood:"neutral", planned:"planned", worth:4, tags:""},
-      {id:uid(), type:"expense", amount:3200, category:"Food", note:"Groceries", date:d(5, now.getMonth()-1), wallet:"UPI", mood:"neutral", planned:"planned", worth:4, tags:"family"},
-      {id:uid(), type:"expense", amount:1800, category:"Bills", note:"Internet", date:d(7, now.getMonth()-1), wallet:"Bank", mood:"stressed", planned:"planned", worth:2, tags:""},
-      {id:uid(), type:"expense", amount:2400, category:"Shopping", note:"Shoes", date:d(9, now.getMonth()-1), wallet:"Card", mood:"excited", planned:"impulse", worth:3, tags:""}
-    ],
-    budgets: {Food:4000, Transport:1500, Bills:3000, Entertainment:2000, Shopping:3000, Rent:12000},
-    goals: [
-      {id:uid(), name:"Emergency Fund", target:100000, saved:35000},
-      {id:uid(), name:"New Phone", target:30000, saved:12000}
-    ],
-    recurring: [
-      {id:uid(), name:"Rent", amount:12000, category:"Rent", type:"expense", day:2},
-      {id:uid(), name:"Internet", amount:1800, category:"Bills", type:"expense", day:7},
-      {id:uid(), name:"Salary", amount:35000, category:"Salary", type:"income", day:1}
-    ],
-    subscriptions: [
-      {id:uid(), name:"Netflix", amount:649, cycle:"monthly"},
-      {id:uid(), name:"Spotify", amount:119, cycle:"monthly"},
-      {id:uid(), name:"Cloud Storage", amount:1300, cycle:"yearly"}
-    ],
-    wallets: {Cash:2000, Bank:50000, UPI:5000, Card:0},
+    txns: [],
+    budgets: {},
+    goals: [],
+    recurring: [],
+    subscriptions: [],
+    wallets: {Cash:0, Bank:0, UPI:0, Card:0},
     settings: {currency:"₹", dark:false, accent:"#4f46e5"},
     applied: {},
     challengeDone: "",
@@ -1713,10 +1722,10 @@ function seed(){
 
 /* No plaintext is ever read from localStorage here any more: the only way a
    state object appears is after the vault is decrypted with the user's PIN. */
-function load(){ if(!state) state = seed(); normalizeState(); }
+function load(){ if(!state) state = emptyState(); normalizeState(); }
 
 function normalizeState(){
-  if(!state || typeof state !== "object") state = seed();
+  if(!state || typeof state !== "object") state = emptyState();
   if(!Array.isArray(state.txns)) state.txns = [];
   if(!Array.isArray(state.goals)) state.goals = [];
   if(!Array.isArray(state.recurring)) state.recurring = [];
@@ -1876,9 +1885,12 @@ function renderHome(){
 
   const s = safeToSpend();
   $("safeToSpend").textContent = fmtShort(Math.max(0, s.perDay));
-  $("safeSub").textContent = s.pool>=0
-    ? `${fmtShort(s.pool)} left • ${s.daysLeft} day(s)`
-    : `Over budget by ${fmtShort(-s.pool)}`;
+  const hasPlan = s.totalBudget > 0 || sum(mTx,"income") > 0;
+  $("safeSub").textContent = s.pool < 0
+    ? `Over budget by ${fmtShort(-s.pool)}`
+    : hasPlan
+      ? `${fmtShort(s.pool)} left • ${s.daysLeft} day(s)`
+      : "Add income or a budget to start planning";
 
   const today = todayKey();
   const todayExp = state.txns.filter(t=>t.date===today && t.type==="expense").reduce((a,t)=>a+t.amount,0);
@@ -1916,10 +1928,10 @@ function renderHome(){
         <div class="info"><div class="name">${esc(b.name)}</div><div class="sub">${b.days===0?"Due today":b.days===1?"Due tomorrow":"In "+b.days+" days"} • ${esc(b.next)}</div></div>
       </div>
       <div class="amt ${b.type==='income'?'pos':'neg'}">${b.type==='income'?'+':'−'}${fmt(b.amount)}</div>
-    </div>`).join("") : '<div class="empty">No upcoming bills.</div>';
+    </div>`).join("") : '<div class="empty">No upcoming bills. Add recurring bills from More.</div>';
 
   const recent = [...state.txns].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,5);
-  $("recentList").innerHTML = recent.length ? recent.map(txHTML).join("") : '<div class="empty">No transactions yet. Tap + to add.</div>';
+  $("recentList").innerHTML = recent.length ? recent.map(txHTML).join("") : '<div class="empty">No transactions yet. Tap + to add your first.</div>';
 
   $("dailyQuote").textContent = QUOTES[Math.floor(Date.now()/86400000)%QUOTES.length];
 
@@ -1984,13 +1996,17 @@ function renderTransactions(){
   $("txCount").textContent = `(${total})`;
   const summary = $("txSummary");
   if(summary){
-    summary.innerHTML = total
-      ? `<b>${total}</b> transaction${total===1?"":"s"} · <span class="neg">−${fmtShort(exp)}</span> spent · <span class="pos">+${fmtShort(inc)}</span> received` +
-        (total > shown.length ? ` · showing first ${shown.length}` : "")
-      : "No transactions match these filters.";
+    if(total){
+      summary.innerHTML = `<b>${total}</b> transaction${total===1?"":"s"} · <span class="neg">−${fmtShort(exp)}</span> spent · <span class="pos">+${fmtShort(inc)}</span> received` +
+        (total > shown.length ? ` · showing first ${shown.length}` : "");
+    } else {
+      summary.textContent = state.txns.length ? "No transactions match these filters." : "Your transactions will appear here.";
+    }
   }
   $("txList").innerHTML = shown.length ? shown.map(txHTML).join("") :
-    `<div class="empty">No matching transactions.<br><button class="btn ghost sm" style="max-width:220px;margin:12px auto 0" onclick="clearTxFilters()">Clear filters</button></div>`;
+    (state.txns.length
+      ? `<div class="empty">No matching transactions.<br><button class="btn ghost sm" style="max-width:220px;margin:12px auto 0" onclick="clearTxFilters()">Clear filters</button></div>`
+      : '<div class="empty">No transactions yet.<br><button class="btn sm" style="max-width:220px;margin:12px auto 0" onclick="openAdd()">Add transaction</button></div>');
   const more = $("txMore");
   if(more){
     more.style.display = total > shown.length ? "" : "none";
@@ -2020,17 +2036,18 @@ function renderBudgets(){
       </span></div>
       <div class="progress"><i class="${over?'over':(pct<80?'':'ok')}" style="width:${pct}%"></i></div>
     </div>`;
-  }).join("") : '<div class="empty">No budgets set.</div>';
+  }).join("") : '<div class="empty">No budgets set yet. Add one below.</div>';
 
   const totalBudget = entries.reduce((a,[,v])=>a+v,0);
   const totalSpent = Object.entries(spend).filter(([c])=>state.budgets[c]).reduce((a,[,v])=>a+v,0);
   const left = totalBudget - totalSpent;
-  $("budgetHealth").innerHTML = `
+  $("budgetHealth").innerHTML = totalBudget ? `
     <div class="kpi ${left<0?'bad':'good'}" style="margin-bottom:8px">
       <div class="v">${fmtShort(Math.abs(left))}</div>
       <div class="l">${left<0?'Over budget':'Left this month'}</div>
     </div>
-    <p class="muted">${totalBudget?Math.round(totalSpent/totalBudget*100):0}% of your monthly budget used.</p>`;
+    <p class="muted">${Math.round(totalSpent/totalBudget*100)}% of your monthly budget used.</p>` :
+    '<p class="muted">No budgets set yet. Add a monthly limit to see how your spending tracks.</p>';
 
   const sel = $("budgetCat");
   if(!sel.dataset.built){ sel.innerHTML = CATS.map(c=>`<option>${c}</option>`).join(""); sel.dataset.built="1"; }
@@ -2042,6 +2059,10 @@ function renderRule503020(){
   const mk = thisMonth();
   const inc = sum(monthTxns(mk),"income");
   const spend = spendByCat(mk);
+  if(inc <= 0){
+    $("rule503020").innerHTML = '<p class="muted">Add income this month to compare needs, wants and savings against the 50 / 30 / 20 rule.</p>';
+    return;
+  }
   let needs=0, wants=0;
   Object.entries(spend).forEach(([c,v])=>{ if(NEEDS.includes(c)) needs+=v; else if(WANTS.includes(c)) wants+=v; });
   const savings = Math.max(0, inc-needs-wants);
@@ -2069,13 +2090,13 @@ function renderGoals(){
       <div class="goal-top"><span>${esc(g.name)} ${pct>=100?'<span class="badge good">DONE</span>':''}</span><span class="muted">${fmtShort(g.saved)} / ${fmtShort(g.target)}</span></div>
       <div class="progress"><i class="${pct>=100?'ok':''}" style="width:${pct}%"></i></div>
       <div class="muted" style="margin-top:4px">${eta}</div>
-      <div style="display:flex;gap:8px;margin-top:8px">
+      <div class="goal-actions">
         <button class="btn sm ghost" style="margin:0" data-goal-action="add" data-goal-id="${esc(g.id)}" data-amt="500">+₹500</button>
         <button class="btn sm ghost" style="margin:0" data-goal-action="add" data-goal-id="${esc(g.id)}" data-amt="1000">+₹1,000</button>
         <button class="btn sm danger" style="margin:0" data-goal-action="delete" data-goal-id="${esc(g.id)}">Delete</button>
       </div>
     </div>`;
-  }).join("") : '<div class="empty">No goals yet.</div>';
+  }).join("") : '<div class="empty">No goals yet. Add your first savings goal below.</div>';
   renderRoundup();
 }
 
@@ -2126,7 +2147,7 @@ function renderMore(){
 }
 
 /* Recurring bills are stored in the vault and materialised once per month.
-   The list is editable here; before v1.2.0 the seed bills could not be changed. */
+   The list is fully editable: add or remove a bill at any time. */
 function renderRecurring(){
   const list = $("recurringList"); if(!list) return;
   list.innerHTML = state.recurring.length ? state.recurring.map(r=>`
@@ -2149,6 +2170,7 @@ function healthScore(){
   const mk = thisMonth();
   const mTx = monthTxns(mk);
   const inc = sum(mTx,"income"), exp = sum(mTx,"expense");
+  if(!state.txns.length && !Object.keys(state.budgets).length && !state.goals.length) return 0;
   const rate = inc>0 ? Math.max(0, Math.min(1,(inc-exp)/inc)) : 0;
   const savingsPart = Math.min(40, rate/0.3*40);
   const budgetCats = Object.keys(state.budgets);
@@ -2167,10 +2189,12 @@ function healthScore(){
   return Math.round(Math.min(100, Math.max(0, savingsPart+budgetPart+goalsPart+streakPart)));
 }
 function gradeOf(s){
+  if(!s) return "—";
   if(s>=90) return "A+"; if(s>=80) return "A"; if(s>=70) return "B";
   if(s>=60) return "C"; if(s>=50) return "D"; return "E";
 }
 function gradeMsg(s){
+  if(!s) return "Add transactions, a budget or a goal to see your score.";
   if(s>=85) return "Excellent! You're a money pro. 🎉";
   if(s>=70) return "Good job — keep building the habit.";
   if(s>=55) return "Decent. Cut one big expense to improve.";
@@ -2210,7 +2234,9 @@ function safeToSpend(){
 
 /* ================= gamification ================= */
 function noSpendStreak(){
-  const days = new Set(state.txns.filter(t=>t.type==="expense").map(t=>t.date));
+  const expenses = state.txns.filter(t=>t.type==="expense");
+  if(!expenses.length) return 0;
+  const days = new Set(expenses.map(t=>t.date));
   let streak = 0;
   const d = new Date();
   for(let i=0;i<400;i++){
@@ -2614,7 +2640,9 @@ function rgbaPrimary(a){
   return "rgba(" + c.r + "," + c.g + "," + c.b + "," + a + ")";
 }
 function setup(canvas){
-  const dpr = window.devicePixelRatio||1;
+  /* Cap the backing-store scale: a 3.5x-4x DPR screen otherwise allocates
+     huge canvases for charts that are only a few hundred CSS pixels wide. */
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   /* Capture the logical height once: canvas.height is overwritten with h*dpr below,
      so re-reading the height attribute would compound the chart height on every render. */
   if(!canvas.dataset.baseH) canvas.dataset.baseH = String(parseInt(canvas.getAttribute("height"))||150);
@@ -2790,6 +2818,7 @@ function renderWeekly(){
 }
 
 function personalityOf(){
+  if(!state.txns.length) return {e:"🌱", n:"Just Getting Started", d:"Add a few transactions to reveal your money personality."};
   const mk = thisMonth();
   const mTx = monthTxns(mk);
   const inc = sum(mTx,"income"), exp = sum(mTx,"expense");
@@ -2799,7 +2828,7 @@ function personalityOf(){
   const impulseRatio = expenses.length ? impulse/expenses.length : 0;
   const spend = spendByCat(mk);
   const cats = Object.keys(state.budgets);
-  const under = cats.length ? cats.filter(c=>(spend[c]||0)<=state.budgets[c]).length/cats.length : 1;
+  const under = cats.length ? cats.filter(c=>(spend[c]||0)<=state.budgets[c]).length/cats.length : 0;
 
   if(rate>=0.3 && impulseRatio<0.3) return {e:"🦸", n:"Super Saver", d:"You save a big chunk of income and rarely spend on impulse. Keep it up!"};
   if(rate>=0.15 && under>=0.7) return {e:"🧭", n:"Balanced Planner", d:"You balance saving and spending well. Small tweaks can push you to the next level."};
@@ -2858,6 +2887,10 @@ function renderMoM(){
   const prevKey = prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0");
   const curExp = sum(monthTxns(cur),"expense"), prevExp = sum(monthTxns(prevKey),"expense");
   const curInc = sum(monthTxns(cur),"income"), prevInc = sum(monthTxns(prevKey),"income");
+  if(!curExp && !prevExp && !curInc && !prevInc){
+    $("momBox").innerHTML = '<div class="empty">No income or spending recorded this month or last month yet.</div>';
+    return;
+  }
   const change = prevExp>0 ? Math.round((curExp-prevExp)/prevExp*100) : 0;
   const cls = change>0 ? "red" : "green";
   $("momBox").innerHTML = `
@@ -2908,6 +2941,10 @@ function renderForecast(){
   const now = new Date(), day = now.getDate();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
   const exp = sum(monthTxns(thisMonth()),"expense");
+  if(!exp){
+    $("forecast").innerHTML = '<div class="empty">No expenses this month yet. Add a few to see a month-end forecast.</div>';
+    return;
+  }
   const projected = day>0 ? exp/day*daysInMonth : 0;
   const totalBudget = Object.values(state.budgets).reduce((a,v)=>a+v,0);
   const over = totalBudget>0 && projected>totalBudget;
@@ -2920,6 +2957,10 @@ function renderForecast(){
 }
 
 function renderSmartInsights(){
+  if(!state.txns.length){
+    $("insights").innerHTML = '<div class="empty">No insights yet. Add transactions to see your spending patterns here.</div>';
+    return;
+  }
   const mk = thisMonth();
   const mTx = monthTxns(mk);
   const exp = sum(mTx,"expense"), inc = sum(mTx,"income");
@@ -4973,7 +5014,6 @@ function startSetup(msg){
   $("lockSub").textContent = pinLen === 6
     ? "6 digits. Longer PIN = harder to brute-force."
     : "4 or 6 digits. This PIN encrypts your data on this device.";
-  $("lockDemo").style.display = "inline-block";
   $("lockReset").style.display = "none";
   const l = $("lockLen"); if(l){ l.style.display = "inline-block"; l.textContent = pinLen === 6 ? "Use 4 digits" : "Use 6 digits (stronger)"; }
   updateDots(); setLockError(msg || ""); showLockOverlay();
@@ -4988,7 +5028,6 @@ function startConfirm(){
   lockMode = "confirm"; pinBuf = "";
   $("lockTitle").textContent = "Confirm PIN";
   $("lockSub").textContent = "Enter the same " + pinLen + " digits again";
-  $("lockDemo").style.display = "none";
   const l = $("lockLen"); if(l) l.style.display = "none";
   updateDots(); setLockError(""); showLockOverlay();
 }
@@ -4997,7 +5036,6 @@ function startUnlock(msg){
   pinLen = (meta && meta.pinLen === 6) ? 6 : 4;
   $("lockTitle").textContent = "Enter PIN";
   $("lockSub").textContent = msg || "Unlock FinPilot";
-  $("lockDemo").style.display = "none";
   $("lockReset").style.display = "inline-block";
   const l = $("lockLen"); if(l) l.style.display = "none";
   updateDots(); setLockError(""); showLockOverlay();
@@ -5064,21 +5102,8 @@ function buildInitialJson(){
       }
     }catch(e){}
   }
-  state = seed(); normalizeState(); authAttachPending();
+  state = emptyState(); normalizeState(); authAttachPending();
   return JSON.stringify(state);
-}
-
-async function useDemoPin(){
-  if(busy) return;
-  pinLen = 4;
-  setBusy(true);
-  try{
-    await createVault("1234", buildInitialJson());
-    await enterApp();
-    toast("Demo PIN: 1234 — change it in Privacy");
-  }catch(e){
-    startSetup("Setup failed. Try again.");
-  }finally{ setBusy(false); }
 }
 
 /* ---------- session ---------- */
@@ -5416,7 +5441,6 @@ function wireAll(){
     const b = e.target.closest("button"); if(!b) return;
     onKey(b.dataset.k);
   });
-  $("lockDemo").addEventListener("click", useDemoPin);
   $("lockLen").addEventListener("click", togglePinLen);
   $("lockReset").addEventListener("click", forgotPin);
   $("darkBtn").addEventListener("click", ()=>toggleDark());

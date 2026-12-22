@@ -10,7 +10,9 @@ function rgbaPrimary(a){
   return "rgba(" + c.r + "," + c.g + "," + c.b + "," + a + ")";
 }
 function setup(canvas){
-  const dpr = window.devicePixelRatio||1;
+  /* Cap the backing-store scale: a 3.5x-4x DPR screen otherwise allocates
+     huge canvases for charts that are only a few hundred CSS pixels wide. */
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   /* Capture the logical height once: canvas.height is overwritten with h*dpr below,
      so re-reading the height attribute would compound the chart height on every render. */
   if(!canvas.dataset.baseH) canvas.dataset.baseH = String(parseInt(canvas.getAttribute("height"))||150);
@@ -186,6 +188,7 @@ function renderWeekly(){
 }
 
 function personalityOf(){
+  if(!state.txns.length) return {e:"🌱", n:"Just Getting Started", d:"Add a few transactions to reveal your money personality."};
   const mk = thisMonth();
   const mTx = monthTxns(mk);
   const inc = sum(mTx,"income"), exp = sum(mTx,"expense");
@@ -195,7 +198,7 @@ function personalityOf(){
   const impulseRatio = expenses.length ? impulse/expenses.length : 0;
   const spend = spendByCat(mk);
   const cats = Object.keys(state.budgets);
-  const under = cats.length ? cats.filter(c=>(spend[c]||0)<=state.budgets[c]).length/cats.length : 1;
+  const under = cats.length ? cats.filter(c=>(spend[c]||0)<=state.budgets[c]).length/cats.length : 0;
 
   if(rate>=0.3 && impulseRatio<0.3) return {e:"🦸", n:"Super Saver", d:"You save a big chunk of income and rarely spend on impulse. Keep it up!"};
   if(rate>=0.15 && under>=0.7) return {e:"🧭", n:"Balanced Planner", d:"You balance saving and spending well. Small tweaks can push you to the next level."};
@@ -254,6 +257,10 @@ function renderMoM(){
   const prevKey = prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0");
   const curExp = sum(monthTxns(cur),"expense"), prevExp = sum(monthTxns(prevKey),"expense");
   const curInc = sum(monthTxns(cur),"income"), prevInc = sum(monthTxns(prevKey),"income");
+  if(!curExp && !prevExp && !curInc && !prevInc){
+    $("momBox").innerHTML = '<div class="empty">No income or spending recorded this month or last month yet.</div>';
+    return;
+  }
   const change = prevExp>0 ? Math.round((curExp-prevExp)/prevExp*100) : 0;
   const cls = change>0 ? "red" : "green";
   $("momBox").innerHTML = `
@@ -304,6 +311,10 @@ function renderForecast(){
   const now = new Date(), day = now.getDate();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
   const exp = sum(monthTxns(thisMonth()),"expense");
+  if(!exp){
+    $("forecast").innerHTML = '<div class="empty">No expenses this month yet. Add a few to see a month-end forecast.</div>';
+    return;
+  }
   const projected = day>0 ? exp/day*daysInMonth : 0;
   const totalBudget = Object.values(state.budgets).reduce((a,v)=>a+v,0);
   const over = totalBudget>0 && projected>totalBudget;
@@ -316,6 +327,10 @@ function renderForecast(){
 }
 
 function renderSmartInsights(){
+  if(!state.txns.length){
+    $("insights").innerHTML = '<div class="empty">No insights yet. Add transactions to see your spending patterns here.</div>';
+    return;
+  }
   const mk = thisMonth();
   const mTx = monthTxns(mk);
   const exp = sum(mTx,"expense"), inc = sum(mTx,"income");

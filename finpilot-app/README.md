@@ -70,9 +70,10 @@ SECURITY.md           data-safety notes and Android wrapper hardening
 First launch shows the welcome/login screen: **Continue with Google**,
 **Continue with email** (both optional, Android app or an https page) or
 **Use without account**. Either way the next step creates
-the PIN that encrypts the local vault. "Use demo PIN 1234" creates a demo vault;
-change it in **Privacy → Change PIN**. On the setup screen you can switch to a
-6-digit PIN. Later launches open straight on the PIN lock screen.
+the PIN that encrypts the local vault. New vaults start completely empty — add
+your own transactions, budgets and goals; there is no sample/demo data. You can
+switch to a 6-digit PIN on the setup screen. Later launches open straight on
+the PIN lock screen.
 
 After editing `index.html`, `styles.css` or `js/*.js`, rebuild the single file:
 
@@ -196,33 +197,41 @@ A PIN is not a bank vault. If the vault file leaks, 4 digits fall in seconds and
 require 8+ characters, and the whole vault is never written in plaintext. A
 rooted phone or spyware with screen access is outside what any local app can fix.
 
-## Release 1.4.7 (Android)
+## Release 1.5.0 (Android)
 
 The Android package is built from this web app. The wrapper targets API 36,
 uses R8 + resource shrinking, ships a Google UMP consent flow, the
 welcome/login screen, Google/email sign-in (Custom Tabs +
 `finpilot://auth-callback` deep link), and produces a signed release APK and
-AAB from CI. 1.4.7 is a spacing-only fine-tune of the 1.4.6 standard mobile
-layout:
+AAB from CI. 1.5.0 is a real-mobile layout/UX pass with all demo features
+removed:
 
-- **Header slightly higher**: top app bar padding trimmed to 4/6 px (+ safe
-  area), controls 40 px, logo 30 px, title 17 px — total height 51 px on a
-  392 px viewport (was 57 px) with the same hamburger, ₹ logo, single-line
-  "FinPilot" title and round ghost lock/theme buttons.
-- **Navigation tabs slightly lower**: the same full-width docked bottom bar
-  (64 px + safe area, top divider, no floating gap) with the tab icon+label
-  group shifted 3 px lower inside the bar (`padding: 9px 2px 3px`); equal tab
-  widths, raised centre **+**, sliding active pill and 88 px content
-  clearance unchanged. Together with the shorter header this leaves more
-  vertical room between the header and the tabs.
-- **Unchanged**: colours, fonts, icons, section layouts, navigation behaviour,
-  authentication (including 1.4.6's short-lived PKCE verifier copy that keeps
-  Google sign-in working across WebView restarts), encrypted vault, AdMob and
-  all ids/hooks.
-- Keeps the slide-out drawer with all 8 sections and Light / Dark switch,
-  More page Explore shortcuts, scroll-to-top page changes, stable chart
-  heights, login-first fresh installs and PIN lock for existing vaults.
-  Server settings still has no custom Supabase project option.
+- **Small-screen layout (320–480 px)**: `100dvh` viewport with fallbacks,
+  `interactive-widget=resizes-content`, safe-area/status-bar/gesture-bar
+  insets, `overflow-x:clip` plus `min-width:0` on grid/form children so
+  nothing overflows horizontally; 2×2 wallet grid instead of horizontal
+  scrolling; goal actions wrap cleanly; card/hero padding and type scale are
+  tightened at ≤360 px while keeping the FinPilot palette, logo and dark
+  theme.
+- **Touch & keyboard**: 44 px header icons, 40 px chips/segments/tool tabs,
+  sheet close and budget delete controls, 40 px accent swatches, 50×30 switch;
+  bottom sheets use `92dvh` with internal scrolling, `overscroll-behavior:
+  contain`, scroll padding for the keyboard/safe area; the lock/welcome screen
+  scrolls with the keyboard; toast sits above the docked nav.
+- **No demo code or sample data**: the "Use demo PIN 1234" button, `useDemoPin`,
+  `seed()` sample transactions/budgets/goals/recurring/subscriptions and all
+  demo copy are gone. Every new vault starts empty and shows clear guided
+  empty states on Home, Transactions, Budgets, Goals, Insights, Forecast and
+  rules; existing vaults are untouched.
+- **Polish & performance**: lighter page transition, capped canvas DPR (≤2.5)
+  for charts on high-density screens, reduced-motion handling, empty-state
+  guards for streak/personality/smart insights/month-over-month/forecast, and
+  the native edge-to-edge backdrop follows the in-app Light/Dark theme
+  (`Bridge.setDarkMode` syncs root/WebView/background to `--bg`).
+- **Unchanged**: ids/JS function names, PIN lock, AES-256-GCM vault, optional
+  Google/email auth (including PKCE callback persistence), charts, 15 tools,
+  encrypted backups, AdMob test/production separation, CSP and navigation
+  behaviour.
 
 See:
 

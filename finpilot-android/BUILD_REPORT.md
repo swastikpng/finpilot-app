@@ -34,7 +34,7 @@ Spacing-only fine-tune of the 1.4.6 standard mobile layout — **no colour, font
 ## Login-first & lock behaviour (unchanged, re-verified on the 1.4.6 base and unchanged in 1.4.7)
 
 - Fresh install / no vault → welcome/login screen first (`#welcomeScreen.open`): **Continue with Google**, **Continue with email**, **Use without account**.
-- "Use without account" → PIN setup (`#lockScreen`); demo PIN → full app on Home.
+- "Use without account" → PIN setup (`#lockScreen`); PIN setup → empty Home with guided empty states (no sample data).
 - Reload with an existing vault → PIN lock screen; PIN unlocks to Home.
 - Google native OAuth flow saves a 10-minute, validated, app-private PKCE verifier copy (`finpilot_auth_pkce_native_tmp`) that is deleted on every callback and cleaned up when stale, so a WebView recreation while the browser is open still completes the returning `finpilot://auth-callback` deep link.
 

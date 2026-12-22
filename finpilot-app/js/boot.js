@@ -271,7 +271,6 @@ function startSetup(msg){
   $("lockSub").textContent = pinLen === 6
     ? "6 digits. Longer PIN = harder to brute-force."
     : "4 or 6 digits. This PIN encrypts your data on this device.";
-  $("lockDemo").style.display = "inline-block";
   $("lockReset").style.display = "none";
   const l = $("lockLen"); if(l){ l.style.display = "inline-block"; l.textContent = pinLen === 6 ? "Use 4 digits" : "Use 6 digits (stronger)"; }
   updateDots(); setLockError(msg || ""); showLockOverlay();
@@ -286,7 +285,6 @@ function startConfirm(){
   lockMode = "confirm"; pinBuf = "";
   $("lockTitle").textContent = "Confirm PIN";
   $("lockSub").textContent = "Enter the same " + pinLen + " digits again";
-  $("lockDemo").style.display = "none";
   const l = $("lockLen"); if(l) l.style.display = "none";
   updateDots(); setLockError(""); showLockOverlay();
 }
@@ -295,7 +293,6 @@ function startUnlock(msg){
   pinLen = (meta && meta.pinLen === 6) ? 6 : 4;
   $("lockTitle").textContent = "Enter PIN";
   $("lockSub").textContent = msg || "Unlock FinPilot";
-  $("lockDemo").style.display = "none";
   $("lockReset").style.display = "inline-block";
   const l = $("lockLen"); if(l) l.style.display = "none";
   updateDots(); setLockError(""); showLockOverlay();
@@ -362,21 +359,8 @@ function buildInitialJson(){
       }
     }catch(e){}
   }
-  state = seed(); normalizeState(); authAttachPending();
+  state = emptyState(); normalizeState(); authAttachPending();
   return JSON.stringify(state);
-}
-
-async function useDemoPin(){
-  if(busy) return;
-  pinLen = 4;
-  setBusy(true);
-  try{
-    await createVault("1234", buildInitialJson());
-    await enterApp();
-    toast("Demo PIN: 1234 — change it in Privacy");
-  }catch(e){
-    startSetup("Setup failed. Try again.");
-  }finally{ setBusy(false); }
 }
 
 /* ---------- session ---------- */
@@ -714,7 +698,6 @@ function wireAll(){
     const b = e.target.closest("button"); if(!b) return;
     onKey(b.dataset.k);
   });
-  $("lockDemo").addEventListener("click", useDemoPin);
   $("lockLen").addEventListener("click", togglePinLen);
   $("lockReset").addEventListener("click", forgotPin);
   $("darkBtn").addEventListener("click", ()=>toggleDark());
