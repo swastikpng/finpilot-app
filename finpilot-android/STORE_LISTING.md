@@ -1,123 +1,123 @@
-# Play Store listing kit (draft)
+# FinPilot store listing kit
+
+> Canonical store copy, rewritten on 24 December 2026 for the Uptodown v1.5.1
+> resubmission. Paste the **Uptodown resubmission** fields below exactly as
+> written. It describes one product only: this Android personal-finance app.
 
 ## App identity
 
-- **Name:** FinPilot — Money Manager
+- **App name (as shown in the APK):** FinPilot
 - **Package:** `com.finpilot.app`
 - **Category:** Finance
-- **Price:** Free (with ads)
-- **Default language:** English (India)
+- **Price:** Free, contains ads (one Google AdMob banner, non-personalized by default)
+- **Default language:** English
+- **Currency:** Indian rupee (₹) by default; USD, EUR and GBP can be selected in Settings
+- **Target audience:** 18+
+- **Resubmission build:** versionName `1.5.1`, versionCode `16`, signed release APK
+  (release configuration with production AdMob App ID + Banner unit and
+  Google/email auth; **not** a debug or test-ads build)
 
-## Short description (≤ 80 chars)
+## Uptodown resubmission (v1.5.1)
 
-Track income, budgets, goals & bills offline — encrypted, no cloud, ads optional.
+### Name / title
 
-## Full description
+Keep the existing app name **FinPilot** if the title field cannot be changed.
+If Uptodown allows a descriptor, use:
 
-FinPilot is a private, offline-first money manager built for India.
+```
+FinPilot - Offline Money Manager
+```
 
-**Your money stays on your phone.** Transactions, budgets, goals, bills and
-receipt photos are stored in an AES-256-GCM encrypted vault. Your PIN is never
-stored and the key never leaves the device. There is no cloud sync and no
-analytics.
+### Short description (≤80 characters)
 
-**Everything you need to run a month:**
-• Income & expense tracking with categories, wallets, tags and moods
-• Monthly budgets with alerts and a 50/30/20 rule check
-• Savings goals, round-up jar, future-self and debt-payoff planners
-• Recurring bills, search, filters and CSV export
-• Financial health score, money personality, mood and impulse insights
-• Spending calendar, charts and month-end forecast
-• 15 India-focused calculators (EMI, SIP, FD, RD, PPF, NPS, tax, GST, HRA,
-  gratuity and more)
+```
+Offline, encrypted personal finance and budget tracker for Android.
+```
 
-**Privacy first:**
-• PIN lock (4 or 6 digits), auto-lock and lock-on-app-leave
-• Encrypted backups with a separate password
-• Panic wipe — erase everything instantly
-• Optional Google or email login, used only for authentication;
-  financial data is never uploaded
-• Ads are non-personalized by default and never appear inside your data screens
+### Full description
 
-**Honest limits:** no app can protect data on a rooted or compromised phone, and
-a forgotten PIN cannot be recovered — keep a backup.
+```
+FinPilot is a standalone personal money manager for Android. Use it to record your own income and expenses, plan monthly budgets, keep track of bills, and save toward goals. Your financial records stay in an encrypted vault on your phone.
 
-## What's new (1.5.0)
+WHAT YOU CAN DO
+• Record income and expenses with categories, wallets, tags, notes, moods and optional receipt photos
+• Set monthly category budgets and check your spending with the 50/30/20 rule
+• Track recurring bills and subscriptions, search and filter transactions, and export CSV copies
+• Create savings goals and use the built-in planning aids: round-up jar, future-self projection and debt-payoff planner
+• View charts, a spending calendar, month-over-month comparison, a month-end forecast and simple spending insights
+• Use the built-in personal-finance utilities: EMI and SIP calculators, lumpsum and FD estimates, 80C tax and in-hand salary estimates, bill split, fuel cost, discount, unit price, emergency fund, net worth, UPI link helper, subscriptions and currency conversion
 
-- Better fit on small phones (320–480 px): no horizontal scrolling, a 2×2
-  wallet grid, wrapping goal buttons, keyboard-aware forms and bottom sheets,
-  safe-area spacing and comfortable touch targets
-- New vaults start completely empty — no sample/demo records — with clear
-  empty-state guidance on every screen; existing vaults are untouched
-- Smoother charts and reduced motion support, plus status/navigation bar
-  backgrounds that match FinPilot's in-app Light and Dark themes
-- Same layout: compact top header (menu, logo, title, lock and theme buttons)
-  and a full-width bottom navigation bar docked to the bottom edge with Home,
-  Transactions, a raised centre + button, Insights and More
-- Google sign-in finishes reliably even if Android restarts the app's WebView
-  while you are signing in in the browser
-- Switch between Light and Dark theme from the menu, the header button or
-  More → Appearance; every section is in the slide-out menu
-- Same features as before: login screen on first launch (Google, email, or
-  use without account), PIN lock, encrypted local vault, budgets, goals,
-  insights, tools and encrypted backups
+PRIVACY AND SECURITY
+• The vault is encrypted with AES-256-GCM; the key is derived from your PIN and is never stored
+• Day-to-day use works offline. Financial records, budgets and receipt photos are not synced to a cloud account
+• Create encrypted local backups with a separate password, or erase all local data from Privacy → Erase everything
+• Optional Google or email sign-in is used only to authenticate the account; sign-in is not required and your financial data is never sent to it
+• Contains a Google AdMob banner ad served non-personalized by default
 
-## Earlier (1.4.6)
+GOOD TO KNOW
+• FinPilot is an individual personal-finance and budgeting app. It is not a bank, lender, accounting service, investment/insurance advisory service or operating system, and it does not connect to bank accounts.
+• A forgotten PIN cannot be recovered; keep an encrypted backup.
+• Default currency is Indian rupees (₹); USD, EUR and GBP can be selected in Settings.
+```
 
-- New mobile-style layout: compact top header and a full-width bottom
-  navigation bar docked to the bottom edge, plus Google sign-in that survives
-  WebView restarts
+### What's new / changelog (v1.5.1)
 
-## Earlier (1.4.5)
+```
+Production release build for store distribution: signed release APK, no debug or test ads.
+• Updated app information describing FinPilot as an offline, encrypted personal money manager.
+• Includes the 1.5.0 update: small-screen layout fixes (320–480 px), no horizontal scrolling, keyboard-aware forms and bottom sheets, 2×2 wallet grid, larger touch targets, theme-matched system bar backgrounds and reduced-motion support.
+• All demo code and sample data removed: new vaults start completely empty with guided empty states; existing vault data loads untouched.
+• Google sign-in reliably completes even if Android restarts the WebView during sign-in.
+```
 
-- New bottom navigation bar with icons and labels, plus a raised centre +
-  button to add a transaction from anywhere
-- Slide-out menu (top-left button) with every section — Budgets, Goals,
-  Tools, Privacy and more — and a Light / Dark theme switch
-- Switch between Light and Dark theme from the menu, the header button or
-  More → Appearance; screens, sheets and charts follow the chosen theme
-- Page changes start at the top, and charts keep the right size when you
-  switch themes
-- Same features as before: login screen on first launch (Google, email, or
-  use without account), PIN lock, encrypted local vault, budgets, goals,
-  insights, tools and encrypted backups
+### Note for the reviewer (use only if a comment / notes field is available)
 
-## Earlier (1.4.3)
+```
+The submitted file is the signed release APK for package com.finpilot.app, versionName 1.5.1, versionCode 16 (higher than the previously submitted 1.5.0 build). It uses the production AdMob IDs and contains no debug/test ad IDs. This listing is exclusively for the Android personal-finance app described above: offline encrypted income/expense tracking, budgets, goals, bills and personal-finance utilities. It is not an operating system, a wealth/insurance advisory service, an AI expense tracker or a loan-calculator product, and it has no connection to any other product using the FinPilot name.
+```
 
-- Premium new look across the whole app in light and dark mode: refreshed
-  balance/hero cards, cleaner transactions and insights, restyled dialogs and
-  bottom sheets, and a new welcome/login and PIN screen
-- Your chosen accent colour now tints highlights, charts and calendar too
-- Same features as before: login screen on first launch (Google, email, or
-  use without account), PIN lock, encrypted local vault, budgets, goals,
-  insights, tools and encrypted backups
+### Files to upload
 
-## Earlier (1.4.2)
+Upload **only** `FinPilot-1.5.1-release.apk` (signed release build):
 
-- Facebook login removed — sign in with Google or email, or use the app
-  without an account
-- Welcome/login screen on first launch: optional Continue with Google,
-  Continue with email (sign in or create account), or Use without account
-- Google sign-in opens your browser; no provider password is ever shared with
-  FinPilot
-- Server settings no longer offers a custom Supabase project; the built-in
-  auth server is fixed and sign-in can only be turned off or on
-- Create an account with email + password (confirmation may be required)
-- Your transactions, budgets, notes and receipt photos stay encrypted on this
-  device
-- Signed release APK and AAB from CI with non-personalized AdMob banner
+- Package: `com.finpilot.app` (unchanged)
+- versionName: `1.5.1`
+- versionCode: `16` (higher than the previously submitted 1.5.0, versionCode 15)
+- minSdk 24 · compileSdk/targetSdk 36
+- Signing certificate SHA-256:
+  `0f3fddac7d3803be1cb93b13165780ca210a6cbd5ee808e6f0c03d7c4fe2bf38`
+  (same sideload certificate as earlier builds, so upgrades keep vault data)
+- Do **not** upload `FinPilot-1.5.0-debug-testads.apk`, any `*-debug*` file or
+  the 1.5.0 release; the old submission was the debug test-ads build.
 
-## Earlier (1.2.0)
+### Uptodown console steps
 
-- Android 16 support (targetSdk 36) with edge-to-edge layout
-- Correct local dates: "today", streaks, charts and auto-bills no longer shift
-  by a day for UTC+5:30 and similar time zones
-- Edit a transaction in place; accidental duplicates are confirmed before saving
-- Recurring bills can now be added and removed
-- Month filters, filtered totals and a clearer transaction list
-- Backup restore fixed: the file picker now accepts .fpvault/JSON (was image-only)
-- Accessibility: skip link, focus handling, ARIA state on filters
-- Signed release APK and AAB from CI
+1. Sign in at `https://www.uptodown.dev` (Apps menu) and open the rejected
+   FinPilot app → **Edit**.
+2. Replace the short description and full description with the two fields
+   above; replace "What's new" with the v1.5.1 changelog.
+3. Save the listing changes.
+4. Open the **Files** tab → **+ Add New Version** → upload
+   `FinPilot-1.5.1-release.apk` (or attach it to the rejected edit if the form
+   asks for an APK there). Wait for Uptodown's scan to show version `1.5.1` /
+   versionCode `16` and package `com.finpilot.app`.
+5. Submit for review. If there is a message/notes box, paste the reviewer note
+   above.
+
+## Play Store fields
+
+### Short description (≤80 characters)
+
+```
+Offline, encrypted personal finance and budget tracker for Android.
+```
+
+### Full description
+
+Use the same **Full description** block as above. The old "15 India-focused
+calculators (PPF, NPS, GST, HRA, gratuity)" text was removed because those
+calculators are not in the current app; the list now matches the 15 utilities
+in `finpilot-app/js/tools.js`.
 
 ## Graphics checklist
 
@@ -128,7 +128,7 @@ a forgotten PIN cannot be recovered — keep a backup.
 
 ## Declarations
 
-- Ads: yes (banner, non-personalized default) — see `DATA_SAFETY.md`
+- Ads: yes (one non-personalized banner by default) — see `DATA_SAFETY.md`
 - Data safety form: see `DATA_SAFETY.md`
 - Privacy policy URL: host `PRIVACY.md`
 - Content rating questionnaire: Finance, no user-generated public content
@@ -137,13 +137,23 @@ a forgotten PIN cannot be recovered — keep a backup.
 
 ## Release checklist
 
-- [ ] Create a **private upload keystore** (do not use the public test key)
-- [ ] Set `FINPILOT_KEYSTORE_PASSWORD`, `FINPILOT_KEY_PASSWORD`,
-      `FINPILOT_KEY_ALIAS` secrets for CI, or sign locally
-- [ ] Replace test AdMob IDs with real ones in `gradle.properties`
-- [ ] Add the real AdMob **App ID** to the same file
+- [x] Version bumped to `1.5.1` / versionCode `16` for the release build
+- [x] Listing copy rewritten to describe only this Android personal-finance app
+- [ ] Rebuild via GitHub Actions and attach `FinPilot-1.5.1-release.apk`
+- [ ] Upload the **release** APK to Uptodown (never the debug test-ads APK)
+- [ ] Optional: create a private upload keystore before publishing on Play;
+      current builds use the public sideload key
 - [ ] Host the privacy policy and paste the URL in Play Console
-- [ ] Complete Data safety, Ads, and Content rating forms
-- [ ] Upload `app-release.aab`, run internal testing, then production review
+- [ ] Complete Data safety, Ads and Content rating forms
+- [ ] Optional: regenerate 512×512 icon, 1024×500 feature graphic and phone
+      screenshots if Uptodown requests new media
 
-> Play Store approval is **not** claimed; it depends on Google's review.
+## Historical notes (not for the Uptodown description field)
+
+- v1.5.0 (versionCode 15): mobile responsive layout pass, removal of all demo
+  code/sample data, native light/dark backdrop sync. A debug test-ads APK from
+  this version was the rejected Uptodown submission.
+- Earlier releases: v1.4.7 spacing fine-tune; v1.4.6 compact mobile header +
+  docked bottom nav; v1.4.5 bottom nav + drawer; v1.4.3 UI redesign; v1.4.2
+  removed Facebook sign-in; v1.2.0 Android 16/edge-to-edge; v1.1.0 initial
+  signed release.
